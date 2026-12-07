@@ -1,0 +1,16 @@
+{
+  "version": "0.2.15",
+  "ref": "HEAD",
+  "describe": "v0.2.15-3-g523d7bc",
+  "commit": "523d7bc5a5f53d9c725f668b39c0c8cb75b2d094",
+  "sha256": "f0bcd4b5d92c6e25aa6f79d0dc36e600d2cfb985985483a97033ee35228c9b76",
+  "bytes": 302800,
+  "paths": [
+    "pyproject.toml",
+    "uv.lock",
+    "src",
+    "README.md",
+    "LICENSE.md",
+    "NOTICE"
+  ]
+}

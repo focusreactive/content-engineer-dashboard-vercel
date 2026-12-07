@@ -112,8 +112,16 @@ together with `ce-spike-template` (repo + project) and `@focusreactive/ce-spike-
         `index.json` could be split into a light index + per-week docs if the API needs a smaller first load.
       - Note: the spike's `| tail` hid the analyze exit code; the real runner must check exit codes.
 - [ ] 1.5 Otterly citations / AI search: finish it. Test with a minimal sync (one prompt, one engine, 14 days).
-- [ ] 1.6 Package the Python core inside the npm package (pinned version, `uv.lock`), so one npm version = one
-      Python version.
+- [x] 1.6 Python core inside the npm package (2026-12-07): `node scripts/pack-python.mjs <core clone> <tag>` packs
+      one core commit into `packages/core/python/core.tar.gz` (296 KB: `src`, `pyproject.toml`, `uv.lock`, license
+      files; reproducible, same commit = same bytes) + `python/core.json` (version, `git describe`, commit, sha256).
+      - `installPythonCore(sandbox)`: writes the archive (checked against the sha256), installs uv 0.13.10 (pinned),
+        `uv sync --frozen --no-dev`. `runCore(sandbox, ws, args)`: `content-engineer --workspace ws …` as an argument
+        list (no shell); exit codes are returned, a failed install throws. Tests with a fake sandbox.
+      - Next.js needs `outputFileTracingIncludes: { "/api/**": ["./node_modules/@content-engineer/core/python/**"] }`.
+      - Checked on Vercel (spike py2, FR data): install 1.8 s, analyze 27 s, exit code checked.
+      - Packed now: core `v0.2.15-3-g523d7bc` (3 unreleased commits). Before the first npm publish: tag a core
+        release (needs the user's consent: the core repo is separate) and pack that tag.
 
 ## Stage 2 — server package `@content-engineer/core` (npm, TypeScript host)
 
