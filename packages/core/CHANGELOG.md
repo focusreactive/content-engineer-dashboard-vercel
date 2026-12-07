@@ -19,3 +19,4 @@ Server plugins may set `onDataCall(call, ctx)`: told about every data function c
 arguments, time, outcome, the caller), after the answer is sent. For usage logs; adding it does not change `PLUGIN_API`.
 The data functions' JSON schemas (`tools()`, OpenAPI, Slack's tools) are the input form: arguments with a default are
 optional, not required.
+Data functions: calls that arrive together on a fresh instance no longer fail with EEXIST (the plugins were loaded twice).

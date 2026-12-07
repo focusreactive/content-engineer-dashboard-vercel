@@ -122,18 +122,26 @@ export class DataApi {
     return result;
   }
 
+  private starting?: Promise<void>;
+
   private async ready() {
     await this.refresh();
     if (!this.v || !this.registry) {
-      const cfg = await readJson<{ site?: string }>(this.store, "config.json");
-      process.env.CONTENT_ENGINEER_MCP_DATA = this.dir;
-      const v = await (vendor ??= loadVendor(cfg?.site));
-      this.registry = await this.loadPlugins(v, cfg ?? {});
-      this.reader = new v.Store(this.dir);
-      this.v = v;
+      // once per instance, also when the first requests come in together (they would build the plugin folder twice)
+      await (this.starting ??= (async () => {
+        const cfg = await readJson<{ site?: string }>(this.store, "config.json");
+        process.env.CONTENT_ENGINEER_MCP_DATA = this.dir;
+        const v = await (vendor ??= loadVendor(cfg?.site));
+        this.registry = await this.loadPlugins(v, cfg ?? {});
+        this.reader = new v.Store(this.dir);
+        this.v = v;
+      })().catch((e) => {
+        this.starting = undefined; // try again on the next call
+        throw e;
+      }));
     }
     this.reader!.refresh(); // drops its cache when index.json changed (a new run)
-    return { v: this.v, registry: this.registry, reader: this.reader! };
+    return { v: this.v!, registry: this.registry!, reader: this.reader! };
   }
 
   /** The base functions, then each plugin's (the core's loader over a workspace folder that holds only config.json and the plugins). */

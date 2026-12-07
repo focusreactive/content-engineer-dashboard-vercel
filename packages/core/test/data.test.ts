@@ -85,6 +85,16 @@ describe("data functions over the store", () => {
     expect(Object.values(page.properties).some((p) => p.default !== undefined)).toBe(true);
   });
 
+  it("calls that arrive together on a fresh instance load the plugins once", async () => {
+    const { store } = await demoStore();
+    const plugin = workspacePlugin("./fixtures/plugin-demo", {}, import.meta.dirname);
+    const dir = await mkdtemp(join(tmpdir(), "ce-data-")); dirs.push(dir, `${dir}-plugins`);
+    const d = new DataApi(store, { dir, checkEveryMs: 0, plugins: pluginFolders([plugin]) });
+    const all = await Promise.all([d.tools(), d.call("list_snapshots", {}), d.toolByPath("site"), d.tools()]);
+    expect(all[0].length).toBe(all[3].length);
+    expect(all[2]?.name).toBe("get_site_overview");
+  });
+
   it("downloads only what changed, removes what is gone", async () => {
     const { store, manifest } = await demoStore();
     const d = await api(store);
