@@ -93,8 +93,24 @@ together with `ce-spike-template` (repo + project) and `@focusreactive/ce-spike-
       not stable and numpy sorts ties differently on ARM (Mac) and x86 (Sandbox). All 23 `sort_values` in the core
       now use `kind="stable"`. Check: the FR analysis in the Sandbox and on the Mac on the same data → every output
       file identical except the "generated" time. Core tests 74 passed.
-- [ ] 1.4 Read model for the API: small per-page / per-week files in Blob so the API and dashboard never load
-      everything (the artifact dashboard hit a 5 MB limit and dropped the newest data).
+- [x] 1.4 Read model for the API (2026-12-07): the core's existing MCP data folder `.mcp/` is the read model. It is
+      split already: `pages/<week>.json` (max 388 KB), `kw/<week>.json`, `rank/<week>.json`, `decay/<date>.json`,
+      `gscq/NN.json` (16 shards, max 6 MB), `index.json` (6 MB: snapshot docs and trends of all weeks). FR: 187
+      files, ~70 MB.
+      - Sync: `.mcp/` is published only (sandbox → store, never sent back); its checksums live in
+        `sync/published.json`, so only changed files are uploaded; a run that does not rebuild it leaves it as it is
+        (`packages/core/src/sandbox/sync.ts`, tests).
+      - Core commit "MCP data: same data, same bytes": `generated` in `.mcp/index.json` and the AI search index is
+        the newest data date, not the clock (else the 6 MB index was uploaded on every run).
+      - Core fix (not committed yet, waiting for consent): the monitor read a week without AI visit data (source
+        off) as 0 visits against a NaN expectation and `analyze` crashed with "cannot convert float NaN to
+        integer"; such an assistant is now left out. Regression test; core tests 75 passed.
+      - Measured on FR in the Sandbox: first run published 187 files (pull 2.9 s); the next run uploaded 1 read-model
+        file (the decay report, which really is rebuilt) and 3 analysis files, pull 0.6 s. Push 8–10 s,
+        analyze 28–30 s.
+      - Later (stage 2.2/2.3): the MCP server's `Store` (`mcp/src/store.ts`, sync fs) gets an async Blob version;
+        `index.json` could be split into a light index + per-week docs if the API needs a smaller first load.
+      - Note: the spike's `| tail` hid the analyze exit code; the real runner must check exit codes.
 - [ ] 1.5 Otterly citations / AI search: finish it. Test with a minimal sync (one prompt, one engine, 14 days).
 - [ ] 1.6 Package the Python core inside the npm package (pinned version, `uv.lock`), so one npm version = one
       Python version.

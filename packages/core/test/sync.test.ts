@@ -58,12 +58,38 @@ describe("workspace sync between the store and a sandbox", () => {
     await writeFile(join(sb.root, "ws/.mcp/cache.json"), "{}");
 
     const r = await pullChanges(store, sb, "ws", before);
-    expect(r.written).toEqual(["analysis/decay/report.md", "snapshots/2026-11-29/pages.csv"]);
+    expect(r.written).toEqual([".mcp/cache.json", "analysis/decay/report.md", "snapshots/2026-11-29/pages.csv"]);
     expect(r.deleted).toEqual(["versions/2026-11-22/old/pages.csv"]);
     expect(new TextDecoder().decode((await store.get("snapshots/2026-11-29/pages.csv"))!)).toBe("url\n/b/\n/c/\n");
     expect(await store.get("versions/2026-11-22/old/pages.csv")).toBeNull();
-    expect(await store.get(".mcp/cache.json")).toBeNull();
+    expect(new TextDecoder().decode((await store.get(".mcp/cache.json"))!)).toBe("{}"); // read model: published
     expect(await store.get("site/index.html")).not.toBeNull(); // untouched
+  });
+
+  it("publishes the read model without sending it back; uploads only what changed", async () => {
+    const store = new MemoryStore();
+    await store.put("config.json", "{}");
+    const mcp = async (sb: { root: string }, files: Record<string, string>) => {
+      await rm(join(sb.root, "ws/.mcp"), { recursive: true, force: true });
+      for (const [p, c] of Object.entries(files)) { await mkdir(dirname(join(sb.root, "ws/.mcp", p)), { recursive: true }); await writeFile(join(sb.root, "ws/.mcp", p), c); }
+    };
+    let sb = await localSandbox();
+    let { before } = await pushWorkspace(store, sb, "ws");
+    await mcp(sb, { "index.json": "1", "pages/2026-11-22.json": "a", "pages/2026-11-29.json": "b" });
+    expect((await pullChanges(store, sb, "ws", before)).written).toEqual([".mcp/index.json", ".mcp/pages/2026-11-22.json", ".mcp/pages/2026-11-29.json"]);
+
+    sb = await localSandbox(); // next run: a new sandbox
+    ({ before } = await pushWorkspace(store, sb, "ws"));
+    expect(await sb.readFileToBuffer({ path: "ws/.mcp/index.json" })).toBeNull(); // never sent back
+    await mcp(sb, { "index.json": "2", "pages/2026-11-29.json": "b" }); // one week gone, index changed, one same
+    const r = await pullChanges(store, sb, "ws", before);
+    expect(r.written).toEqual([".mcp/index.json"]);
+    expect(r.deleted).toEqual([".mcp/pages/2026-11-22.json"]);
+
+    sb = await localSandbox(); // a run that does not rebuild the read model keeps it
+    ({ before } = await pushWorkspace(store, sb, "ws"));
+    expect(await pullChanges(store, sb, "ws", before)).toEqual({ written: [], deleted: [] });
+    expect(await store.get(".mcp/pages/2026-11-29.json")).not.toBeNull();
   });
 });
 

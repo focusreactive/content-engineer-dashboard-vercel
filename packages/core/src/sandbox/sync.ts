@@ -3,9 +3,13 @@
  *
  * pushWorkspace: every data file of the workspace goes into `<dir>` in the sandbox, and a checksum list is taken.
  * pullChanges: after the run, files whose checksum changed (or that are new) go back to the store, files that
- * disappeared are deleted from it. Derived folders (built dashboard, MCP cache, plugins code) never travel.
+ * disappeared are deleted from it. Derived folders (built dashboard, plugins code) never travel.
+ *
+ * The read model (`.mcp/`: per-week pages, keywords, rankings, decay reports, sharded queries) is what the API, MCP
+ * and dashboard read. The core rebuilds it on every run, so it is only published: sandbox → store, never back.
+ * Its checksums are kept in the store (`sync/published.json`), so only files that really changed are uploaded.
  */
-import type { Store } from "../store/index.js";
+import { readJson, writeJson, type Store } from "../store/index.js";
 
 /** The part of a sandbox this module uses (`@vercel/sandbox` Sandbox matches it; tests use a local fake). */
 export interface SandboxLike {
@@ -19,7 +23,13 @@ export interface SandboxLike {
 /** What belongs to the workspace's data (same layout as the local version's workspace folder). */
 export const DATA_PATHS = ["config.json", "register.csv", "data/", "snapshots/", "versions/", "analysis/"];
 
-export const isDataPath = (p: string) => DATA_PATHS.some((d) => (d.endsWith("/") ? p.startsWith(d) : p === d));
+/** Built by the core in the sandbox and published to the store for readers. */
+export const PUBLISHED_PATHS = [".mcp/"];
+export const PUBLISHED_MANIFEST = "sync/published.json";
+
+const under = (paths: string[]) => (p: string) => paths.some((d) => (d.endsWith("/") ? p.startsWith(d) : p === d));
+export const isDataPath = under(DATA_PATHS);
+export const isPublishedPath = under(PUBLISHED_PATHS);
 
 export type Checksums = Map<string, string>;
 
@@ -45,13 +55,13 @@ async function sh(sb: SandboxLike, script: string) {
 
 const q = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
 
-/** sha256 of every data file under `dir`, keyed by path relative to it. */
-export async function checksums(sb: SandboxLike, dir: string): Promise<Checksums> {
+/** sha256 of every data (or `which`) file under `dir`, keyed by path relative to it. */
+export async function checksums(sb: SandboxLike, dir: string, which: (p: string) => boolean = isDataPath): Promise<Checksums> {
   const out = await sh(sb, `cd ${q(dir)} && find . -type f -print0 | xargs -0 -r sha256sum`);
   const m: Checksums = new Map();
   for (const line of out.split("\n")) {
     const hit = /^([0-9a-f]{64}) {2}\.\/(.+)$/.exec(line);
-    if (hit && isDataPath(hit[2]!)) m.set(hit[2]!, hit[1]!);
+    if (hit && which(hit[2]!)) m.set(hit[2]!, hit[1]!);
   }
   return m;
 }
@@ -76,13 +86,20 @@ export async function pushWorkspace(store: Store, sb: SandboxLike, dir: string, 
 }
 
 export async function pullChanges(store: Store, sb: SandboxLike, dir: string, before: Checksums, opts: SyncOptions = {}) {
-  const after = await checksums(sb, dir);
-  const written = [...after].filter(([p, h]) => before.get(p) !== h).map(([p]) => p).sort();
-  const deleted = [...before.keys()].filter((p) => !after.has(p)).sort();
+  const all = await checksums(sb, dir, (p) => isDataPath(p) || isPublishedPath(p));
+  const data = new Map([...all].filter(([p]) => isDataPath(p)));
+  const pub = new Map([...all].filter(([p]) => isPublishedPath(p)));
+  const published = new Map(Object.entries((await readJson<Record<string, string>>(store, PUBLISHED_MANIFEST)) ?? {}));
+  const changed = (now: Checksums, was: Checksums) => [...now].filter(([p, h]) => was.get(p) !== h).map(([p]) => p);
+  const gone = (now: Checksums, was: Checksums) => [...was.keys()].filter((p) => !now.has(p));
+  const written = [...changed(data, before), ...changed(pub, published)].sort();
+  // a run that did not rebuild the read model leaves it as it was
+  const deleted = [...gone(data, before), ...(pub.size ? gone(pub, published) : [])].sort();
   await pool(written, opts.concurrency ?? 32, async (p) => {
     const content = await sb.readFileToBuffer({ path: `${dir}/${p}` });
     if (content) await store.put(p, content);
   });
   if (deleted.length) await store.delete(deleted);
+  if (pub.size) await writeJson(store, PUBLISHED_MANIFEST, Object.fromEntries([...pub].sort()));
   return { written, deleted };
 }
