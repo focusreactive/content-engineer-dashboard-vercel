@@ -18,6 +18,11 @@ export class MemoryStore implements Store {
       .map(([path, f]) => ({ path, size: f.data.length, updatedAt: f.updatedAt }))
       .sort((a, b) => a.path.localeCompare(b.path));
   }
+  async putNew(path: string, data: Uint8Array | string) {
+    if (this.files.has(cleanPath(path))) return false;
+    await this.put(path, data);
+    return true;
+  }
   async delete(paths: string | string[]) {
     for (const p of [paths].flat()) this.files.delete(cleanPath(p));
   }

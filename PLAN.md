@@ -69,8 +69,15 @@ together with `ce-spike-template` (repo + project) and `@focusreactive/ce-spike-
 
 ## Stage 1 — Python core ready for the server (repo content-engineer-dashboard)
 
-- [ ] 1.1 Workspace sync: the Sandbox step gets the workspace from Blob, runs, writes back only changed files;
-      one run at a time (lock in Blob). Compare with a Drive-mounted working copy; pick one.
+- [x] 1.1 Workspace sync (2026-12-07, `packages/core`: `pushWorkspace` / `pullChanges` / `withLock` / `copyStore`).
+      Blob is the main copy, file by file, same layout as the local workspace; only data travels (`config.json`,
+      `register.csv`, `data/`, `snapshots/`, `versions/`, `analysis/`), derived folders (`site/`, `.mcp/`, `plugins/`)
+      never. After the run, sha256 before/after → only changed and new files go back, vanished files are deleted.
+      One run at a time: lock file created with `putNew` (Blob `allowOverwrite: false`), stale after its TTL.
+      Live on FR data: import of 1,606 files (64.5 MB) into Blob 13 s; a run: push 9–10 s, uv + install 2–3 s,
+      analyze 58 s, pull 14 changed files 1.4 s; a run without changes writes nothing back; a second run started
+      during the first got "Another run is in progress". Tests with a local fake sandbox (46) + Blob (10).
+      Drive (`@vercel/drives`) not used: it would save only the ~10 s push and is reachable only from a Sandbox.
 - [ ] 1.2 Ahrefs/Otterly without an agent: a server mode that calls their MCP servers with a stored sign-in
       (and an API-key mode for those who have keys). The agent CALL mode stays for the local version.
 - [ ] 1.3 Deterministic ties (secondary sort keys), so server and local give byte-identical outputs.

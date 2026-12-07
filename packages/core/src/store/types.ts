@@ -18,6 +18,8 @@ export interface Store {
   list(prefix?: string): Promise<StoreEntry[]>;
   /** Remove files; missing ones are ignored. */
   delete(paths: string | string[]): Promise<void>;
+  /** Create a file only if it does not exist yet (for locks). true = created, false = it already existed. */
+  putNew(path: string, data: Uint8Array | string): Promise<boolean>;
 }
 
 export function cleanPath(path: string): string {

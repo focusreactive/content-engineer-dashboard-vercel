@@ -16,6 +16,14 @@ if (process.env.CE_TEST_BLOB && process.env.BLOB_READ_WRITE_TOKEN)
   backends.push(["blob", async () => new BlobStore({ prefix: `test/${Date.now()}-${Math.random().toString(36).slice(2)}` })]);
 
 describe.each(backends)("%s store", (_name, make) => {
+  it("creates a file only once (putNew)", async () => {
+    const s = await make();
+    expect(await s.putNew("locks/x.json", "1")).toBe(true);
+    expect(await s.putNew("locks/x.json", "2")).toBe(false);
+    expect(new TextDecoder().decode((await s.get("locks/x.json"))!)).toBe("1");
+    await s.delete("locks/x.json");
+  }, 60_000);
+
   it("puts, gets, lists and deletes files", async () => {
     const s = await make();
     expect(await s.get("snapshots/2026-11-29/pages.csv")).toBeNull();

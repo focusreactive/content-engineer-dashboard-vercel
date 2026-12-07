@@ -32,6 +32,19 @@ export class BlobStore implements Store {
       contentType: opts.contentType ?? contentTypeOf(path), token: this.token,
     });
   }
+  async putNew(path: string, data: Uint8Array | string) {
+    const body = typeof data === "string" ? data : Buffer.from(data.buffer, data.byteOffset, data.byteLength);
+    try {
+      await put(this.key(path), body, {
+        access: "private", allowOverwrite: false, addRandomSuffix: false, contentType: contentTypeOf(path), token: this.token,
+      });
+      return true;
+    } catch (e) {
+      // the SDK reports an existing pathname as an error; anything else is a real failure
+      if (/already exists/i.test((e as Error).message)) return false;
+      throw e;
+    }
+  }
   async list(prefix = ""): Promise<StoreEntry[]> {
     const out: StoreEntry[] = [];
     let cursor: string | undefined;

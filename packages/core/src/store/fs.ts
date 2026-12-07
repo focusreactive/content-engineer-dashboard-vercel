@@ -24,6 +24,17 @@ export class FsStore implements Store {
     await writeFile(tmp, data);
     await rename(tmp, file);
   }
+  async putNew(path: string, data: Uint8Array | string) {
+    const file = this.abs(path);
+    await mkdir(dirname(file), { recursive: true });
+    try {
+      await writeFile(file, data, { flag: "wx" });
+      return true;
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "EEXIST") return false;
+      throw e;
+    }
+  }
   async list(prefix = ""): Promise<StoreEntry[]> {
     const out: StoreEntry[] = [];
     const walk = async (dir: string) => {
