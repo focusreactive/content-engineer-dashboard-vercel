@@ -11,7 +11,7 @@ import { Busy, withLock } from "../lock.js";
 import { runAnsweringCalls } from "../mcp/answer.js";
 import type { PlannedCall } from "../mcp/calls.js";
 import { installPythonCore, runCore } from "../python/index.js";
-import { pullChanges, pushWorkspace, type SandboxLike } from "../sandbox/sync.js";
+import { pullChanges, pushPluginFolders, pushWorkspace, type SandboxLike } from "../sandbox/sync.js";
 import { readJson, writeJson, type Store } from "../store/index.js";
 import { describeJob, planJob, type Job } from "./jobs.js";
 import { allowWithRules, proxyKeys, type AllowList } from "./keys.js";
@@ -66,6 +66,8 @@ export interface RunnerDeps {
   env?: Record<string, string | undefined>;
   /** Answers one planned call through a connected service; null = not connected here. Without it calls stay open. */
   answer?(call: PlannedCall): Promise<string | null>;
+  /** Core plugin folders copied into the run's workspace (`plugins/<id>/`), from the app's plugin list. */
+  plugins?: { id: string; dir: string }[];
   /** Extra hosts the sandbox may reach (plugins). */
   network?: string[];
   timeoutMs?: number;
@@ -142,6 +144,7 @@ export async function runJob(deps: RunnerDeps, job: Job, opts: { trigger: string
       lap("create_ms");
       try {
         const pushed = await pushWorkspace(store, sb, "ws");
+        if (deps.plugins?.length) await pushPluginFolders(sb, "ws", deps.plugins);
         lap("push_ms");
         rec.core = (await installPythonCore(sb)).manifest.describe;
         lap("install_ms");

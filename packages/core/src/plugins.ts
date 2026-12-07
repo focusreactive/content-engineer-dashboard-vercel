@@ -6,9 +6,17 @@
  *   import slack from "@focusreactive/content-engineer-slack/server";
  *   export const plugins = [slack()];
  *
- * Python plugins (collection, analysis) stay what they are in the core: folders in the workspace, run by the core in
- * the sandbox.
+ * The core's own plugins (a folder with plugin.json: Python collection and analysis, `mcp` data functions) are listed
+ * the same way, from a package or a folder of the project's repo:
+ *
+ *   workspacePlugin("@focusreactive/content-engineer-mcp-pro"), workspacePlugin("./plugins/our-cms")
+ *
+ * The runner copies the folder into each run's workspace (`plugins/<id>/`), so the Python part runs as it does on a
+ * computer, and the data functions load its `mcp` module (REST, MCP, Slack get its functions).
  */
+import { existsSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import type { DataApi } from "./data/index.js";
 import type { Job } from "./runner/jobs.js";
 import type { RunRecord } from "./runner/run.js";
@@ -43,7 +51,39 @@ export interface ServerPlugin {
   routes?: Record<string, PluginRoute>;
   /** Called after every run (done, waiting, failed, busy). Errors are logged, never fail the run. */
   afterRun?(run: RunRecord, ctx: PluginContext): Promise<void>;
+  /** A folder with the core's plugin.json (see `workspacePlugin`). */
+  folder?: string;
 }
+
+export interface PluginFolder {
+  id: string;
+  dir: string;
+  version?: string;
+}
+
+/**
+ * A core plugin folder (plugin.json) from a package name or a path (relative to the app's folder). Pass `extra` to
+ * add server parts (routes, afterRun) to the same plugin.
+ */
+export function workspacePlugin(where: string, extra: Partial<ServerPlugin> = {}, cwd = process.cwd()): ServerPlugin {
+  let dir: string;
+  if (isAbsolute(where) || where.startsWith(".")) dir = resolve(cwd, where);
+  else {
+    try {
+      dir = dirname(createRequire(join(cwd, "package.json")).resolve(`${where}/plugin.json`));
+    } catch {
+      dir = join(cwd, "node_modules", where); // packages whose "exports" do not list plugin.json
+    }
+  }
+  const mf = join(dir, "plugin.json");
+  if (!existsSync(mf)) throw new Error(`plugin ${where}: no plugin.json in ${dir}`);
+  const m = JSON.parse(readFileSync(mf, "utf8")) as { id?: string; version?: string };
+  if (!m.id) throw new Error(`plugin ${where}: plugin.json has no id`);
+  return { id: m.id, version: m.version, folder: dir, ...extra };
+}
+
+export const pluginFolders = (plugins: Iterable<ServerPlugin>): PluginFolder[] =>
+  [...plugins].filter((p) => p.folder).map((p) => ({ id: p.id, dir: p.folder!, version: p.version }));
 
 const ID = /^[a-z][a-z0-9-]{0,39}$/;
 

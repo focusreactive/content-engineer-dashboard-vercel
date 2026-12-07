@@ -8,7 +8,7 @@
  * checksum changed are downloaded, at most every `checkEveryMs`.
  */
 import { existsSync } from "node:fs";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { packageDir } from "../python/index.js";
@@ -30,8 +30,10 @@ export interface DataTool {
 }
 interface Vendor {
   TOOLS: DataTool[];
-  callTool(name: string, args: unknown, store: unknown): unknown;
-  Store: new (dir: string) => unknown;
+  callTool(name: string, args: unknown, store: unknown, registry?: Record<string, DataTool>): unknown;
+  Store: new (dir: string) => { refresh(): void };
+  /** The core's MCP plugin loader: `<workspace>/plugins/<id>/plugin.json` → its `mcp` module's `register(api)`. */
+  loadTools(workspace: string): Promise<{ registry: Map<string, DataTool>; plugins: { id: string; version?: string; error?: string }[] }>;
   ApiError: new (status: number, message: string) => Error & { status: number; extra?: Record<string, unknown> };
   z: { object(shape: Record<string, ZodLike>): ZodLike; toJSONSchema(t: ZodLike): unknown };
 }
@@ -67,12 +69,19 @@ const PREFIX = ".mcp/";
 export class DataApi {
   private checked = 0;
   private syncing?: Promise<void>;
-  private reader?: unknown;
   private v?: Vendor;
+  private reader?: { refresh(): void };
+  private registry?: Map<string, DataTool>;
+  /** The plugins whose data functions were loaded (an error: the plugin's functions are missing). */
+  loaded: { id: string; version?: string; error?: string }[] = [];
 
   constructor(
     readonly store: Store,
-    readonly opts: { dir?: string; checkEveryMs?: number; concurrency?: number } = {},
+    readonly opts: {
+      dir?: string; checkEveryMs?: number; concurrency?: number;
+      /** Core plugin folders (plugin.json with `mcp`): their data functions are added (`workspacePlugin`). */
+      plugins?: { id: string; dir: string }[];
+    } = {},
   ) {}
 
   get dir() { return this.opts.dir ?? join(process.env.TMPDIR || "/tmp", "content-engineer", "mcp"); }
@@ -115,35 +124,55 @@ export class DataApi {
 
   private async ready() {
     await this.refresh();
-    if (!this.v) {
+    if (!this.v || !this.registry) {
       const cfg = await readJson<{ site?: string }>(this.store, "config.json");
-      this.v = await (vendor ??= loadVendor(cfg?.site));
-      this.reader = new this.v.Store(this.dir);
+      process.env.CONTENT_ENGINEER_MCP_DATA = this.dir;
+      const v = await (vendor ??= loadVendor(cfg?.site));
+      this.registry = await this.loadPlugins(v, cfg ?? {});
+      this.reader = new v.Store(this.dir);
+      this.v = v;
     }
-    return { v: this.v, reader: this.reader };
+    this.reader!.refresh(); // drops its cache when index.json changed (a new run)
+    return { v: this.v, registry: this.registry, reader: this.reader! };
+  }
+
+  /** The base functions, then each plugin's (the core's loader over a workspace folder that holds only config.json and the plugins). */
+  private async loadPlugins(v: Vendor, cfg: Record<string, unknown>): Promise<Map<string, DataTool>> {
+    const plugins = this.opts.plugins ?? [];
+    if (!plugins.length) return new Map(v.TOOLS.map((t) => [t.name, t]));
+    const ws = `${this.dir}-plugins`;
+    await rm(ws, { recursive: true, force: true });
+    await mkdir(join(ws, "plugins"), { recursive: true });
+    await writeFile(join(ws, "config.json"), JSON.stringify(cfg));
+    for (const p of plugins) await symlink(p.dir, join(ws, "plugins", p.id), "dir");
+    const { registry, plugins: loaded } = await v.loadTools(ws);
+    this.loaded = loaded.map((p) => ({ id: p.id, version: p.version, error: p.error }));
+    for (const p of this.loaded) if (p.error) console.error(`data functions of plugin ${p.id}: ${p.error}`);
+    return registry;
   }
 
   async tools(): Promise<{ name: string; title: string; description: string; path: string; input: unknown }[]> {
-    const { v } = await this.ready();
-    return v.TOOLS.map((t) => ({ name: t.name, title: t.title, description: t.description, path: t.path, input: v.z.toJSONSchema(v.z.object(t.input)) }));
+    const { v, registry } = await this.ready();
+    return [...registry.values()].map((t) => ({ name: t.name, title: t.title, description: t.description, path: t.path, input: v.z.toJSONSchema(v.z.object(t.input)) }));
   }
 
   /** The functions with their zod input shapes and the bundle's `z.object` (for an MCP server's `inputSchema`). */
   async schemaTools(): Promise<{ tools: DataTool[]; object: (shape: Record<string, ZodLike>) => ZodLike }> {
-    const { v } = await this.ready();
-    return { tools: v.TOOLS, object: (shape) => v.z.object(shape) };
+    const { v, registry } = await this.ready();
+    return { tools: [...registry.values()], object: (shape) => v.z.object(shape) };
   }
 
   async toolByPath(path: string): Promise<DataTool | null> {
-    const { v } = await this.ready();
-    return v.TOOLS.find((t) => t.path === path.replace(/^\/+|\/+$/g, "")) ?? null;
+    const { registry } = await this.ready();
+    const want = path.replace(/^\/+|\/+$/g, "");
+    return [...registry.values()].find((t) => t.path === want) ?? null;
   }
 
   /** Runs one function. Throws `DataError` (status 400 bad arguments, 404 nothing found, 503 no data yet). */
   async call(name: string, args: unknown): Promise<unknown> {
-    const { v, reader } = await this.ready();
+    const { v, registry, reader } = await this.ready();
     try {
-      return await v.callTool(name, args, reader);
+      return await v.callTool(name, args, reader, Object.fromEntries(registry));
     } catch (e) {
       if (e instanceof v.ApiError) throw new DataError(e.status, e.message, e.extra);
       throw e;
@@ -174,6 +203,12 @@ export const dataInstructions = (site = "the site") => `Weekly content data of $
 Start with get_page for one page (accepts a URL, path or title words), list_pages for rankings of pages, get_site_overview for the whole site, get_page_history for trends. list_metrics explains every metric id. AI search visibility (when Otterly is connected): ai_search_* tools. Values are raw numbers; change_pct is a fraction (0.25 = +25%). Positions: lower is better.`;
 
 /** Rows → CSV (RFC 4180; objects and lists as JSON). */
+/** A function's picture (`make_chart` of the mcp-pro plugin: `{ image: { png, title }, data }`), or null. */
+export function imageOf(out: unknown): { png: Uint8Array; title?: string; data?: unknown } | null {
+  const o = out as { image?: { png?: unknown; title?: string }; data?: unknown } | null;
+  return o?.image?.png instanceof Uint8Array ? { png: o.image.png, title: o.image.title, data: o.data } : null;
+}
+
 export function toCsv(rows: Record<string, unknown>[]): string {
   const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))];
   const cell = (v: unknown) => {

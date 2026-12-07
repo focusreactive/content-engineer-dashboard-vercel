@@ -196,8 +196,18 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
 - [~] 2.7 Plugins. Done (2026-12-07): server plugins (`packages/core/src/plugins.ts`): routes at
       `/api/plugins/<id>/…`, `afterRun` after every run, a context (store, data functions, sign-ins, config,
       startRun, waitUntil); the project lists them in `apps/web/plugins.ts` (packages, or a folder of its repo).
-      Python plugins stay workspace folders the core runs in the sandbox. To do: data-function plugins (mcp-pro adds
-      tools: the vendored data bundle has no plugin loading yet); the breaking-release skill.
+      Core plugins (a folder with plugin.json: Python + `mcp` data functions) are listed in the same file with
+      `workspacePlugin("<package or ./folder>")`: each run copies the folder into the sandbox's `plugins/<id>/` (the
+      Python part runs as on a computer; tests and node_modules left out; never copied back), and the data
+      functions load its `mcp` module through the core's own loader (`loadTools`, `register(api)`: addTool /
+      extendTool / replaceTool, settings from `config.json` `plugins.<id>`). Pictures (`{image: {png}}`): REST
+      answers the PNG (`?format=json`: title, numbers, base64), MCP an image block plus text, as the local server.
+      Fixed on the way: the data functions' reader never dropped its cache, so a warm function kept serving the
+      data of before a run. Checked live on ce-spike with a local copy of mcp-pro 0.6.0 (not committed): 33
+      functions (23 + 10), `site_context` in answers, `make_chart` as PNG over REST and MCP (2.8 s), analyze with the
+      plugin in the sandbox (30 s). To do: the Slack plugin sends a function's output to Claude as JSON, so a chart
+      would go as a huge number list (its repo: send the picture to Slack, the text to Claude); publishing mcp-pro
+      as a package (GitHub Packages) to list it in the FR project; the breaking-release skill.
 
 ## Stage 3 — dashboard
 

@@ -6,7 +6,38 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/classic/external.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/src/tools.ts
+var tools_exports = {};
+__export(tools_exports, {
+  DASHBOARD_URL: () => DASHBOARD_URL,
+  DIP_RULE: () => DIP_RULE,
+  PRIMARY: () => PRIMARY,
+  TOOL: () => TOOL,
+  TOOLS: () => TOOLS,
+  addDays: () => addDays,
+  asOf: () => asOf,
+  callTool: () => callTool,
+  clean: () => clean2,
+  compare: () => compare,
+  dashboardLink: () => dashboardLink,
+  from: () => from2,
+  gscWeekly: () => gscWeekly,
+  healthOf: () => healthOf,
+  inRange: () => inRange,
+  limit: () => limit2,
+  metricVal: () => metricVal,
+  offset: () => offset,
+  pageHealth: () => pageHealth,
+  pageIn: () => pageIn,
+  rankStatsCtx: () => rankStatsCtx,
+  round: () => round3,
+  snapshotBefore: () => snapshotBefore,
+  strList: () => strList,
+  to: () => to2,
+  win: () => win2
+});
+
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/classic/external.js
 var external_exports = {};
 __export(external_exports, {
   $brand: () => $brand,
@@ -269,7 +300,7 @@ __export(external_exports, {
   xor: () => xor
 });
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/core/index.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/core/index.js
 var core_exports2 = {};
 __export(core_exports2, {
   $ZodAny: () => $ZodAny,
@@ -586,7 +617,7 @@ __export(core_exports2, {
   withParser: () => withParser
 });
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/core/util.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/core/util.js
 var util_exports = {};
 __export(util_exports, {
   BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES,
@@ -823,10 +854,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path3) {
-  if (!path3)
+function getElementAtPath(obj, path4) {
+  if (!path4)
     return obj;
-  return path3.reduce((acc, key) => acc?.[key], obj);
+  return path4.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -1166,11 +1197,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path3, issues) {
+function prefixIssues(path4, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path3);
+    iss.path.unshift(path4);
     return iss;
   });
 }
@@ -1442,7 +1473,7 @@ function constantCatch(value) {
   return fn;
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/core/core.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/core/core.js
 var _a;
 var NEVER = /* @__PURE__ */ Object.freeze({
   status: "aborted"
@@ -1564,7 +1595,7 @@ function config(newConfig) {
   return globalConfig;
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/core/errors.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/core/errors.js
 function _getMessage() {
   const internals = this._zod;
   internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
@@ -1632,16 +1663,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path3 = []) => {
+  const processError = (error63, path4 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path3, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path4, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path3, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path3, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
       } else {
-        const fullpath = [...path3, ...issue2.path];
+        const fullpath = [...path4, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -1680,17 +1711,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path3 = []) => {
+  const processError = (error63, path4 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path3, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path4, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path3, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path3, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
       } else {
-        const fullpath = [...path3, ...issue2.path];
+        const fullpath = [...path4, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -1729,8 +1760,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path3 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path3) {
+  const path4 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path4) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -1756,7 +1787,7 @@ function prettifyError(error62) {
   return lines.join("\n");
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/core/parse.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/core/parse.js
 function finalizeParams(callee, params) {
   return { callee: params?.callee ?? callee, Err: params?.Err };
 }
@@ -1916,7 +1947,7 @@ var _safeDecodeAsync = (_Err) => async (schema, value, _ctx) => {
 };
 var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync($ZodRealError);
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/core/regexes.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/core/regexes.js
 var regexes_exports = {};
 __export(regexes_exports, {
   anyString: () => anyString,
@@ -2088,7 +2119,7 @@ var sha512_hex = /^[0-9a-fA-F]{128}$/;
 var sha512_base64 = /* @__PURE__ */ fixedBase64(86, "==");
 var sha512_base64url = /* @__PURE__ */ fixedBase64url(86);
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/core/checks.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/core/checks.js
 var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
   var _a3;
   inst._zod ?? (inst._zod = {});
@@ -2564,7 +2595,7 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
   };
 });
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/core/doc.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/core/doc.js
 var Doc = class {
   constructor(args = [], closed = {}) {
     this.content = [];
@@ -2605,14 +2636,14 @@ ${content.join("\n")}
   }
 };
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/core/versions.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/core/versions.js
 var version = {
   major: 4,
   minor: 6,
   patch: 7
 };
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/core/schemas.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/core/schemas.js
 var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
   var _a3;
   inst ?? (inst = {});
@@ -5054,7 +5085,7 @@ function handleRefineResult(result, payload, input2, inst) {
   }
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/core/memoizer.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/core/memoizer.js
 var $ZodCyclicError = class extends Error {
   constructor() {
     super(`Cannot parse a reference cycle that closes through a transform`);
@@ -5331,7 +5362,7 @@ function isBackEdge(ctx, value) {
   return backEdges !== void 0 && isRef(value) && backEdges.has(value);
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/index.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/index.js
 var locales_exports = {};
 __export(locales_exports, {
   ar: () => ar_default,
@@ -5399,7 +5430,7 @@ __export(locales_exports, {
   zhTW: () => zh_TW_default
 });
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/ar.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/ar.js
 var error = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0641", verb: "\u0623\u0646 \u064A\u062D\u0648\u064A" },
@@ -5511,7 +5542,7 @@ function ar_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/az.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/az.js
 var error2 = () => {
   const Sizable = {
     string: { unit: "simvol", verb: "olmal\u0131d\u0131r" },
@@ -5622,7 +5653,7 @@ function az_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/be.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/be.js
 function getBelarusianPlural(count2, one, few, many) {
   const absCount = Math.abs(count2);
   const lastDigit = absCount % 10;
@@ -5791,7 +5822,7 @@ function be_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/bg.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/bg.js
 var error4 = () => {
   const Sizable = {
     string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0430", verb: "\u0434\u0430 \u0441\u044A\u0434\u044A\u0440\u0436\u0430" },
@@ -5917,7 +5948,7 @@ function bg_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/bn.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/bn.js
 var error5 = () => {
   const Sizable = {
     string: { unit: "\u0985\u0995\u09CD\u09B7\u09B0", verb: "\u09A5\u09BE\u0995\u09A4\u09C7 \u09B9\u09AC\u09C7" },
@@ -6031,7 +6062,7 @@ function bn_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/ca.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/ca.js
 var error6 = () => {
   const Sizable = {
     string: { unit: "car\xE0cters", verb: "contenir" },
@@ -6145,7 +6176,7 @@ function ca_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/ckb.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/ckb.js
 var error7 = () => {
   const Sizable = {
     string: { unit: "\u067E\u06CC\u062A", verb: "\u0628\u06CE\u062A" },
@@ -6278,7 +6309,7 @@ function ckb_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/cs.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/cs.js
 var error8 = () => {
   const Sizable = {
     string: { unit: "znak\u016F", verb: "m\xEDt" },
@@ -6395,7 +6426,7 @@ function cs_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/da.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/da.js
 var error9 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "havde" },
@@ -6516,7 +6547,7 @@ function da_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/de.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/de.js
 var error10 = () => {
   const Sizable = {
     string: { unit: "Zeichen", verb: "zu haben" },
@@ -6630,7 +6661,7 @@ function de_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/el.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/el.js
 var error11 = () => {
   const Sizable = {
     string: { unit: "\u03C7\u03B1\u03C1\u03B1\u03BA\u03C4\u03AE\u03C1\u03B5\u03C2", verb: "\u03BD\u03B1 \u03AD\u03C7\u03B5\u03B9" },
@@ -6743,7 +6774,7 @@ function el_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/en.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/en.js
 var error12 = () => {
   const Sizable = {
     string: { unit: "characters", verb: "to have" },
@@ -6868,7 +6899,7 @@ function en_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/eo.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/eo.js
 var error13 = () => {
   const Sizable = {
     string: { unit: "karaktrojn", verb: "havi" },
@@ -6983,7 +7014,7 @@ function eo_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/es.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/es.js
 var error14 = () => {
   const Sizable = {
     string: { unit: "caracteres", verb: "tener" },
@@ -7120,7 +7151,7 @@ function es_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/fa.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/fa.js
 var error15 = () => {
   const Sizable = {
     string: { unit: "\u06A9\u0627\u0631\u0627\u06A9\u062A\u0631", verb: "\u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F" },
@@ -7240,7 +7271,7 @@ function fa_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/fi.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/fi.js
 var error16 = () => {
   const Sizable = {
     string: { unit: "merkki\xE4", subject: "merkkijonon" },
@@ -7358,7 +7389,7 @@ function fi_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/fr.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/fr.js
 var error17 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -7488,7 +7519,7 @@ function fr_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/fr-CA.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/fr-CA.js
 var error18 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -7601,7 +7632,7 @@ function fr_CA_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/gu.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/gu.js
 var error19 = () => {
   const Sizable = {
     string: { unit: "\u0A85\u0A95\u0ACD\u0AB7\u0AB0", verb: "\u0AB9\u0ACB\u0AB5\u0ABE \u0A9C\u0ACB\u0A88\u0A8F" },
@@ -7715,7 +7746,7 @@ function gu_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/he.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/he.js
 var error20 = () => {
   const TypeNames = {
     string: { label: "\u05DE\u05D7\u05E8\u05D5\u05D6\u05EA", gender: "f" },
@@ -7917,7 +7948,7 @@ function he_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/hi.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/hi.js
 var error21 = () => {
   const Sizable = {
     string: { unit: "\u0905\u0915\u094D\u0937\u0930", verb: "\u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F" },
@@ -8029,7 +8060,7 @@ function hi_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/hr.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/hr.js
 var error22 = () => {
   const Sizable = {
     string: { unit: "znakova", verb: "imati" },
@@ -8156,7 +8187,7 @@ function hr_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/hu.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/hu.js
 var error23 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "legyen" },
@@ -8270,7 +8301,7 @@ function hu_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/hy.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/hy.js
 function getArmenianPlural(count2, one, many) {
   return Math.abs(count2) === 1 ? one : many;
 }
@@ -8429,7 +8460,7 @@ function hy_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/id.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/id.js
 var error25 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "memiliki" },
@@ -8541,7 +8572,7 @@ function id_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/is.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/is.js
 var error26 = () => {
   const Sizable = {
     string: { unit: "stafi", verb: "a\xF0 hafa" },
@@ -8656,7 +8687,7 @@ function is_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/it.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/it.js
 var error27 = () => {
   const Sizable = {
     string: { unit: "caratteri", verb: "avere" },
@@ -8770,7 +8801,7 @@ function it_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/ja.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/ja.js
 var error28 = () => {
   const Sizable = {
     string: { unit: "\u6587\u5B57", verb: "\u3067\u3042\u308B" },
@@ -8883,7 +8914,7 @@ function ja_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/ka.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/ka.js
 var error29 = () => {
   const Sizable = {
     string: { unit: "\u10E1\u10D8\u10DB\u10D1\u10DD\u10DA\u10DD", verb: "\u10E3\u10DC\u10D3\u10D0 \u10E8\u10D4\u10D8\u10EA\u10D0\u10D5\u10D3\u10D4\u10E1" },
@@ -9001,7 +9032,7 @@ function ka_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/km.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/km.js
 var error30 = () => {
   const Sizable = {
     string: { unit: "\u178F\u17BD\u17A2\u1780\u17D2\u179F\u179A", verb: "\u1782\u17BD\u179A\u1798\u17B6\u1793" },
@@ -9117,12 +9148,12 @@ function km_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/kh.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/kh.js
 function kh_default() {
   return km_default();
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/kn.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/kn.js
 var error31 = () => {
   const Sizable = {
     string: { unit: "\u0C85\u0C95\u0CCD\u0CB7\u0CB0\u0C97\u0CB3\u0CC1", verb: "\u0CB9\u0CCA\u0C82\u0CA6\u0CB2\u0CC1" },
@@ -9238,7 +9269,7 @@ function kn_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/ko.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/ko.js
 var error32 = () => {
   const Sizable = {
     string: { unit: "\uBB38\uC790", verb: "to have" },
@@ -9355,7 +9386,7 @@ function ko_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/lt.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/lt.js
 var capitalizeFirstCharacter = (text) => {
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
@@ -9563,7 +9594,7 @@ function lt_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/mk.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/mk.js
 var error34 = () => {
   const Sizable = {
     string: { unit: "\u0437\u043D\u0430\u0446\u0438", verb: "\u0434\u0430 \u0438\u043C\u0430\u0430\u0442" },
@@ -9678,7 +9709,7 @@ function mk_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/ms.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/ms.js
 var error35 = () => {
   const Sizable = {
     string: { unit: "aksara", verb: "mempunyai" },
@@ -9791,7 +9822,7 @@ function ms_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/ne.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/ne.js
 var error36 = () => {
   const Sizable = {
     string: { unit: "\u0905\u0915\u094D\u0937\u0930", verb: "\u0939\u0941\u0928\u0941\u092A\u0930\u094D\u091B" },
@@ -9903,7 +9934,7 @@ function ne_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/nl.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/nl.js
 var error37 = () => {
   const Sizable = {
     string: { unit: "tekens", verb: "heeft" },
@@ -10019,7 +10050,7 @@ function nl_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/nn.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/nn.js
 var error38 = () => {
   const Sizable = {
     string: { unit: "teikn", verb: "\xE5 ha" },
@@ -10133,7 +10164,7 @@ function nn_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/no.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/no.js
 var error39 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "\xE5 ha" },
@@ -10247,7 +10278,7 @@ function no_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/ota.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/ota.js
 var error40 = () => {
   const Sizable = {
     string: { unit: "harf", verb: "olmal\u0131d\u0131r" },
@@ -10362,7 +10393,7 @@ function ota_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/ps.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/ps.js
 var error41 = () => {
   const Sizable = {
     string: { unit: "\u062A\u0648\u06A9\u064A", verb: "\u0648\u0644\u0631\u064A" },
@@ -10482,7 +10513,7 @@ function ps_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/pl.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/pl.js
 var error42 = () => {
   const Sizable = {
     string: { unit: "znak\xF3w", verb: "mie\u0107" },
@@ -10597,7 +10628,7 @@ function pl_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/pt.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/pt.js
 var error43 = () => {
   const Sizable = {
     string: { unit: "caracteres" },
@@ -10741,7 +10772,7 @@ function pt_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/pt-BR.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/pt-BR.js
 var error44 = () => {
   const Sizable = {
     string: { unit: "caracteres" },
@@ -10886,7 +10917,7 @@ function pt_BR_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/ro.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/ro.js
 var error45 = () => {
   const Sizable = {
     string: { unit: "caractere", verb: "s\u0103 aib\u0103" },
@@ -11009,7 +11040,7 @@ function ro_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/ru.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/ru.js
 function getRussianPlural(count2, one, few, many) {
   const absCount = Math.abs(count2);
   const lastDigit = absCount % 10;
@@ -11178,7 +11209,7 @@ function ru_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/sk.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/sk.js
 var error47 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "ma\u0165" },
@@ -11295,7 +11326,7 @@ function sk_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/sl.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/sl.js
 var error48 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "imeti" },
@@ -11410,7 +11441,7 @@ function sl_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/sv.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/sv.js
 var error49 = () => {
   const Sizable = {
     string: { unit: "tecken", verb: "att ha" },
@@ -11526,7 +11557,7 @@ function sv_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/ta.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/ta.js
 var error50 = () => {
   const Sizable = {
     string: { unit: "\u0B8E\u0BB4\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1\u0B95\u0BCD\u0B95\u0BB3\u0BCD", verb: "\u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BBF\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD" },
@@ -11642,7 +11673,7 @@ function ta_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/tg.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/tg.js
 var error51 = () => {
   const Sizable = {
     string: { unit: "\u0430\u043B\u043E\u043C\u0430\u0442", verb: "\u0434\u043E\u0448\u0442\u0430 \u0431\u043E\u0448\u0430\u0434" },
@@ -11759,7 +11790,7 @@ function tg_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/th.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/th.js
 var error52 = () => {
   const Sizable = {
     string: { unit: "\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", verb: "\u0E04\u0E27\u0E23\u0E21\u0E35" },
@@ -11875,7 +11906,7 @@ function th_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/tk.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/tk.js
 var error53 = () => {
   const Sizable = {
     string: { unit: "simwol", verb: "bolmaly" },
@@ -11983,7 +12014,7 @@ function tk_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/tr.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/tr.js
 var error54 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "olmal\u0131" },
@@ -12094,7 +12125,7 @@ function tr_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/uk.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/uk.js
 var error55 = () => {
   const Sizable = {
     string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0456\u0432", verb: "\u043C\u0430\u0442\u0438\u043C\u0435" },
@@ -12208,12 +12239,12 @@ function uk_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/ua.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/ua.js
 function ua_default() {
   return uk_default();
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/ur.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/ur.js
 var error56 = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0648\u0641", verb: "\u06C1\u0648\u0646\u0627" },
@@ -12329,7 +12360,7 @@ function ur_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/uz.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/uz.js
 var error57 = () => {
   const Sizable = {
     string: { unit: "belgi", verb: "bo\u2018lishi kerak" },
@@ -12443,7 +12474,7 @@ function uz_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/vi.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/vi.js
 var error58 = () => {
   const Sizable = {
     string: { unit: "k\xFD t\u1EF1", verb: "c\xF3" },
@@ -12557,7 +12588,7 @@ function vi_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/zh-CN.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/zh-CN.js
 var error59 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u7B26", verb: "\u5305\u542B" },
@@ -12672,7 +12703,7 @@ function zh_CN_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/zh-TW.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/zh-TW.js
 var error60 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u5143", verb: "\u64C1\u6709" },
@@ -12785,7 +12816,7 @@ function zh_TW_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/locales/yo.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/locales/yo.js
 var error61 = () => {
   const Sizable = {
     string: { unit: "\xE0mi", verb: "n\xED" },
@@ -12898,7 +12929,7 @@ function yo_default() {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/core/registries.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/core/registries.js
 var _a2;
 var $output = /* @__PURE__ */ Symbol("ZodOutput");
 var $input = /* @__PURE__ */ Symbol("ZodInput");
@@ -12948,7 +12979,7 @@ function registry() {
 (_a2 = globalThis).__zod_globalRegistry ?? (_a2.__zod_globalRegistry = registry());
 var globalRegistry = globalThis.__zod_globalRegistry;
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/core/compile.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/core/compile.js
 var INVALID = /* @__PURE__ */ Symbol.for("zod.compile.invalid");
 var FALLBACK_FLAG = /* @__PURE__ */ Symbol.for("zod.compile.fallback");
 var ZodCompileAsyncError = class extends Error {
@@ -14558,7 +14589,7 @@ function generateTransformCheck(doc, ctx, schema, accessor) {
   return accessor;
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/core/api.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/core/api.js
 function snapshotChecks(def) {
   if (def.checks)
     def.checks = [...def.checks];
@@ -15617,7 +15648,7 @@ function _stringFormat(Class2, format, fnOrRegex, _params = {}) {
   return inst;
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/core/to-json-schema.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/core/to-json-schema.js
 function assignProps(target, ...sources) {
   for (const source of sources) {
     for (const key of Reflect.ownKeys(source)) {
@@ -16147,7 +16178,7 @@ var createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) =
   return finalize(ctx, schema);
 };
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/core/json-schema-processors.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/core/json-schema-processors.js
 var narrowMin = (agg, key, value) => {
   if (agg[key] === void 0 || value > agg[key])
     agg[key] = value;
@@ -16895,7 +16926,7 @@ function toJSONSchema(input2, params) {
   return finalize(ctx, input2);
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/core/json-schema-generator.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/core/json-schema-generator.js
 var JSONSchemaGenerator = class {
   /** @deprecated Access via ctx instead */
   get metadataRegistry() {
@@ -16973,10 +17004,10 @@ var JSONSchemaGenerator = class {
   }
 };
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/core/json-schema.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/core/json-schema.js
 var json_schema_exports = {};
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/classic/schemas.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/classic/schemas.js
 var schemas_exports2 = {};
 __export(schemas_exports2, {
   ZodAny: () => ZodAny,
@@ -17157,7 +17188,7 @@ __export(schemas_exports2, {
   xor: () => xor
 });
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/classic/checks.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/classic/checks.js
 var checks_exports2 = {};
 __export(checks_exports2, {
   endsWith: () => _endsWith,
@@ -17192,7 +17223,7 @@ __export(checks_exports2, {
   uppercase: () => _uppercase
 });
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/classic/errors.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/classic/errors.js
 var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
 function _lazyMethod(proto, key, make) {
   Object.defineProperty(proto, key, {
@@ -17238,7 +17269,7 @@ var ZodRealError = /* @__PURE__ */ $constructor("ZodError", initializer2, void 0
   Parent: Error
 });
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/classic/parse.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/classic/parse.js
 var parse2 = /* @__PURE__ */ _parse(ZodRealError);
 var parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse2 = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -17252,7 +17283,7 @@ var safeDecode2 = /* @__PURE__ */ _safeDecode(ZodRealError);
 var safeEncodeAsync2 = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
 var safeDecodeAsync2 = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/classic/schemas.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/classic/schemas.js
 function _ensureDefaultLocale() {
   if (!globalConfig.localeError)
     config(en_default());
@@ -18717,7 +18748,7 @@ function preprocess(fn, schema) {
   });
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/classic/compat.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/classic/compat.js
 var ZodIssueCode = {
   invalid_type: "invalid_type",
   too_big: "too_big",
@@ -18743,7 +18774,7 @@ var ZodFirstPartyTypeKind;
 /* @__PURE__ */ (function(ZodFirstPartyTypeKind2) {
 })(ZodFirstPartyTypeKind || (ZodFirstPartyTypeKind = {}));
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/classic/iso.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/classic/iso.js
 var iso_exports = {};
 __export(iso_exports, {
   ZodISODate: () => ZodISODate,
@@ -18768,7 +18799,7 @@ function duration2(params) {
   return _isoDuration(ZodISODuration, params);
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/classic/from-json-schema.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/classic/from-json-schema.js
 var z = {
   ...schemas_exports2,
   ...checks_exports2,
@@ -18868,13 +18899,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path3 = ref.slice(1).split("/").filter(Boolean);
-  if (path3.length === 0) {
+  const path4 = ref.slice(1).split("/").filter(Boolean);
+  if (path4.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path3[0] === defsKey) {
-    const key = path3[1] === void 0 ? void 0 : decodeJSONPointerSegment(path3[1]);
+  if (path4[0] === defsKey) {
+    const key = path4[1] === void 0 ? void 0 : decodeJSONPointerSegment(path4[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -19501,7 +19532,7 @@ function fromJSONSchema(schema, params) {
   return convertSchema(normalized, ctx);
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/core/visit.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/core/visit.js
 var RESOLVING = /* @__PURE__ */ Symbol("z.visit/resolving");
 function visit(schema, fnOrHandlers) {
   const fn = typeof fnOrHandlers === "function" ? fnOrHandlers : (node2, rewritten) => {
@@ -19656,7 +19687,7 @@ function visit(schema, fnOrHandlers) {
   return run(schema);
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/classic/deep-partial.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/classic/deep-partial.js
 function deepPartial(schema) {
   return visit(schema, {
     object: (s) => s.partial(),
@@ -19668,7 +19699,7 @@ function deepPartial(schema) {
   });
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/classic/in-out.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/classic/in-out.js
 function withChecks(side, checks) {
   if (!checks?.length)
     return side;
@@ -19698,7 +19729,7 @@ function output(schema) {
   });
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/node_modules/zod/v4/classic/coerce.js
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/node_modules/zod/v4/classic/coerce.js
 var coerce_exports = {};
 __export(coerce_exports, {
   bigint: () => bigint3,
@@ -19723,7 +19754,20 @@ function date4(params) {
   return _coercedDate(ZodDate, params);
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/dashboard/src/core.ts
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/dashboard/src/core.ts
+var core_exports3 = {};
+__export(core_exports3, {
+  AGENTS: () => AGENTS,
+  INTENTS: () => INTENTS,
+  SECTION_ALIAS: () => SECTION_ALIAS,
+  addDays: () => addDays,
+  decodeRank: () => decodeRank,
+  deriveAi: () => deriveAi,
+  num: () => num,
+  rowAt: () => rowAt,
+  sectionOf: () => sectionOf,
+  snapshotBefore: () => snapshotBefore
+});
 var AGENTS = ["ChatGPT-User", "Claude-User", "Perplexity-User"];
 var SECTION_ALIAS = { article: "blog" };
 var sectionOf = (s) => SECTION_ALIAS[String(s)] ?? String(s);
@@ -19796,7 +19840,7 @@ function snapshotBefore(snaps, asOf2, days3) {
 }
 var num = (v2) => typeof v2 === "number" && isFinite(v2) ? v2 : void 0;
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/dashboard/src/gsc.ts
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/dashboard/src/gsc.ts
 function aggregateDaily(rows, g) {
   if (g === "day") return rows;
   const EXTRA = ["bing_clicks", "bing_impressions", "bing_ai_citations"];
@@ -19832,7 +19876,30 @@ function aggregateDaily(rows, g) {
   }));
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/dashboard/src/metrics.ts
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/dashboard/src/metrics.ts
+var metrics_exports = {};
+__export(metrics_exports, {
+  AVG_DAYS: () => AVG_DAYS,
+  DETAIL_GROUPS: () => DETAIL_GROUPS,
+  GROUPS: () => GROUPS,
+  M: () => M,
+  METRICS: () => METRICS,
+  aggregate: () => aggregate,
+  avgOf: () => avgOf,
+  compareAsOf: () => compareAsOf,
+  compareDates: () => compareDates,
+  compareLabel: () => compareLabel,
+  fmtCompact: () => fmtCompact,
+  fmtInt: () => fmtInt,
+  fmtPct: () => fmtPct,
+  fmtPos: () => fmtPos,
+  fmtSec: () => fmtSec,
+  hasSource: () => hasSource,
+  isAvg: () => isAvg,
+  lineWin: () => lineWin,
+  pctChange: () => pctChange,
+  periodInfo: () => periodInfo
+});
 var fmtInt = (v2) => Math.round(v2).toLocaleString("en-US");
 var fmtCompact = (v2) => Math.abs(v2) >= 1e4 ? new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(v2) : fmtInt(v2);
 var fmtPos = (v2) => v2.toFixed(1);
@@ -19900,12 +19967,27 @@ var METRICS = [
   { id: "keywords", label: "Keywords stored", short: "Keywords", group: "Ahrefs", desc: "Distinct keywords for the page (GSC + Ahrefs + Rank Tracker). See the page drill-down", get: col("keywords"), fmt: fmtInt, total: "none", period: days, fixed: "as of" }
 ];
 var M = Object.fromEntries(METRICS.map((m) => [m.id, m]));
+var GROUPS = ["Search", "Traffic", "AI", "Ahrefs"];
+var DETAIL_GROUPS = ["Search", "Bing", "Traffic", "AI", "Ahrefs"];
 var isAvg = (c) => c === "m1" || c === "m3";
 var AVG_DAYS = { m1: 28, m3: 91 };
 function compareAsOf(m, snaps, asOf2, w, compare2) {
   if (isAvg(compare2)) return void 0;
   const pa = compare2 === "none" ? void 0 : compare2 === "yoy" ? snapshotBefore(snaps, asOf2, 364) : compare2 !== "auto" ? compare2 < asOf2 ? compare2 : void 0 : snapshotBefore(snaps, asOf2, m.period(w));
   return pa && hasSource(m, snaps.find((s) => s.asOf === pa)) ? pa : void 0;
+}
+function compareDates(m, snaps, asOf2, w, compare2) {
+  if (!isAvg(compare2)) {
+    const pa = compareAsOf(m, snaps, asOf2, w, compare2);
+    return pa ? [pa] : [];
+  }
+  const step = m.period(w), n = Math.max(1, Math.floor(AVG_DAYS[compare2] / step));
+  const out = [];
+  for (let k = 1; k <= n; k++) {
+    const d = snapshotBefore(snaps, asOf2, k * step);
+    if (d && hasSource(m, snaps.find((s) => s.asOf === d))) out.push(d);
+  }
+  return out;
 }
 var avgOf = (vals) => {
   const xs = vals.filter((v2) => typeof v2 === "number");
@@ -19947,6 +20029,7 @@ function aggregate(m, rows, w) {
   return void 0;
 }
 var pctChange = (cur, prev) => cur != null && prev != null && prev !== 0 ? (cur - prev) / Math.abs(prev) : void 0;
+var lineWin = (m, w) => m.fixed === "14d" ? w : "w7";
 function periodInfo(m, w) {
   if (m.fixed === "as of") return { days: 0, rolling: false, tag: "as of", note: "Each point is the value on the snapshot date (Ahrefs estimate)." };
   if (m.fixed === "every 28d") return { days: 0, rolling: false, tag: "as of", note: "Each point is the value on the snapshot date. Ahrefs refreshes it every 4 weeks, so it moves in steps." };
@@ -19954,7 +20037,19 @@ function periodInfo(m, w) {
   return w === "w7" ? { days: 7, rolling: false, tag: "weekly", note: "Each point covers the 7 days ending on the snapshot date (Sunday). Weeks do not overlap." } : { days: 28, rolling: true, tag: "28d", note: "Each point covers the 28 days ending on the snapshot date. Points one week apart overlap by 21 days." };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/dashboard/src/rank.ts
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/dashboard/src/rank.ts
+var rank_exports = {};
+__export(rank_exports, {
+  BUCKETS: () => BUCKETS,
+  NO_FILTERS: () => NO_FILTERS,
+  applyFilters: () => applyFilters,
+  bucketOf: () => bucketOf,
+  prevTotals: () => prevTotals,
+  rankCompare: () => rankCompare,
+  rankHistory: () => rankHistory,
+  rowId: () => rowId,
+  totals: () => totals
+});
 var BUCKETS = [
   { id: "b1", label: "1\u20133", lo: 1, hi: 3 },
   { id: "b2", label: "4\u201310", lo: 4, hi: 10 },
@@ -19989,6 +20084,7 @@ function totals(rows, prevOf) {
     buckets
   };
 }
+var NO_FILTERS = { tags: [], locs: [], intents: [], buckets: [], q: "" };
 function applyFilters(rows, f, withBuckets = true) {
   const q = f.q.trim().toLowerCase();
   return rows.filter((r) => (!f.tags.length || f.tags.some((t) => r.tags.includes(t))) && (!f.locs.length || f.locs.includes(r.loc)) && (!f.intents.length || f.intents.every((i) => r.intents & 1 << INTENTS.indexOf(i))) && (!withBuckets || !f.buckets.length || f.buckets.includes(bucketOf(r.pos))) && (!q || r.keyword.toLowerCase().includes(q) || (r.key ?? "").toLowerCase().includes(q) || (r.parent ?? "").toLowerCase().includes(q)));
@@ -20012,7 +20108,7 @@ function rankHistory(all, f) {
   });
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/dashboard/src/util.ts
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/dashboard/src/util.ts
 var shortDate = (iso) => {
   if (!iso) return "";
   const d = new Date(iso.length === 10 ? iso + "T00:00:00Z" : iso);
@@ -20023,7 +20119,7 @@ var daysBetween = (from3, to3) => {
   return Math.round((Date.parse(to3.slice(0, 10)) - Date.parse(from3.slice(0, 10))) / 864e5);
 };
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/dashboard/src/rating.ts
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/dashboard/src/rating.ts
 var RECENT_DAYS = 42;
 var STRONG = 60;
 var COMPONENTS = [
@@ -20081,7 +20177,7 @@ function computeRatings(rows, asOf2) {
   return out;
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/dashboard/src/brand.ts
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/dashboard/src/brand.ts
 var cfg = globalThis.__CONTENT_ENGINEER__ ?? {};
 var SITE_NAME = cfg.siteName || (typeof location !== "undefined" ? location.hostname : "") || "the site";
 var SITE_URL = (cfg.site || "").replace(/\/$/, "");
@@ -20089,7 +20185,7 @@ var APP_TITLE = cfg.title || "Content performance";
 var AI_SEARCH = !!cfg.aiSearch;
 var SHARE_URL = cfg.shareUrl || "";
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/dashboard/src/site.ts
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/dashboard/src/site.ts
 var v = (s, k) => s.site[k];
 var days2 = (w) => w === "w7" ? 7 : 28;
 var pct = (a, b) => a != null && b ? ` (${Math.round(a / b * 100)}%)` : "";
@@ -20262,8 +20358,30 @@ function sectionTotals(rows, w) {
   };
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/dashboard/src/kwstats.ts
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/dashboard/src/kwstats.ts
+var kwstats_exports = {};
+__export(kwstats_exports, {
+  DIP_LOOKBACK: () => DIP_LOOKBACK,
+  DIP_RATIO: () => DIP_RATIO,
+  DIP_RULES: () => DIP_RULES,
+  SOURCE_STATS: () => SOURCE_STATS,
+  STATS_WINDOWS: () => STATS_WINDOWS,
+  addWeeks: () => addWeeks,
+  classifyRankWeeks: () => classifyRankWeeks,
+  countryOfLocation: () => countryOfLocation,
+  dipWeeks: () => dipWeeks,
+  kwRowSeries: () => kwRowSeries,
+  kwStats: () => kwStats,
+  mad: () => mad,
+  median: () => median,
+  periods: () => periods,
+  quantile: () => quantile,
+  rankDips: () => rankDips,
+  rankSeries: () => rankSeries
+});
 var STATS_WINDOWS = { w13: 13, w26: 26, w52: 52 };
+var DIP_RATIO = 0.92;
+var DIP_LOOKBACK = 13;
 var DAY = 864e5;
 var addWeeks = (iso, w) => new Date(Date.parse(iso + "T00:00:00Z") + w * 7 * DAY).toISOString().slice(0, 10);
 var r1 = (v2) => Math.round(v2 * 10) / 10;
@@ -20358,6 +20476,9 @@ function classifyRankWeeks(counts, gsc = /* @__PURE__ */ new Map(), rules = DIP_
     i = k;
   }
   return { weeks: [...flagged.values()], declines };
+}
+function dipWeeks(counts, gsc) {
+  return classifyRankWeeks(counts, gsc).weeks.filter((w) => w.left_out);
 }
 function windowStats(pts, firstEver, end, weeks, dips) {
   const from3 = weeks == null ? firstEver ?? end : addWeeks(end, -(weeks - 1));
@@ -20560,11 +20681,20 @@ function countryOfLocation(loc) {
   return names.get(loc.trim().toLowerCase());
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/src/store.ts
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/src/ai-tools.ts
+var ai_tools_exports = {};
+__export(ai_tools_exports, {
+  AI_TOOLS: () => AI_TOOLS,
+  ENGINE_LABEL: () => ENGINE_LABEL,
+  pageAiSummary: () => pageAiSummary,
+  pageScope: () => pageScope
+});
+
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/src/store.ts
 import fs from "node:fs";
 import path from "node:path";
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/dashboard/src/shard.ts
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/dashboard/src/shard.ts
 var SHARDS = 16;
 var count = SHARDS;
 function shardOf(key) {
@@ -20576,7 +20706,7 @@ function shardOf(key) {
   return h % count;
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/src/store.ts
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/src/store.ts
 var ApiError = class extends Error {
   constructor(status, message, extra) {
     super(message);
@@ -20797,10 +20927,21 @@ function getStore() {
   return store;
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/src/otterly.ts
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/src/otterly.ts
+var otterly_exports = {};
+__export(otterly_exports, {
+  ENGINES: () => ENGINES,
+  ENGINE_LABEL: () => ENGINE_LABEL,
+  Otterly: () => Otterly,
+  getOtterly: () => getOtterly,
+  needOtterly: () => needOtterly,
+  normUrl: () => normUrl,
+  weekEnd: () => weekEnd
+});
 import fs2 from "node:fs";
 import path2 from "node:path";
 var ENGINES = ["chatgpt", "google", "perplexity", "copilot"];
+var ENGINE_LABEL = { chatgpt: "ChatGPT", google: "Google AI Overviews", perplexity: "Perplexity", copilot: "Copilot" };
 var domainOf = (u) => {
   try {
     return new URL(u).hostname.toLowerCase().replace(/^www\./, "");
@@ -21089,7 +21230,7 @@ function needOtterly(dataDir) {
   return o;
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/src/ai-tools.ts
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/src/ai-tools.ts
 var tool = (t) => t;
 var clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v2]) => v2 !== void 0));
 var round2 = (v2, d = 4) => v2 == null || !isFinite(v2) ? void 0 : Math.round(v2 * 10 ** d) / 10 ** d;
@@ -21442,7 +21583,7 @@ function pageAiSummary(s, key) {
   return clean({ period: [f, t], cited_runs: hits.length, prompts: prompts.size, engines: [...new Set(hits.map((h) => h.run.e))].sort(), detail: "ai_search_page" });
 }
 
-// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-njTmXN/mcp/src/tools.ts
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/src/tools.ts
 var DASHBOARD_URL = (process.env.CONTENT_ENGINEER_DASHBOARD_URL || "").replace(/#.*$/, "");
 var dashboardLink = (key) => DASHBOARD_URL ? `${DASHBOARD_URL}#page-${key.replace(/^\/|\/$/g, "").replace(/\//g, "--")}` : void 0;
 var asOf = external_exports.string().optional().describe("Snapshot date YYYY-MM-DD (a Sunday; the latest snapshot on or before it is used). Default: latest");
@@ -21917,7 +22058,7 @@ var TOOLS = [
       });
       const rows = cur.slice(0, a.limit);
       const hist = (r) => all.filter((x) => x.source === r.source && x.keyword === r.keyword && x.country === r.country).map((x) => clean2({ as_of: x.as_of, position: x.position, clicks: x.clicks, impressions: x.impressions, citations: x.citations }));
-      let stats, dipWeeks;
+      let stats, dipWeeks2;
       if (a.stats) {
         const end = s.asOf(a.stats_end ?? at);
         const rc = s.rank.length ? rankStatsCtx(s, end) : void 0;
@@ -21932,14 +22073,14 @@ var TOOLS = [
           }
           return statsOut(r.source, r.country, kwRowSeries(all, r.source, r.keyword, r.country), end);
         };
-        dipWeeks = rc && { rule: DIP_RULE, weeks: rc.dips, site_declines: rc.declines };
+        dipWeeks2 = rc && { rule: DIP_RULE, weeks: rc.dips, site_declines: rc.declines };
       }
       return clean2({
         key: p.key,
         as_of: at,
         dashboard: dashboardLink(p.key),
         counts: bySource,
-        dip_weeks: dipWeeks,
+        dip_weeks: dipWeeks2,
         keywords: rows.map((r) => clean2({ ...r, as_of: void 0, key: void 0, is_brand: r.is_brand ? true : void 0, tail: r.tail || void 0, history: a.history ? hist(r) : void 0, stats: stats?.(r) }))
       });
     },
@@ -22076,10 +22217,89 @@ function callTool(name, args, store2 = getStore(), registry2 = TOOL) {
   if (!parsed.success) throw new ApiError(400, `invalid arguments for ${name}: ${parsed.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`).join("; ")}`);
   return t.run(parsed.data, store2);
 }
+
+// ../../../../../../../../../private/var/folders/tj/hh43wp9x7vv9x0dtxpwbwrtw0000gn/T/ce-pack-dxoPDq/mcp/src/plugins.ts
+import fs3 from "node:fs";
+import path3 from "node:path";
+import { pathToFileURL } from "node:url";
+var API_VERSION = 1;
+async function loadTools(workspace) {
+  const registry2 = new Map(TOOLS.map((t) => [t.name, t]));
+  const plugins = [];
+  if (!workspace) return { registry: registry2, plugins };
+  const dir = path3.join(workspace, "plugins");
+  const cfg2 = readJson(path3.join(workspace, "config.json"))?.plugins ?? {};
+  const found = fs3.existsSync(dir) ? fs3.readdirSync(dir).flatMap((id) => {
+    const manifest = readJson(path3.join(dir, id, "plugin.json"));
+    if (!manifest?.mcp || fs3.existsSync(path3.join(dir, id, ".disabled"))) return [];
+    return [{ id: manifest.id ?? id, dir: path3.join(dir, id), manifest }];
+  }) : [];
+  found.sort((a, b) => (a.manifest.order ?? 50) - (b.manifest.order ?? 50) || a.id.localeCompare(b.id));
+  for (const p of found) {
+    const rec = { id: p.id, dir: p.dir, version: p.manifest.version };
+    try {
+      const mod = await import(pathToFileURL(path3.join(p.dir, p.manifest.mcp)).href);
+      const register = mod.default ?? mod.register;
+      if (typeof register !== "function") throw new Error("the mcp module has no default export register(api)");
+      await register(api(p.id, cfg2[p.id] ?? {}, registry2));
+    } catch (e) {
+      rec.error = e.message;
+      process.stderr.write(`plugin ${p.id}: ${rec.error}
+`);
+    }
+    plugins.push(rec);
+  }
+  return { registry: registry2, plugins };
+}
+function api(id, config2, registry2) {
+  const need = (name) => {
+    const t = registry2.get(name);
+    if (!t) throw new Error(`no tool ${name} to change`);
+    return t;
+  };
+  return {
+    apiVersion: API_VERSION,
+    id,
+    config: config2,
+    z: external_exports,
+    ApiError,
+    store: getStore,
+    tools: () => registry2,
+    call: (name, args) => callTool(name, args, getStore(), Object.fromEntries(registry2)),
+    addTool: (t) => {
+      if (registry2.has(t.name)) throw new Error(`tool ${t.name} exists; use extendTool or replaceTool`);
+      registry2.set(t.name, t);
+    },
+    extendTool: (name, e) => {
+      const t = need(name);
+      registry2.set(name, {
+        ...t,
+        description: e.describe ? `${t.description} ${e.describe}` : t.description,
+        input: { ...t.input, ...e.input ?? {} },
+        run: async (args, s) => e.run(await t.run(args, s), args, s)
+      });
+    },
+    replaceTool: (name, t) => {
+      need(name);
+      registry2.delete(name);
+      registry2.set(t.name, t);
+    },
+    lib: { tools: tools_exports, core: core_exports3, metrics: metrics_exports, rank: rank_exports, kwstats: kwstats_exports, ai: otterly_exports, aiTools: ai_tools_exports }
+  };
+}
+function readJson(f) {
+  try {
+    return JSON.parse(fs3.readFileSync(f, "utf8"));
+  } catch {
+    return void 0;
+  }
+}
 export {
+  API_VERSION,
   ApiError,
   Store,
   TOOLS,
   callTool,
+  loadTools,
   external_exports as z
 };

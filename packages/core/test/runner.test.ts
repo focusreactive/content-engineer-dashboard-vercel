@@ -112,6 +112,17 @@ describe("runJob", () => {
     expect(JSON.stringify(rec)).not.toMatch(/ahrefs-key|bing-key/);
   });
 
+  it("copies the app's core plugin folders into the run's workspace, without tests, and never back", async () => {
+    const { store, sb, deps } = await setup();
+    const dir = join(import.meta.dirname, "fixtures", "plugin-demo");
+    await runJob({ ...deps, plugins: [{ id: "demo-extra", dir }] }, { kind: "week" }, { trigger: "api" });
+    const at = (p: string) => readFile(join(sb.root, "ws", "plugins", "demo-extra", p), "utf8");
+    expect(JSON.parse(await at("plugin.json")).id).toBe("demo-extra");
+    expect(await at("mcp.mjs")).toContain("register(api)");
+    await expect(at("tests/test_x.py")).rejects.toThrow();
+    expect((await store.list("plugins/")).length).toBe(0);
+  });
+
   it("records a failing command as failed, with its output", async () => {
     const { deps } = await setup();
     const rec = await runJob(deps, { kind: "analyze" }, { trigger: "api" });

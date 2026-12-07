@@ -9,6 +9,8 @@
  * and dashboard read. The core rebuilds it on every run, so it is only published: sandbox → store, never back.
  * Its checksums are kept in the store (`sync/published.json`), so only files that really changed are uploaded.
  */
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { readJson, writeJson, type Store } from "../store/index.js";
 
 /** The part of a sandbox this module uses (`@vercel/sandbox` Sandbox matches it; tests use a local fake). */
@@ -83,6 +85,23 @@ export async function pushWorkspace(store: Store, sb: SandboxLike, dir: string, 
   });
   await writing; await flush();
   return { files: entries.length, bytes, before: await checksums(sb, dir) };
+}
+
+const SKIP_DIRS = new Set(["node_modules", ".git", "__pycache__", ".venv", "tests", ".pytest_cache"]);
+
+/** Copies plugin folders from the host into `<dir>/plugins/<id>/` (code: it never comes back, see DATA_PATHS). */
+export async function pushPluginFolders(sb: SandboxLike, dir: string, folders: { id: string; dir: string }[]) {
+  const files: { path: string; content: Uint8Array }[] = [];
+  const walk = async (root: string, rel: string, id: string) => {
+    for (const e of await readdir(join(root, rel), { withFileTypes: true })) {
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name)) await walk(root, r, id); }
+      else if (e.isFile()) files.push({ path: `${dir}/plugins/${id}/${r}`, content: await readFile(join(root, r)) });
+    }
+  };
+  for (const f of folders) await walk(f.dir, "", f.id);
+  for (let i = 0; i < files.length; i += 200) await sb.writeFiles(files.slice(i, i + 200));
+  return { files: files.length };
 }
 
 export async function pullChanges(store: Store, sb: SandboxLike, dir: string, before: Checksums, opts: SyncOptions = {}) {

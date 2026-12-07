@@ -3,7 +3,7 @@ import { mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { DataApi, DataError, MemoryStore, PUBLISHED_MANIFEST, toCsv, writeJson } from "../src/index.js";
+import { DataApi, DataError, MemoryStore, imageOf, PUBLISHED_MANIFEST, pluginFolders, toCsv, workspacePlugin, writeJson } from "../src/index.js";
 
 const FIX = join(import.meta.dirname, "fixtures", "demo");
 const dirs: string[] = [];
@@ -38,6 +38,35 @@ const api = async (store: MemoryStore) => {
   const dir = await mkdtemp(join(tmpdir(), "ce-data-")); dirs.push(dir);
   return new DataApi(store, { dir, checkEveryMs: 0 });
 };
+
+describe("plugin data functions", () => {
+  it("adds a plugin's functions and extensions (the core's register(api)), with its settings", async () => {
+    const { store } = await demoStore();
+    const cfg = JSON.parse(String(await readFile(join(FIX, "config.json"))));
+    await store.put("config.json", JSON.stringify({ ...cfg, plugins: { "demo-extra": { note: "hi" } } }));
+    const plugin = workspacePlugin("./fixtures/plugin-demo", {}, import.meta.dirname);
+    expect(plugin).toMatchObject({ id: "demo-extra", version: "1.0.0" });
+    const dir = await mkdtemp(join(tmpdir(), "ce-data-")); dirs.push(dir, `${dir}-plugins`);
+    const d = new DataApi(store, { dir, checkEveryMs: 0, plugins: pluginFolders([plugin, { id: "routes-only" }]) });
+    const site = (await d.call("get_site_overview", {})) as { pages: number; note: string };
+    expect(site.note).toBe("plugin says hi");
+    expect(await d.call("count_pages", { plus: 2 })).toMatchObject({ pages: site.pages + 2 });
+    expect((await d.toolByPath("extra/count"))?.name).toBe("count_pages");
+    expect((await d.tools()).find((t) => t.name === "get_site_overview")?.description).toMatch(/With a plugin note\.$/);
+    expect(d.loaded).toEqual([{ id: "demo-extra", version: "1.0.0", error: undefined }]);
+  });
+
+  it("recognises a function's picture (charts)", () => {
+    const png = new Uint8Array([137, 80, 78, 71]);
+    expect(imageOf({ image: { png, title: "T" }, data: [1] })).toEqual({ png, title: "T", data: [1] });
+    expect(imageOf({ image: { png: "x" } })).toBeNull();
+    expect(imageOf(null)).toBeNull();
+  });
+
+  it("a plugin folder must have a plugin.json with an id", () => {
+    expect(() => workspacePlugin("./fixtures/demo", {}, import.meta.dirname)).toThrow(/no plugin.json/);
+  });
+});
 
 describe("data functions over the store", () => {
   it("copies the read model and answers with the core's functions", async () => {

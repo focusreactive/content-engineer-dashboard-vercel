@@ -50,6 +50,7 @@ try {
   writeFileSync(join(tmp, "mcp", "src", "__lib.ts"), [
     "export { callTool, TOOLS } from './tools'",
     "export { Store, ApiError } from './store'",
+    "export { loadTools, API_VERSION } from './plugins'",
     "export { z } from 'zod'",
     "",
   ].join("\n"));
