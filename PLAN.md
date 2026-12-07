@@ -321,6 +321,13 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       serving post bodies to anonymous API calls around 2026-12-02: `cms_words` is 0 for the week 2026-11-29 (both
       pipelines from now on; needs Payload access). Features to port: `get_top_pages_decay`, coverage / `null` for
       missing data, links to FR's dashboard (`dashboard_url`). Still to compare: dashboard numbers, Slack.
+      Data filled in (2026-12-07): Otterly store and Signal Drift reports imported from otterly-marketing-data
+      (b2c5ec9; same layout as the core's `ai_search/`; settings `ai_search` in content-engineer.config.json);
+      Bing AI report and Payload data (with word counts) for 2026-11-29 from content-marketing-data (8162895; the
+      week before: versions/2026-11-29/20261207T143036Z); 9 older decay reports rebuilt with the core (raw data of
+      those weeks byte-identical), 11-29 recomputed. Now 17/51 calls identical; `ai/*` match except Signal Drift:
+      mcp-pro reads it from `<data>/../ai_search/reports`, which does not exist on the server (fix: bundle it).
+      The Otterly import is one-off: the otterly-marketing-data routine keeps adding to its own repo.
 
 ## Stage 6 — docs and both scenarios tested
 
