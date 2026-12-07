@@ -12,5 +12,10 @@
     "README.md",
     "LICENSE.md",
     "NOTICE"
-  ]
+  ],
+  "data": {
+    "file": "vendor/data.mjs",
+    "sha256": "2b70ef0aebbd1b321060523f4f18680e316b313d54204a9c1ca682fefdeb00be",
+    "bytes": 891300
+  }
 }

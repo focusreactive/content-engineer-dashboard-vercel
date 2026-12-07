@@ -147,7 +147,18 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
         (`pythonDir`), and the package is `serverExternalPackages`; `packages/*/dist` must not be uploaded
         (`.vercelignore`), Vercel builds it; uv's installer needs `releases.astral.sh` listed exactly.
       - Tests: 62 (jobs, allow-list, a fake core in a local sandbox: calls answered, keys masked, busy, failures).
-- [ ] 2.2 REST API with a key: the data functions of today's MCP server (weeks, pages, keywords, decay, reports).
+- [x] 2.2 REST API (2026-12-07). The data functions are the core's own MCP tools (23: snapshots, metrics, site,
+      pages, page, history, keywords, rankings, competitors, AI search), not a rewrite:
+      - `scripts/pack-core.mjs` (was pack-python) bundles `mcp/src` + the dashboard's pure modules of the same core
+        commit into `vendor/data.mjs` (870 KB, esbuild), next to the Python archive; `core.json` records both.
+      - `DataApi` (`packages/core/src/data/`): a copy of `.mcp/` in `/tmp` per function instance, brought up to date
+        from `sync/published.json` (only changed files, index last, checked at most every 30 s); `call`, `tools`
+        (JSON Schema of the arguments), `argsFromQuery`, CSV. Tests on a demo read model (synthetic data).
+      - App: `GET /api/v1` (the functions), `GET /api/v1/<path>?args` and `POST` with a JSON body, `?format=csv`;
+        key `CE_API_KEY`; errors 400 / 404 / 503 with a message.
+      - Live on FR data: first call 5 s (copies 70 MB), then 0.3–0.6 s from here.
+      - Learned: in the monorepo Turbopack bundles the linked package anyway and replaces `import()`; the bundle is
+        loaded with a runtime-built import.
 - [ ] 2.3 MCP over the same functions (remote URL).
 - [ ] 2.4 Slack bot over the Events API (port of the slack plugin: questions on the data, charts, notifications;
       "Otterly sign-in expires in N days").

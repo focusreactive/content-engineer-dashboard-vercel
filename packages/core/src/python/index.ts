@@ -29,22 +29,24 @@ export interface PythonCoreManifest {
   sha256: string;
   bytes: number;
   paths: string[];
+  /** The bundled data functions (`vendor/data.mjs`) of the same commit. */
+  data?: { file: string; sha256: string; bytes: number };
 }
 
 /** uv version installed in the sandbox (pinned: the lock file format and resolver are uv's). */
 export const UV_VERSION = "0.13.10";
 
 /**
- * The package's `python/` folder. Bundlers (Next.js, the Workflow step builder) move this module, so
- * `import.meta.url` is not trusted first: `CE_PYTHON_DIR`, then the installed package seen from the working folder
- * (a Vercel function runs in its own folder with the traced node_modules), then next to this module.
+ * The installed package's folder (with `python/` and `vendor/`). Bundlers (Next.js, the Workflow step builder) move
+ * this module, so `import.meta.url` is not trusted first: `CE_PACKAGE_DIR`, then the installed package seen from the
+ * working folder (a Vercel function runs in its own folder with the traced node_modules), then next to this module.
  */
-export function pythonDir(env: Record<string, string | undefined> = process.env): string {
-  const ok = (d: string) => existsSync(join(d, "core.json")) && existsSync(join(d, "core.tar.gz"));
+export function packageDir(env: Record<string, string | undefined> = process.env): string {
+  const ok = (d: string) => existsSync(join(d, "python", "core.json")) && existsSync(join(d, "python", "core.tar.gz"));
   const tries: (() => string)[] = [
-    () => env.CE_PYTHON_DIR ?? "",
-    () => join(dirname(createRequire(join(process.cwd(), "_.js")).resolve("@content-engineer/core/package.json")), "python"),
-    () => join(dirname(fileURLToPath(import.meta.url)), "..", "..", "python"),
+    () => env.CE_PACKAGE_DIR ?? "",
+    () => dirname(createRequire(join(process.cwd(), "_.js")).resolve("@content-engineer/core/package.json")),
+    () => join(dirname(fileURLToPath(import.meta.url)), "..", ".."),
   ];
   for (const t of tries) {
     try {
@@ -54,10 +56,10 @@ export function pythonDir(env: Record<string, string | undefined> = process.env)
       // not there: next place
     }
   }
-  throw new Error("The Python core archive is missing (python/core.tar.gz of @content-engineer/core): see `pythonDir`.");
+  throw new Error("The packed core is missing (python/core.tar.gz of @content-engineer/core): see `packageDir`.");
 }
 
-const file = (name: string) => join(pythonDir(), name);
+const file = (name: string) => join(packageDir(), "python", name);
 
 export async function pythonCoreManifest(): Promise<PythonCoreManifest> {
   return JSON.parse(await readFile(file("core.json"), "utf8")) as PythonCoreManifest;

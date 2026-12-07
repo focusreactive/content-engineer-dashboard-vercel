@@ -6,5 +6,6 @@ export { CONFIG_PATH, NoWorkspace, Workspace } from "./workspace.js";
 export { Busy, withLock } from "./lock.js";
 export * from "./sandbox/index.js";
 export * from "./mcp/index.js";
-export { CoreCommandError, UV_VERSION, installPythonCore, pythonDir, pythonCore, pythonCoreManifest, runCore, type CoreResult, type PythonCoreManifest } from "./python/index.js";
+export { CoreCommandError, UV_VERSION, installPythonCore, packageDir, pythonCore, pythonCoreManifest, runCore, type CoreResult, type PythonCoreManifest } from "./python/index.js";
 export * from "./runner/index.js";
+export { DataApi, DataError, toCsv, type DataTool } from "./data/index.js";

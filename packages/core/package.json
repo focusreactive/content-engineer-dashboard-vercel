@@ -21,7 +21,8 @@
   },
   "files": [
     "dist",
-    "python"
+    "python",
+    "vendor"
   ],
   "engines": {
     "node": ">=20"
@@ -30,7 +31,7 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "pack:python": "node scripts/pack-python.mjs"
+    "pack:core": "node scripts/pack-core.mjs"
   },
   "dependencies": {
     "@vercel/blob": "2.9.0",

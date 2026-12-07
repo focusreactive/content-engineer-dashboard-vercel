@@ -1,0 +1,67 @@
+{
+ "site": "https://demo.example",
+ "sitemap": "https://demo.example/sitemap.xml",
+ "brand_regex": "demo ?co",
+ "page_types": [
+  [
+   "home",
+   "^/$"
+  ],
+  [
+   "blog",
+   "^/blog/"
+  ],
+  [
+   "service",
+   "^/services/"
+  ],
+  [
+   "case-study",
+   "^/case-studies/"
+  ],
+  [
+   "company",
+   "^/(about|contact)/"
+  ]
+ ],
+ "markets": {
+  "name": "US + UK",
+  "countries": [
+   "US",
+   "GB"
+  ]
+ },
+ "sources": {
+  "gsc": {
+   "enabled": true,
+   "property": "sc-domain:demo.example",
+   "url_inspection": false
+  },
+  "ga4": {
+   "enabled": true,
+   "property": "properties/1",
+   "hostnames": [
+    "demo.example"
+   ]
+  },
+  "bing": {
+   "enabled": false
+  },
+  "page": {
+   "enabled": true
+  }
+ },
+ "analysis": {
+  "lint": false,
+  "decay": {
+   "section_weights": {
+    "home": 0,
+    "company": 0,
+    "case-study": 0.7
+   }
+  }
+ },
+ "dashboard": {
+  "title": "Content performance (demo)"
+ }
+}
