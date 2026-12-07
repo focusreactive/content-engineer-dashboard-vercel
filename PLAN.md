@@ -288,9 +288,22 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
 
 ## Stage 5 — FR on the new stack (version 0.1)
 
-- [ ] 5.1 Import: the `~/content-marketing-fr` workspace into FR's Blob store; Otterly history from
+- [~] 5.1 Import: the `~/content-marketing-fr` workspace into FR's Blob store; Otterly history from
       `otterly-marketing-data` (no re-sync); Ahrefs history may be re-synced.
-- [ ] 5.2 Deploy into the existing project `content-marketing-api`; same URLs; the FR Slack bot keeps working.
+      Decided (2026-12-07): collection stays local for now (Ahrefs and Payload tracked keywords need the agent's MCP
+      sign-ins; the Ahrefs server sign-in (0.6) does not work), the server serves. New in the core:
+      `content-engineer-push` (changed data files only, sha256 against `sync/data.json`, which every run writes) and
+      the job `build` (rebuild the newest week: history, read model, dashboard). Done: FR's workspace pushed to the
+      new project's store (1685 files, 70.7 MB, 29 s), rebuilt on the server (35 s); a second push finds 0 changed
+      files (the server's rebuild is byte-identical). To do: Otterly history (after 2026-12-16, 1.5).
+- [~] 5.2 Deploy into the existing project `content-marketing-api`; same URLs; the FR Slack bot keeps working.
+      Decided: first a separate project; switch `content-marketing-api` only with the user's go-ahead. Done
+      (2026-12-07): private repo focusreactive/content-marketing-api (from the template: FR settings, mcp-pro,
+      payload; packages from `vendor/` until npm), Vercel project `content-marketing-api-next` with its own private
+      Blob store, `CE_SCHEDULE=off`; live: health, 33 functions, dashboard. Found and fixed in the template: the core
+      must be bundled by Next.js (unbundled, @vercel/drives require()s an ES module and the run fails), and
+      `framework: nextjs` in vercel.json. To do: Slack (its release for the renamed core), FR plugin (Payload alerts
+      `/v1/notify/slack`, usage log), old URLs (`/v1/*`, `/api/slack/events`), then 5.3 and the switch.
 - [ ] 5.3 Agents compare old and new (API answers, dashboard numbers, Slack answers); then switch.
 
 ## Stage 6 — docs and both scenarios tested
