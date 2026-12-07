@@ -328,6 +328,18 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       those weeks byte-identical), 11-29 recomputed. Now 17/51 calls identical; `ai/*` match except Signal Drift:
       mcp-pro reads it from `<data>/../ai_search/reports`, which does not exist on the server (fix: bundle it).
       The Otterly import is one-off: the otterly-marketing-data routine keeps adding to its own repo.
+      Ported and released (2026-12-07): core v0.2.17 (coverage / null, plugin hook `mcp_data`), mcp-pro 0.7.0
+      (`get_top_pages_decay`; Signal Drift and AI visits bundled into the MCP data), Slack 0.5.1. Now 22/51 identical;
+      the rest: dashboard links (intended), new fields, decay recomputed on 12-07, Ahrefs collection of 11-29.
+      Dashboard (2026-12-07): the old app (data-viewer-dashboard at 8162895, its data built from the old repo's
+      snapshots) and the live new one, views Pages, page, Site, Rankings, plus every weekly CSV cell by cell. Found:
+      the workspace's older weeks were still built by an older core (0 instead of blank for Bing AI); rebuilt all 56
+      weeks with v0.2.17. Now the weeks before 11-29 differ only in Ahrefs volume / KD / average position (the
+      keyword volume cache has more keywords than when the old repo built them; e.g. "react framework" US 114,000
+      moves /blog/react-frameworks-to-use/ from 4.2 to 6.9). Week 11-29: Ahrefs answered `parent_topic` for 35 of
+      1,256 Rank Tracker keywords on the new collection (761 on the old one, same day), Ahrefs domain numbers off by
+      1-5, crawl dates later. Same numbers otherwise; the new app adds the data-collected line and the pages-with-
+      problems note. Still to compare: Slack.
 
 ## Stage 6 — docs and both scenarios tested
 
