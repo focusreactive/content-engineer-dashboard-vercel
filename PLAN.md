@@ -48,11 +48,14 @@ store `ce-spike-store`. Every route needs the test key (scratchpad `spike.key`, 
 
 ## Stage 1 — packages (monorepo, pnpm)
 
-- [ ] 1.1 Monorepo skeleton: `packages/core`, `apps/template`, tests (vitest), CI, changesets for versions.
-- [ ] 1.2 Storage interface `Store` (get/put/list/delete of JSON, CSV and gzip files) with two backends:
+- [~] 1.1 Monorepo skeleton (pnpm, TypeScript 5.9, vitest 4): `packages/core` done; still: `apps/template`, CI,
+      changesets. npm scope `@content-engineer` is free on npm: register it before the first publish (4.1).
+- [x] 1.2 (tested on real Blob too: `CE_TEST_BLOB=1`) Storage interface `Store` (get/put/list/delete of JSON, CSV and gzip files) with two backends:
       Vercel Blob and a local folder (development, tests).
-- [ ] 1.3 Config and secrets: settings in the store, keys in Vercel env vars or encrypted in the store
-      (decide in 0.x); same rules as today (GSC required, every enabled service works or is off).
+- [x] 1.3 Config and secrets: `config.json` in the store, same format and validation as the local version
+      (golden test vs Python: URL keys, sections, brand, markets, validation). Keys: env vars win; otherwise
+      `secrets.enc.json` (AES-256-GCM) written by the settings page, key derived from `CE_SECRET` (else the store
+      token). Ahrefs/Otterly default to `mode: "api"` on a server.
 - [ ] 1.4 Sources, one at a time, each with fixtures from the Python version:
       sitemap/site → Google (GSC, URL inspection, GA4) → Bing → Ahrefs → Otterly → CMS dates.
 - [ ] 1.5 Week build (port of build.py): pages, keywords, site tables, history.
@@ -94,6 +97,21 @@ store `ce-spike-store`. Every route needs the test key (scratchpad `spike.key`, 
 - [ ] 6.1 README, install guide, docs for plugins and updates.
 - [ ] 6.2 Fresh install by the Deploy button on a clean account, start to finish.
 - [ ] 6.3 New install video.
+
+## Not only Vercel (user's question 2026-12-07)
+
+Vercel is the first target, not the only one. Rule for all code: Vercel-only things sit behind small interfaces,
+so another host needs a new adapter, not a rewrite.
+
+| Part | Vercel | Elsewhere (Docker / any Node host) |
+|---|---|---|
+| Storage | `BlobStore` | `FsStore` (a disk/volume) — exists; later `S3Store` (AWS S3, Cloudflare R2, MinIO…) |
+| Steps (long runs) | Workflow SDK on Vercel | Workflow SDK with a self-hosted "World" (e.g. Postgres), or a simple in-process runner |
+| Weekly schedule | Vercel Cron | any cron calling the same URL, or the built-in timer in the Docker image |
+| App | Next.js on Vercel | the same Next.js app as a Node server (`next start`) / Docker image |
+
+- [ ] X.1 Docker image of the template + `docker compose` example with a volume (after stage 2).
+- [ ] X.2 `S3Store` (when a client asks for it).
 
 ## Known gaps (decide later)
 

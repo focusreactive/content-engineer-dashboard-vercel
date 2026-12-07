@@ -1,0 +1,478 @@
+{
+ "config": {
+  "site": "https://www.example.com/",
+  "exclude_paths": [
+   "/tag/",
+   "/author/"
+  ],
+  "brand_regex": "(?i)acme ?corp|acmecorp",
+  "page_types": [
+   [
+    "home",
+    "^/$"
+   ],
+   [
+    "blog",
+    "^/blog/"
+   ],
+   [
+    "docs",
+    "^/docs/[a-z]+/$"
+   ],
+   [
+    "other-lang",
+    "^/(de|fr)/"
+   ]
+  ],
+  "markets": {
+   "name": "x",
+   "countries": [
+    "US",
+    "GB",
+    "DE"
+   ]
+  },
+  "sources": {
+   "gsc": {
+    "property": "sc-domain:example.com"
+   }
+  }
+ },
+ "loaded": {
+  "schema_version": 1,
+  "site": "https://www.example.com/",
+  "sitemap": "https://www.example.com/sitemap.xml",
+  "exclude_paths": [
+   "/tag/",
+   "/author/"
+  ],
+  "gsc_lag_days": 3,
+  "brand_regex": "(?i)acme ?corp|acmecorp",
+  "page_types": [
+   [
+    "home",
+    "^/$"
+   ],
+   [
+    "blog",
+    "^/blog/"
+   ],
+   [
+    "docs",
+    "^/docs/[a-z]+/$"
+   ],
+   [
+    "other-lang",
+    "^/(de|fr)/"
+   ]
+  ],
+  "markets": {
+   "name": "x",
+   "countries": [
+    "US",
+    "GB",
+    "DE"
+   ]
+  },
+  "keywords_min": {
+   "clicks": 1,
+   "impressions": 50
+  },
+  "sources": {
+   "gsc": {
+    "enabled": true,
+    "property": "sc-domain:example.com",
+    "url_inspection": true,
+    "inspection_workers": 40
+   },
+   "ga4": {
+    "enabled": false,
+    "property": "",
+    "hostnames": []
+   },
+   "bing": {
+    "enabled": false,
+    "site": "https://www.example.com/"
+   },
+   "page": {
+    "enabled": true
+   },
+   "ahrefs": {
+    "enabled": false,
+    "mode": "agent",
+    "target": "example.com",
+    "target_mode": "domain",
+    "countries": [
+     "US",
+     "GB"
+    ],
+    "compare_days": 28,
+    "rank_tracker": {
+     "project_id": null,
+     "device": "desktop"
+    },
+    "backlinks_every_weeks": 4,
+    "row_cap": 250,
+    "keyword_metrics": {
+     "refresh_days": 28
+    },
+    "max_units_per_run": null
+   },
+   "otterly": {
+    "enabled": false,
+    "mode": "agent",
+    "report_id": "",
+    "user_agents": [
+     "ChatGPT-User",
+     "Claude-User",
+     "Perplexity-User"
+    ],
+    "page_limit": 100,
+    "window_days": 14,
+    "logs_from": ""
+   }
+  },
+  "ai_search": {
+   "enabled": false,
+   "workspace_id": "",
+   "reports": [],
+   "brand": "",
+   "brand_domain": "",
+   "topics": [],
+   "max_share_of_remaining": 0.5
+  },
+  "ai_reports": {
+   "gsc": false,
+   "bing": false,
+   "schedule": true
+  },
+  "analysis": {
+   "auto": true,
+   "lint": true,
+   "decay": {
+    "commercial_regex": "",
+    "section_weights": {},
+    "section_merge": {},
+    "ai_from": "",
+    "internal_referrers": ""
+   },
+   "dashboard_url": "",
+   "report_url": ""
+  },
+  "plugins": {},
+  "schedule": {
+   "weekday": "wednesday",
+   "time": "09:00"
+  },
+  "versions": {
+   "keep": 5
+  }
+ },
+ "urls": [
+  {
+   "in": "https://example.com/blog/a",
+   "key": "/blog/a/",
+   "section": "blog",
+   "excluded": false
+  },
+  {
+   "in": "https://www.example.com/Blog/A/",
+   "key": "/blog/a/",
+   "section": "blog",
+   "excluded": false
+  },
+  {
+   "in": "http://EXAMPLE.com/blog/a?x=1#y",
+   "key": "/blog/a/",
+   "section": "blog",
+   "excluded": false
+  },
+  {
+   "in": "//example.com/docs/api",
+   "key": "/docs/api/",
+   "section": "docs",
+   "excluded": false
+  },
+  {
+   "in": "https://example.com",
+   "key": "/",
+   "section": "home",
+   "excluded": false
+  },
+  {
+   "in": "https://example.com/",
+   "key": "/",
+   "section": "home",
+   "excluded": false
+  },
+  {
+   "in": "/blog/x",
+   "key": "/blog/x/",
+   "section": "blog",
+   "excluded": false
+  },
+  {
+   "in": "blog/x",
+   "key": "/blog/x/",
+   "section": "blog",
+   "excluded": false
+  },
+  {
+   "in": "/files/report.PDF",
+   "key": "/files/report.pdf",
+   "section": "other",
+   "excluded": false
+  },
+  {
+   "in": "/a//b///c",
+   "key": "/a/b/c/",
+   "section": "other",
+   "excluded": false
+  },
+  {
+   "in": "(not set)",
+   "key": null,
+   "section": null,
+   "excluded": null
+  },
+  {
+   "in": "(other)",
+   "key": null,
+   "section": null,
+   "excluded": null
+  },
+  {
+   "in": "",
+   "key": null,
+   "section": null,
+   "excluded": null
+  },
+  {
+   "in": "https://other.com/blog/a",
+   "key": null,
+   "section": null,
+   "excluded": null
+  },
+  {
+   "in": "https://sub.example.com/x",
+   "key": null,
+   "section": null,
+   "excluded": null
+  },
+  {
+   "in": "https://example.com:443/port/",
+   "key": "/port/",
+   "section": "other",
+   "excluded": false
+  },
+  {
+   "in": "https://user@example.com/u",
+   "key": "/u/",
+   "section": "other",
+   "excluded": false
+  },
+  {
+   "in": "https://example.com/блог/привет",
+   "key": "/блог/привет/",
+   "section": "other",
+   "excluded": false
+  },
+  {
+   "in": "https://example.com/%D0%B1%D0%BB%D0%BE%D0%B3/",
+   "key": "/%d0%b1%d0%bb%d0%be%d0%b3/",
+   "section": "other",
+   "excluded": false
+  },
+  {
+   "in": "/de/seite",
+   "key": "/de/seite/",
+   "section": "other-lang",
+   "excluded": false
+  },
+  {
+   "in": "/fr/",
+   "key": "/fr/",
+   "section": "other-lang",
+   "excluded": false
+  },
+  {
+   "in": "/docs/api/",
+   "key": "/docs/api/",
+   "section": "docs",
+   "excluded": false
+  },
+  {
+   "in": "/docs/api/v2/",
+   "key": "/docs/api/v2/",
+   "section": "other",
+   "excluded": false
+  },
+  {
+   "in": "/tag/x/",
+   "key": "/tag/x/",
+   "section": "other",
+   "excluded": true
+  },
+  {
+   "in": "/author/me",
+   "key": "/author/me/",
+   "section": "other",
+   "excluded": true
+  },
+  {
+   "in": "/index.html",
+   "key": "/index.html",
+   "section": "other",
+   "excluded": false
+  },
+  {
+   "in": "/x.y.z",
+   "key": "/x.y.z/",
+   "section": "other",
+   "excluded": false
+  },
+  {
+   "in": "/v1.2/",
+   "key": "/v1.2/",
+   "section": "other",
+   "excluded": false
+  },
+  {
+   "in": "https://example.com/a?utm=1",
+   "key": "/a/",
+   "section": "other",
+   "excluded": false
+  },
+  {
+   "in": "  /trim/  ",
+   "key": "/trim/",
+   "section": "other",
+   "excluded": false
+  },
+  {
+   "in": "/A.Json",
+   "key": "/a.json",
+   "section": "other",
+   "excluded": false
+  }
+ ],
+ "brand": {
+  "acme corp pricing": true,
+  "ACMECORP": true,
+  "acme": false,
+  "other": false
+ },
+ "markets_iso3": [
+  "deu",
+  "gbr",
+  "usa"
+ ],
+ "validate": [
+  {
+   "in": {},
+   "errors": [
+    "site: must be the site's base URL like https://example.com (got '')",
+    "sources.gsc.property: must be like sc-domain:example.com or https://example.com/"
+   ]
+  },
+  {
+   "in": {
+    "site": "example.com",
+    "gsc_lag_days": 20,
+    "exclude_paths": [
+     "x"
+    ],
+    "brand_regex": "(",
+    "markets": {
+     "countries": [
+      "ZZ"
+     ]
+    },
+    "sources": {
+     "gsc": {
+      "enabled": false,
+      "property": "example.com"
+     },
+     "ga4": {
+      "enabled": true,
+      "property": "123"
+     },
+     "ahrefs": {
+      "enabled": true,
+      "mode": "web",
+      "countries": []
+     },
+     "otterly": {
+      "enabled": true
+     }
+    },
+    "schedule": {
+     "weekday": "funday",
+     "time": "25:00"
+    },
+    "versions": {
+     "keep": -1
+    }
+   },
+   "errors": [
+    "site: must be the site's base URL like https://example.com (got 'example.com')",
+    "exclude_paths: must be a list of paths starting with '/'",
+    "gsc_lag_days: must be a whole number of days, 0-14",
+    "brand_regex: invalid regular expression (missing ), unterminated subpattern at position 0)",
+    "markets.countries: unknown ISO 3166 alpha-2 codes: ZZ",
+    "sources.gsc.enabled: Search Console is required (it defines the core metrics)",
+    "sources.gsc.property: must be like sc-domain:example.com or https://example.com/",
+    "sources.ga4.property: must be like properties/123456789 (`content-engineer setup pick` lists and sets it; GA4 Admin > Property details)",
+    "sources.ga4.hostnames: list the live hostnames (e.g. example.com, www.example.com); other hosts are ignored",
+    "sources.ahrefs.mode: must be one of agent, api",
+    "sources.ahrefs.countries: list ISO alpha-2 country codes, e.g. [\"US\", \"GB\"]",
+    "sources.otterly.report_id: the Otterly brand report id is required",
+    "schedule.weekday: one of monday, tuesday, wednesday, thursday, friday, saturday, sunday",
+    "schedule.time: HH:MM, 24h",
+    "versions.keep: number of previous versions to keep (0 = none)"
+   ]
+  },
+  {
+   "in": {
+    "site": "https://www.example.com/",
+    "exclude_paths": [
+     "/tag/",
+     "/author/"
+    ],
+    "brand_regex": "(?i)acme ?corp|acmecorp",
+    "page_types": [
+     [
+      "home",
+      "^/$"
+     ],
+     [
+      "blog",
+      "^/blog/"
+     ],
+     [
+      "docs",
+      "^/docs/[a-z]+/$"
+     ],
+     [
+      "other-lang",
+      "^/(de|fr)/"
+     ]
+    ],
+    "markets": {
+     "name": "x",
+     "countries": [
+      "US",
+      "GB",
+      "DE"
+     ]
+    },
+    "sources": {
+     "gsc": {
+      "property": "sc-domain:example.com"
+     }
+    }
+   },
+   "errors": []
+  }
+ ]
+}
