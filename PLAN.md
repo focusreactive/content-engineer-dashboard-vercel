@@ -1,132 +1,148 @@
-# content-engineer on Vercel — migration plan
+# content-engineer on Vercel — plan
 
-Goal: every client runs their own copy on their own Vercel account. A thin Next.js template (deployed with a
-"Deploy to Vercel" button) depends on npm packages; all logic lives in the packages; updates arrive as a
-Renovate/Dependabot pull request that bumps a version, and Vercel redeploys.
+Aligned with the manager meeting (notes: "Перенос контент-дашборда на Vercel: деплой, хранение данных, SPA").
 
-Decisions (2026-12-04):
-- One copy per client, not one shared service.
-- Core rewritten in TypeScript, shipped on npm. Private plugins via GitHub Packages.
-- Storage: Vercel Blob only (FR: ~70 MB per year of data; Hobby includes 1 GB).
-- Test account: the FocusReactive Vercel team (to see real plan limits).
-- The local Python version (content-engineer-dashboard) stays, bug fixes only.
+## What we are building
 
-Status marks: `[ ]` to do, `[~]` in progress, `[x]` done, `[!]` blocked (reason next to it).
+Two tested scenarios:
+1. **Local** (stays as is): someone installs it on their computer to try it out (content-engineer-dashboard).
+2. **Deployed** (this plan): a Vercel project that runs on its own: weekly collection and analysis on a schedule,
+   REST API, MCP, Slack bot and the dashboard, all always on. FR uses this scenario itself.
 
-## Stage 0 — risk checks (spikes, throwaway code)
+The deployed project is a nearly empty repository: `package.json` (core from npm + plugins), a settings file,
+the project's own plugins in a folder, `.env.local` for local work. Updating = bumping the npm version.
+
+## Decisions
+
+| Topic | Decision | Source |
+|---|---|---|
+| Host | Vercel (FR is on the Vercel stack; MCP and the rest connect easily) | meeting |
+| Collection + analysis | **The Python core, unchanged, runs in Vercel Sandbox** (no TypeScript rewrite) | meeting; checked 0.10 |
+| Storage | Vercel persistent storage instead of a git repo: **Vercel Blob** (functions read it directly). Sandbox Drives are an option for the Python working copy | meeting; 0.2, 0.3 |
+| Long runs | Vercel Workflow (`"use workflow"`/`"use step"`), as in focusreactive.com-front | 0.4 |
+| REST API | One set of data functions, served as REST API (key) and MCP; the dashboard uses the REST API | meeting |
+| Dashboard | Two versions: **static** (today's, stays) and **dynamic SPA** over the REST API; TanStack Router, all filters in the URL; per-user saved settings dropped | meeting |
+| Access | **Google sign-in with a domain allow-list**; empty list = nobody gets in; option "no sign-in" for those who protect it their own way | meeting |
+| Keys | Vercel environment variables; `.env.local` (not committed) for local work | meeting |
+| Updates | npm packages; the project's own plugins live in its repo and keep working; a breaking release ships a skill that updates local plugins | meeting |
+| FR deploy | Into the existing Vercel project **`content-marketing-api`** (focusreactive team), so links and the Slack bot keep working | meeting |
+| FR data | Move today's data into the storage and continue from there; **Otterly is not re-synced** (limits), its history comes from `otterly-marketing-data`; Ahrefs may be re-synced fully | meeting |
+| Copy per client | Each client deploys their own copy (Deploy button / their own repo) | user, 2026-12-04 |
+| Paid plugins for clients | Not discussed in the meeting: later (GitHub Packages works, see 0.9) | — |
+
+Status marks: `[ ]` to do, `[~]` in progress, `[x]` done, `[!]` blocked (reason next to it), `[-]` dropped.
+
+## Stage 0 — risk checks (done)
 
 Spike app: `spikes/s0` → project `ce-spike` on team `focusreactive` (Pro), https://ce-spike.vercel.app, private Blob
-store `ce-spike-store`. Every route needs the test key (scratchpad `spike.key`, not in git). Delete after stage 0.
+store `ce-spike-store`. Every route needs the test key (scratchpad `spike.key`, not in git). Delete after stage 0
+together with `ce-spike-template` (repo + project) and `@focusreactive/ce-spike-pkg`.
 
-- [x] 0.1 Vercel CLI (`npx vercel`, v68.6) signed in by the user; team `focusreactive` is on Pro.
-- [x] 0.2 Deploy button (public test repo github.com/focusreactive/ce-spike-template; clicked by the user 2026-12-07):
-      `stores=[{"type":"blob","access":"private"}]` shows "Blob Store — Add" in the wizard, creates the store and
-      connects it. It sets **`BLOB_STORE_ID` only, no `BLOB_READ_WRITE_TOKEN`**: the SDK (2.9) authenticates with
-      Vercel OIDC at runtime. Write + read worked. `env=OWNER_PASSWORD` asked for the value. The button also copies
-      the repo into the person's own GitHub.
-      Consequence for core: never require BLOB_READ_WRITE_TOKEN; the secrets key falls back to OWNER_PASSWORD
-      (CE_SECRET wins if set). Changing OWNER_PASSWORD then needs re-entering keys → later: wrap a random data key.
-- [x] 0.3 Function limits on Pro: a 320 s function finished (`maxDuration = 800`). Blob private store: put 2 MB
-      gzip 176 ms, get 62 ms, list 39 ms. FR week raw files are ≤ 0.6 MB each. A real GSC fetch timing is measured in
-      1.4 (needs the user's OK to use the FR Google key on Vercel); URL inspection (366 calls) goes in batches.
-- [x] 0.4 Chaining: a route that calls itself with `after()` stops after 5 steps every time (Vercel's recursion
-      guard) → rejected. **Chosen: Vercel Workflow SDK (`workflow` 5.9, `"use workflow"` / `"use step"`)**: 30 steps
-      in one run finished in < 90 s, durable, retries steps. Long steps: 3 × 400 s ran one after another (≈ 6.7 min
-      each), so a step may use the full function time.
-  Real FR week from Vercel (GSC, as_of 2026-11-29, same query set as Python): 25 API calls in 18 s, 16,737
-  page×query rows (identical to the Python snapshot), 639 KB gzip; URL inspection of all 366 URLs, 40 at a time:
-  72 s, 0 errors. A whole GSC week fits in one step.
-- [x] 0.5 Slack over HTTP (2026-12-07, user's test Slack, app "CE Vercel spike" from `spikes/s0/slack-manifest.yml`):
-      Events API route checks the signing secret (unsigned → 401), answers at once, replies from a Workflow step
-      (`chat.postMessage` in the thread, reads Blob). Request URL verified; @mention → reply in the thread worked.
-      Slack's new "app is ready" screen installs the app at once and shows an xapp- token: not needed (Socket Mode).
-- [ ] 0.6 Ahrefs from a server: API v3 key, which plan gives access, unit cost per week for FR.
-- [ ] 0.7 Otterly from a server: REST API, or calling their MCP server directly with a stored token.
-- [x] 0.8 Remote MCP: `mcp-handler` 2.5 (+ `@modelcontextprotocol/server` 2, zod 4) at `/api/mcp/<secret>`;
-      initialize + tools/call answered over Streamable HTTP, wrong secret → 401. Still to try: adding it in Claude.
-- [x] 0.9 Private package `@focusreactive/ce-spike-pkg` (private) published to GitHub Packages; the template's
-      `.npmrc` (`//npm.pkg.github.com/:_authToken=${GH_PKG_TOKEN}`) + a read:packages classic token in the Vercel
-      project env → installed and ran during the Vercel build (2026-12-07). The npm registry of GitHub Packages
-      accepts only classic PATs (no org/App tokens): the test token is the user's, 7 days, read:packages only.
-  Docs check 2026-12-04 (still to try live):
-  - 0.2: Deploy button has a `stores` parameter (JSON array; can create a Blob store), docs: vercel.com/docs/deploy-button/source.
-  - 0.6: Ahrefs API v3 is included on every paid plan from Lite (not Starter); units per plan; extra units only on Enterprise.
-  - 0.7: Otterly has a public REST API: `https://data.otterly.ai/v1`, Bearer key from Settings → API Keys
-    (per-workspace permissions). An older help page says "in development": confirm it works for FR.
-- [ ] 0.10 Write the findings into this file; adjust stages 1–6.
+- [x] 0.1 Vercel CLI (`npx vercel`) signed in by the user; team `focusreactive` is on Pro.
+- [x] 0.2 Deploy button: `stores=[{"type":"blob","access":"private"}]` creates and connects a Blob store; it sets
+      `BLOB_STORE_ID` only (no `BLOB_READ_WRITE_TOKEN`), the SDK uses Vercel OIDC. `env=…` asks for values. The button
+      copies the repo into the person's GitHub. Never require `BLOB_READ_WRITE_TOKEN`.
+- [x] 0.3 Limits on Pro: functions up to 800 s. Blob: 2 MB put 0.2 s, get 0.06 s.
+- [x] 0.4 Steps: a self-calling route stops after 5 hops (recursion guard) → **Vercel Workflow**: 30 steps < 90 s;
+      3 × 400 s steps ran fine.
+- [x] 0.5 Slack over HTTP (Events API, signature check, reply from a Workflow step): works in the user's test Slack.
+- [~] 0.6 Ahrefs from the server: no API key available to us (needs an Ahrefs admin). Server as an MCP client
+      with the person's own sign-in (OAuth + PKCE + dynamic registration, like Claude Code): registration works,
+      but after "Allow" (workspace FocusReactive) Ahrefs never redirected back (2026-12-07, twice). Retry later /
+      ask Ahrefs; else an API key from an admin.
+- [x] 0.7 Otterly from the server via its MCP with the person's own sign-in: works (get_account_info from Vercel).
+      Sign-in lasts **30 days, no refresh token** → reconnect monthly; warn in Slack before it expires.
+      API keys (`data.otterly.ai/v1`) need an Otterly admin.
+- [x] 0.8 Remote MCP (`mcp-handler` 2.5) at `/api/mcp/<secret>`: initialize + tools/call work; wrong secret → 401.
+- [x] 0.9 Private package from GitHub Packages installed in a Vercel build (classic read:packages token).
+- [x] 0.10 **Python core in Vercel Sandbox** (2026-12-07; same pattern as focusreactive.com-front
+      `payload/src/plugins/scriptRunnerSite.ts`): a function took core v0.2.15 (1 MB) + the FR workspace (44 MB
+      tar.gz) from Blob, `Sandbox.create` (`@vercel/sandbox` 5.2, default image, 2 vCPU), uv from astral.sh,
+      `uv sync --frozen`, ran the CLI, returned the results to Blob.
+      - `analyze`: 50 s in total (42 s analysis). Same 26 priority rows; all numbers identical to a local run on the
+        same data. Only difference: which "top query" is shown when several queries tie (order of equal rows) → 1.3.
+      - `run --as-of 2026-11-29 --force` (GSC, URL inspection, GA4, page fetch; Bing/Ahrefs/Otterly off): 104 s,
+        raw files byte-identical in size to the local ones; week built, history rebuilt.
+      - Sandbox in SDK 5.x: no `runtime` option (it is `image`); the default image has Python 3.14.
+      - `@vercel/drives`: persistent disks mountable only inside a Sandbox (1 GiB Hobby, 1 TiB Pro) — an option to
+        keep the Python working copy between runs instead of moving 44 MB each time.
 
-## Stage 1 — packages (monorepo, pnpm)
+## Stage 1 — Python core ready for the server (repo content-engineer-dashboard)
 
-- [~] 1.1 Monorepo skeleton (pnpm, TypeScript 5.9, vitest 4): `packages/core` done; still: `apps/template`, CI,
-      changesets. npm scope `@content-engineer` is free on npm: register it before the first publish (4.1).
-- [x] 1.2 (tested on real Blob too: `CE_TEST_BLOB=1`) Storage interface `Store` (get/put/list/delete of JSON, CSV and gzip files) with two backends:
-      Vercel Blob and a local folder (development, tests).
-- [x] 1.3 Config and secrets: `config.json` in the store, same format and validation as the local version
-      (golden test vs Python: URL keys, sections, brand, markets, validation). Keys: env vars win; otherwise
-      `secrets.enc.json` (AES-256-GCM) written by the settings page, key derived from `CE_SECRET` (else
-      OWNER_PASSWORD; see 0.2). Ahrefs/Otterly default to `mode: "api"` on a server.
-- [ ] 1.4 Sources, one at a time, each with fixtures from the Python version:
-      sitemap/site → Google (GSC, URL inspection, GA4) → Bing → Ahrefs → Otterly → CMS dates.
-- [ ] 1.5 Week build (port of build.py): pages, keywords, site tables, history.
-- [ ] 1.6 Analysis: channels, monitor, decay, monthly, lint, data health, explain.
-      Golden tests: run Python and TS on the same FR weeks, results must match.
-- [ ] 1.7 Reports: weekly report, decay report, AI search data.
-- [ ] 1.8 Runner: plan a week as steps, run steps, record what each source delivered (data health), resume
-      after a failure, backfill N weeks.
-- [ ] 1.9 Plugin interface (sources, reports, MCP tools, dashboard tabs) for npm plugins.
+- [ ] 1.1 Workspace sync: the Sandbox step gets the workspace from Blob, runs, writes back only changed files;
+      one run at a time (lock in Blob). Compare with a Drive-mounted working copy; pick one.
+- [ ] 1.2 Ahrefs/Otterly without an agent: a server mode that calls their MCP servers with a stored sign-in
+      (and an API-key mode for those who have keys). The agent CALL mode stays for the local version.
+- [ ] 1.3 Deterministic ties (secondary sort keys), so server and local give byte-identical outputs.
+- [ ] 1.4 Read model for the API: small per-page / per-week files in Blob so the API and dashboard never load
+      everything (the artifact dashboard hit a 5 MB limit and dropped the newest data).
+- [ ] 1.5 Otterly citations / AI search: finish it. Test with a minimal sync (one prompt, one engine, 14 days).
+- [ ] 1.6 Package the Python core inside the npm package (pinned version, `uv.lock`), so one npm version = one
+      Python version.
 
-## Stage 2 — template app (Next.js)
+## Stage 2 — server package `@content-engineer/core` (npm, TypeScript host)
 
-- [ ] 2.1 App skeleton depending on `@content-engineer/core`; owner password (env var) for private pages.
-- [ ] 2.2 Setup / settings page (port of setup_web): site, sources, keys, checks, Finish.
-- [ ] 2.3 Dashboard: move today's React views; data from API routes over the store instead of static files.
-      Hash router replaced by real routes.
-- [ ] 2.4 Cron (weekly) + step routes + a status page (what ran, what failed, what waits).
-- [ ] 2.5 Deploy button in README; first deploy on the FR team.
+`packages/core` already has the Store (Blob / folder / memory, tested on real Blob). The TS ports of config and
+secrets (1.3 of the old plan) are not needed for collection any more; keep only what the host uses.
 
-## Stage 3 — Slack and MCP on the server
+- [ ] 2.1 Runner: Workflow steps that run allowed core commands in a Sandbox (weekly week, backfill, analyze,
+      recheck); a fixed registry of commands (no free-form commands), network allow-list, logs and status per run.
+- [ ] 2.2 REST API with a key: the data functions of today's MCP server (weeks, pages, keywords, decay, reports).
+- [ ] 2.3 MCP over the same functions (remote URL).
+- [ ] 2.4 Slack bot over the Events API (port of the slack plugin: questions on the data, charts, notifications;
+      "Otterly sign-in expires in N days").
+- [ ] 2.5 Google sign-in with a domain allow-list (empty = nobody), or none. Ask Artur for the Google OAuth client
+      used for the FR CMS sign-in.
+- [ ] 2.6 Keys from Vercel env vars. Sign-ins to Ahrefs/Otterly (tokens that change) stored encrypted in Blob.
+      Research: can a developer use the deployed project's secrets locally without seeing them (like Cloudflare)?
+- [ ] 2.7 Plugins: the project's own plugins in its repo folder, loaded at run time (TS for API/MCP/Slack/dashboard,
+      Python for collection/analysis). A breaking release ships a skill that updates local plugins.
 
-- [ ] 3.1 Slack bot over Events API (port of the slack plugin: questions on the data, charts, notifications).
-- [ ] 3.2 Remote MCP route (port of mcp/: the same tools over the store).
+## Stage 3 — dashboard
 
-## Stage 4 — updates and plugins
+- [ ] 3.1 Static version stays (today's dashboard with its data bundle) for "share a snapshot anywhere".
+- [ ] 3.2 Dynamic SPA: today's React views over the REST API; TanStack Router; every filter and choice in the URL
+      (shareable links); per-user saved settings dropped; data loaded in parts, newest first.
+- [ ] 3.3 Served by the same Vercel project behind the Google sign-in.
+- [ ] 3.4 Later: shadcn UI; custom dashboards (need storage).
 
-- [ ] 4.1 Publish `core` to npm (public, FSL licence) from CI on a tag.
-- [ ] 4.2 Renovate/Dependabot config in the template; check one real update via pull request → redeploy.
-- [ ] 4.3 Port mcp-pro, slack, payload plugins to npm packages on GitHub Packages; install them in the FR copy.
-- [ ] 4.4 FR service GitHub account (e.g. focusreactive-bot, read packages only) instead of a personal token.
-- [ ] 4.5 License proxy registry for clients: client puts a licence key in their Vercel env as the npm token; a
-      small FR service checks the key and serves the private plugin from GitHub Packages with the FR service
-      token. One key per client, revocable; clients need no GitHub account.
+## Stage 4 — project template and updates
 
-## Stage 5 — FR on the new version
+- [ ] 4.1 Template repo: `package.json` (core + plugins), settings file, `plugins/`, `vercel.json` (cron),
+      `.env.example`; Deploy button (Blob store + env vars).
+- [ ] 4.2 Publish `@content-engineer/core` to npm from CI on a tag (register the `@content-engineer` scope).
+- [ ] 4.3 Renovate/Dependabot in the template; one real update via pull request → redeploy.
+- [ ] 4.4 Later (not from the meeting): paid plugins for clients — GitHub Packages works (0.9); a FR service
+      account instead of a personal token; a licence-key proxy so clients need no GitHub access.
 
-- [ ] 5.1 Import script: the whole `~/content-marketing-fr` history into the FR Blob store.
-- [ ] 5.2 Two weeks in parallel (local Python and Vercel); compare tables and flagged pages.
-- [ ] 5.3 Switch the FR Slack channel to the Vercel bot.
+## Stage 5 — FR on the new stack (version 0.1)
 
-## Stage 6 — docs and release
+- [ ] 5.1 Import: the `~/content-marketing-fr` workspace into FR's Blob store; Otterly history from
+      `otterly-marketing-data` (no re-sync); Ahrefs history may be re-synced.
+- [ ] 5.2 Deploy into the existing project `content-marketing-api`; same URLs; the FR Slack bot keeps working.
+- [ ] 5.3 Agents compare old and new (API answers, dashboard numbers, Slack answers); then switch.
 
-- [ ] 6.1 README, install guide, docs for plugins and updates.
-- [ ] 6.2 Fresh install by the Deploy button on a clean account, start to finish.
-- [ ] 6.3 New install video.
+## Stage 6 — docs and both scenarios tested
 
-## Not only Vercel (user's question 2026-12-07)
+- [ ] 6.1 README: local install (try it) and deploy (use it).
+- [ ] 6.2 Fresh deploy on a clean account, start to finish; fresh local install.
+- [ ] 6.3 New install video (deployed scenario).
 
-Vercel is the first target, not the only one. Rule for all code: Vercel-only things sit behind small interfaces,
-so another host needs a new adapter, not a rewrite.
+## Not only Vercel
+
+Vercel-only parts sit behind small interfaces, so another host needs an adapter, not a rewrite.
 
 | Part | Vercel | Elsewhere (Docker / any Node host) |
 |---|---|---|
-| Storage | `BlobStore` | `FsStore` (a disk/volume) — exists; later `S3Store` (AWS S3, Cloudflare R2, MinIO…) |
-| Steps (long runs) | Workflow SDK on Vercel | Workflow SDK with a self-hosted "World" (e.g. Postgres), or a simple in-process runner |
-| Weekly schedule | Vercel Cron | any cron calling the same URL, or the built-in timer in the Docker image |
-| App | Next.js on Vercel | the same Next.js app as a Node server (`next start`) / Docker image |
+| Storage | Blob | folder on a disk/volume (exists); later S3-compatible |
+| Python core | Vercel Sandbox | runs directly in the container |
+| Long runs | Workflow on Vercel | Workflow with a self-hosted World, or a simple in-process runner |
+| Schedule | Vercel Cron | any cron calling the same URL |
 
-- [ ] X.1 Docker image of the template + `docker compose` example with a volume (after stage 2).
-- [ ] X.2 `S3Store` (when a client asks for it).
+- [ ] X.1 Docker image + `docker compose` example (after stage 3).
 
-## Known gaps (decide later)
+## Known gaps
 
-- AI Overviews / Bing reports need a signed-in Chrome: not possible on Vercel; stay in the local version for now.
-- Hobby plan is non-commercial: clients that are companies need Vercel Pro.
+- AI Overviews / Bing reports need a signed-in Chrome: local version only for now.
+- Vercel Hobby is non-commercial: companies need Pro.
+- Otterly sign-in must be renewed every 30 days (0.7); Ahrefs server sign-in not working yet (0.6).
