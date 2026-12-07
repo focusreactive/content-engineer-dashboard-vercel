@@ -21,5 +21,5 @@ The data functions' JSON schemas (`tools()`, OpenAPI, Slack's tools) are the inp
 optional, not required.
 Data functions: calls that arrive together on a fresh instance no longer fail with EEXIST (the plugins were loaded twice).
 Links to the dashboard in data function answers point to this project's `/dashboard/` (`CONTENT_ENGINEER_DASHBOARD_URL`
-replaces it). Python core c5583cc (after 0.2.16): no data is not 0 (`coverage` of GSC AI, Bing AI and Otterly; null
+replaces it). Python core v0.2.17: no data is not 0 (`coverage` of GSC AI, Bing AI and Otterly; null
 instead of 0), plugin hook `mcp_data`.
