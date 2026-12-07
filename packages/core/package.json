@@ -55,7 +55,8 @@
     "@types/node": "24.10.0"
   },
   "bin": {
-    "content-engineer-upgrade": "bin/content-engineer-upgrade.mjs"
+    "content-engineer-upgrade": "bin/content-engineer-upgrade.mjs",
+    "content-engineer-push": "bin/content-engineer-push.mjs"
   },
   "peerDependencies": {
     "next": ">=16"

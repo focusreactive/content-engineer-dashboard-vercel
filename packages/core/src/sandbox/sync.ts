@@ -31,6 +31,8 @@ export const DATA_PATHS = ["config.json", "register.csv", "data/", "snapshots/",
  */
 export const PUBLISHED_PATHS = [".mcp/", "site/"];
 export const PUBLISHED_MANIFEST = "sync/published.json";
+/** sha256 of every data file in the store, as of the last run or push: what `content-engineer-push` compares with. */
+export const DATA_MANIFEST = "sync/data.json";
 
 const under = (paths: string[]) => (p: string) => paths.some((d) => (d.endsWith("/") ? p.startsWith(d) : p === d));
 export const isDataPath = under(DATA_PATHS);
@@ -133,5 +135,6 @@ export async function pullChanges(store: Store, sb: SandboxLike, dir: string, be
   });
   if (deleted.length) await store.delete(deleted);
   if (pub.size) await writeJson(store, PUBLISHED_MANIFEST, Object.fromEntries([...manifest].sort()));
+  await writeJson(store, DATA_MANIFEST, Object.fromEntries([...data].sort()));
   return { written, deleted };
 }

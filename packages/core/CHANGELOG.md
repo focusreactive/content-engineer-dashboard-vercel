@@ -12,3 +12,6 @@ a project's routes are one line each, so an update of this package updates them.
 (`content-engineer.config.json`) is checked and stored before every run.
 `/api/health` (public: latest week, last run), `/api/v1/openapi.json` (OpenAPI 3.1 of the data functions), and the
 key also as `x-api-key`.
+`content-engineer-push <workspace> --app <url>`: a local workspace sends its changed data files to the project's store
+(sha256 against `sync/data.json`, written by every run), then the server rebuilds the newest week (job `build`). For
+projects whose collection stays on a computer.

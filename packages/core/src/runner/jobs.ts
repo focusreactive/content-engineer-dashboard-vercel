@@ -11,11 +11,13 @@ export type Job =
   | { kind: "analyze"; asOf?: string }
   /** Ahrefs recheck; `monthly` adds the paid monthly check. */
   | { kind: "recheck"; monthly?: boolean }
+  /** Rebuild given weeks from their stored raw data, then the read model and the dashboard (after `content-engineer-push`). */
+  | { kind: "build"; weeks: string[] }
   /** AI search visibility from Otterly; `budget` caps the calls, `backfill` goes back to each prompt's creation. */
   | { kind: "ai-search"; budget?: number; backfill?: boolean };
 
 export type JobKind = Job["kind"];
-export const JOB_KINDS: JobKind[] = ["week", "backfill", "analyze", "recheck", "ai-search"];
+export const JOB_KINDS: JobKind[] = ["week", "backfill", "analyze", "recheck", "ai-search", "build"];
 export const MAX_BACKFILL_WEEKS = 26;
 
 export interface JobPlan {
@@ -48,6 +50,13 @@ export function parseJob(input: unknown): Job {
       for (const w of weeks) if (typeof w !== "string" || !isSunday(w)) throw new BadJob(`weeks: ${String(w)} is not a Sunday (YYYY-MM-DD)`);
       return { kind: "backfill", weeks: [...new Set(weeks as string[])].sort(), noCalls: bool("noCalls"), force: bool("force") };
     }
+    case "build": {
+      const weeks = o.weeks;
+      if (!Array.isArray(weeks) || !weeks.length || weeks.length > MAX_BACKFILL_WEEKS)
+        throw new BadJob(`weeks: 1 to ${MAX_BACKFILL_WEEKS} dates`);
+      for (const w of weeks) if (typeof w !== "string" || !isSunday(w)) throw new BadJob(`weeks: ${String(w)} is not a Sunday (YYYY-MM-DD)`);
+      return { kind: "build", weeks: [...new Set(weeks as string[])].sort() };
+    }
     case "analyze":
       if (o.asOf !== undefined && !(typeof o.asOf === "string" && isSunday(o.asOf))) throw new BadJob("asOf: a Sunday (YYYY-MM-DD)");
       return { kind: "analyze", asOf: o.asOf as string | undefined };
@@ -73,6 +82,8 @@ export function planJob(job: Job): JobPlan {
       };
     case "analyze":
       return { first: ["analyze", ...(job.asOf ? ["--as-of", job.asOf] : [])], collect: null };
+    case "build":
+      return { first: ["build", ...job.weeks], collect: null };
     case "recheck":
       // `recheck` again stores the answers and writes the result
       return { first: ["recheck", ...(job.monthly ? ["--monthly", "--yes"] : [])], collect: ["recheck"] };

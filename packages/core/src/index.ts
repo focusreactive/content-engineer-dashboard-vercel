@@ -13,3 +13,4 @@ export { PLUGIN_API, afterRun, checkPlugins, pluginFolders, pluginRoute, workspa
 export { GOOGLE_SCOPES, googleAccessToken, serviceAccountFromEnv, serviceAccountJwt } from "./google.js";
 export { SESSION_COOKIE, cookieOf, emailAllowed, parseAccessList, readSession, safeNext, sessionAllowed, sessionCookie, sessionKey, signSession, type Session } from "./session.js";
 export { dashboardFile, folderFile } from "./dashboard.js";
+export { pushFolder, type PushResult } from "./push.js";
