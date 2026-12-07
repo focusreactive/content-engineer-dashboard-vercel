@@ -205,9 +205,13 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       Fixed on the way: the data functions' reader never dropped its cache, so a warm function kept serving the
       data of before a run. Checked live on ce-spike with a local copy of mcp-pro 0.6.0 (not committed): 33
       functions (23 + 10), `site_context` in answers, `make_chart` as PNG over REST and MCP (2.8 s), analyze with the
-      plugin in the sandbox (30 s). To do: the Slack plugin sends a function's output to Claude as JSON, so a chart
-      would go as a huge number list (its repo: send the picture to Slack, the text to Claude); publishing mcp-pro
-      as a package (GitHub Packages) to list it in the FR project; the breaking-release skill.
+      plugin in the sandbox (30 s). Published (2026-12-07, private, GitHub Packages): `@focusreactive/content-engineer-slack`
+      0.4.0 (charts go to the thread as pictures, Claude gets their title and numbers) and
+      `@focusreactive/content-engineer-mcp-pro` 0.6.0 (the plugin folder, built). Checked from the registry's own
+      tarballs on ce-spike: 33 functions, `make_chart` over MCP. A project lists them in `plugins.ts`
+      (`slack()`, `workspacePlugin("@focusreactive/content-engineer-mcp-pro")`) and the package's folder in
+      `outputFileTracingIncludes`; installing from GitHub Packages on Vercel needs an `.npmrc` with a token (0.9).
+      Not in this repo (it stays generic). To do: the breaking-release skill.
 
 ## Stage 3 — dashboard
 
