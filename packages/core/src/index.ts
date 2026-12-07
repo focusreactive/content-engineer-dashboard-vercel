@@ -10,3 +10,4 @@ export { CoreCommandError, UV_VERSION, installPythonCore, packageDir, pythonCore
 export * from "./runner/index.js";
 export { DataApi, DataError, dataInstructions, toCsv, type DataTool } from "./data/index.js";
 export { afterRun, checkPlugins, pluginRoute, type PluginContext, type PluginRoute, type ServerPlugin } from "./plugins.js";
+export { GOOGLE_SCOPES, googleAccessToken, serviceAccountFromEnv, serviceAccountJwt } from "./google.js";

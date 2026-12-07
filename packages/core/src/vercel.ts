@@ -6,9 +6,12 @@
  * - `CE_STORE_PREFIX` (optional): a folder inside the Blob store for this workspace.
  * - `CE_SECRET`: encrypts the Ahrefs/Otterly sign-ins in the store.
  * - `CE_NETWORK_ALLOW` (optional): extra hosts the run sandbox may reach (plugins), comma-separated.
+ * - `CE_ORIGIN` (optional): the app's public address, for the Bing key proxy; default: the production domain.
+ * - `GSC_SA_B64` / `BING_API_KEY` / `AHREFS_API_KEY`: data source keys; they stay here (runner/keys.ts).
  * - The core's keys (`SECRET_ENV`: `GSC_SA_B64`, `BING_API_KEY`, `AHREFS_API_KEY`).
  * - Sandbox auth: the deployment's OIDC on Vercel; elsewhere `VERCEL_TOKEN` + `VERCEL_TEAM_ID` + `VERCEL_PROJECT_ID`.
  */
+import { forwardBing, type AllowList } from "./runner/keys.js";
 import { McpClient } from "./mcp/client.js";
 import { serviceOf, type PlannedCall } from "./mcp/calls.js";
 import { Connections, SERVICES } from "./mcp/oauth.js";
@@ -50,11 +53,11 @@ export function mcpAnswerer(conns: Connections) {
   };
 }
 
-export async function vercelSandbox(o: { allow: string[]; timeoutMs: number; vcpus: number }, env: Env = process.env): Promise<RunnerSandbox> {
+export async function vercelSandbox(o: { allow: AllowList; timeoutMs: number; vcpus: number }, env: Env = process.env): Promise<RunnerSandbox> {
   const { Sandbox } = await import("@vercel/sandbox");
   const creds = env.VERCEL_TOKEN && env.VERCEL_TEAM_ID && env.VERCEL_PROJECT_ID
     ? { token: env.VERCEL_TOKEN, teamId: env.VERCEL_TEAM_ID, projectId: env.VERCEL_PROJECT_ID } : {};
-  const sb = await Sandbox.create({ resources: { vcpus: o.vcpus }, timeout: o.timeoutMs, networkPolicy: { allow: o.allow }, ...creds });
+  const sb = await Sandbox.create({ resources: { vcpus: o.vcpus }, timeout: o.timeoutMs, networkPolicy: { allow: o.allow as never }, ...creds });
   return sb as unknown as RunnerSandbox;
 }
 
@@ -66,6 +69,29 @@ export function vercelRunnerDeps(env: Env = process.env, store: Store = storeFro
     env,
     createSandbox: (o) => vercelSandbox(o, env),
     answer: conns ? mcpAnswerer(conns) : undefined,
+    keys: "proxy",
+    origin: originFromEnv(env),
     network: (env.CE_NETWORK_ALLOW ?? "").split(",").map((s) => s.trim()).filter(Boolean),
   };
+}
+
+/** The app's public address: CE_ORIGIN, else Vercel's production domain. */
+export function originFromEnv(env: Env = process.env): string | undefined {
+  if (env.CE_ORIGIN) return env.CE_ORIGIN.replace(/\/$/, "");
+  return env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined;
+}
+
+/** A route handler for `forwardURL` network rules: checks the sandbox's OIDC token (same project only), then calls `handler`. */
+export async function sandboxProxy(handler: (req: Request, meta: { host: string; sandboxId: string }) => Promise<Response>) {
+  const { defineSandboxProxy } = await import("@vercel/sandbox/proxy");
+  return defineSandboxProxy(handler);
+}
+
+/** The Bing key proxy route (BING_PROXY_PATH): sandboxes of this project only; the key comes from BING_API_KEY. */
+export async function bingKeyProxy(env: Env = process.env) {
+  return sandboxProxy(async (req) => {
+    const key = env.BING_API_KEY;
+    if (!key) return new Response("BING_API_KEY is not set on the server", { status: 503 });
+    return forwardBing(req, key);
+  });
 }

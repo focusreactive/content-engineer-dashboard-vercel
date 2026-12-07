@@ -179,8 +179,20 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
         not ported yet.
 - [ ] 2.5 Google sign-in with a domain allow-list (empty = nobody), or none. Ask Artur for the Google OAuth client
       used for the FR CMS sign-in.
-- [ ] 2.6 Keys from Vercel env vars. Sign-ins to Ahrefs/Otterly (tokens that change) stored encrypted in Blob.
-      Research: can a developer use the deployed project's secrets locally without seeing them (like Cloudflare)?
+- [x] 2.6 Keys from Vercel env vars. Sign-ins to Ahrefs/Otterly (tokens that change) stored encrypted in Blob.
+      Done (2026-12-07): keys never enter the run sandbox (`packages/core/src/runner/keys.ts`); its network proxy
+      adds them. Google: the host makes a 1-hour access token from the service-account key (`google.ts`, a run takes
+      ≤ 13 min) and a header rule on `*.googleapis.com` sets `Authorization`; the core runs with `GOOGLE_AUTH=proxy`
+      (placeholder credentials, GA4 over REST because gRPC does not pass the proxy, `HTTPLIB2_CA_CERTS` = the image's
+      CA bundle, which trusts the proxy). Ahrefs: a header rule on `api.ahrefs.com` (it replaces the placeholder
+      header the core sends; checked on an echo service). Bing (key in the query string): `forwardURL` to
+      `/api/proxy/bing`, which checks the sandbox's OIDC token (this project only), allows only Webmaster API paths,
+      adds the key and masks it in errors. Checked live on ce-spike: one week with `force`: Search Console, 366 URL
+      inspections, GA4 (101 s, same as with the key inside). Not checked live: Ahrefs API and Bing (no keys on
+      ce-spike); their mechanics were checked with an echo service and a forwarding route.
+      Local use without seeing the secrets: Vercel "Sensitive" env vars cannot be read back or pulled (to check); a
+      local run could then get keys the same way (a short-lived Google token and the Bing/Ahrefs forwarding behind
+      `CE_API_KEY`, a local proxy in front of the core). Not built: nobody runs locally against the server yet.
 - [~] 2.7 Plugins. Done (2026-12-07): server plugins (`packages/core/src/plugins.ts`): routes at
       `/api/plugins/<id>/…`, `afterRun` after every run, a context (store, data functions, sign-ins, config,
       startRun, waitUntil); the project lists them in `apps/web/plugins.ts` (packages, or a folder of its repo).

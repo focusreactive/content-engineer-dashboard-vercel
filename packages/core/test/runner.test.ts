@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  BadJob, MemoryStore, getRun, listRuns, networkAllowList, parseJob, planJob, runJob, serviceOf, withLock, type RunnerSandbox,
+  BadJob, MemoryStore, getRun, listRuns, networkAllowList, parseJob, planJob, runJob, serviceOf, withLock, type AllowList, type RunnerSandbox,
 } from "../src/index.js";
 import { localSandbox } from "./helpers.js";
 
@@ -50,11 +50,11 @@ async function setup() {
   await store.put("snapshots/2026-11-29/pages.csv", "url\n/a/\n");
   const log: string[][] = [];
   const sb = await fakeCoreSandbox(log);
-  const created: { allow: string[] }[] = [];
+  const created: { allow: AllowList }[] = [];
   const deps = {
     store,
     env: { GSC_SA_B64: KEY, BING_API_KEY: undefined, PATH: "/bin", OTHER_SECRET: "never-passed" },
-    createSandbox: async (o: { allow: string[]; timeoutMs: number; vcpus: number }) => { created.push(o); return sb; },
+    createSandbox: async (o: { allow: AllowList; timeoutMs: number; vcpus: number }) => { created.push(o); return sb; },
     answer: async (c: { server: string; id: string }) => (serviceOf(c.server, ["otterly"]) ? `{"for":"${c.id}"}` : null),
   };
   return { store, log, sb, created, deps };
@@ -98,6 +98,18 @@ describe("runJob", () => {
     expect(JSON.stringify(await getRun(store, rec.id))).not.toContain(KEY);
     expect((await listRuns(store)).map((r) => r.id)).toEqual([rec.id]);
     expect(await store.get("locks/workspace.json")).toBeNull();
+  });
+
+  it("with proxy-held keys, gives the sandbox placeholders and the proxy the keys", async () => {
+    const { sb, created, deps } = await setup();
+    const env = { AHREFS_API_KEY: "ahrefs-key-123456", BING_API_KEY: "bing-key-123456" };
+    const rec = await runJob({ ...deps, env, keys: "proxy", origin: "https://app.example.com" }, { kind: "week" }, { trigger: "api" });
+    expect(sb.env).toEqual({ AHREFS_API_KEY: "set-by-proxy", BING_API_KEY: "set-by-proxy" });
+    const allow = created[0]!.allow as Record<string, unknown[]>;
+    expect(allow["api.ahrefs.com"]).toEqual([{ transform: [{ headers: { authorization: "Bearer ahrefs-key-123456" } }] }]);
+    expect(allow["ssl.bing.com"]).toEqual([{ forwardURL: "https://app.example.com/api/proxy/bing" }]);
+    expect(allow["pypi.org"]).toEqual([]);
+    expect(JSON.stringify(rec)).not.toMatch(/ahrefs-key|bing-key/);
   });
 
   it("records a failing command as failed, with its output", async () => {

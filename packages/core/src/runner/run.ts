@@ -14,6 +14,7 @@ import { installPythonCore, runCore } from "../python/index.js";
 import { pullChanges, pushWorkspace, type SandboxLike } from "../sandbox/sync.js";
 import { readJson, writeJson, type Store } from "../store/index.js";
 import { describeJob, planJob, type Job } from "./jobs.js";
+import { allowWithRules, proxyKeys, type AllowList } from "./keys.js";
 import { networkAllowList } from "./network.js";
 
 /** Env variables the Python core reads as keys (`ws.secret(...)`). */
@@ -53,7 +54,14 @@ export interface RunnerSandbox extends SandboxLike {
 
 export interface RunnerDeps {
   store: Store;
-  createSandbox(o: { allow: string[]; timeoutMs: number; vcpus: number }): Promise<RunnerSandbox>;
+  createSandbox(o: { allow: AllowList; timeoutMs: number; vcpus: number }): Promise<RunnerSandbox>;
+  /**
+   * How keys reach the core. "proxy" (Vercel): they stay on the host and the sandbox's network proxy adds them
+   * (runner/keys.ts). "env" (default; a sandbox without such a proxy, tests): passed as env.
+   */
+  keys?: "proxy" | "env";
+  /** This app's public address, for proxy rules that forward to it (Bing). */
+  origin?: string;
   /** The host's env (keys); default `process.env`. */
   env?: Record<string, string | undefined>;
   /** Answers one planned call through a connected service; null = not connected here. Without it calls stay open. */
@@ -105,8 +113,9 @@ export function masker(values: (string | undefined)[]) {
 export async function runJob(deps: RunnerDeps, job: Job, opts: { trigger: string; id?: string }): Promise<RunRecord> {
   const { store } = deps;
   const env = deps.env ?? process.env;
-  const keys = Object.fromEntries(SECRET_ENV.filter((k) => env[k]).map((k) => [k, env[k]!]));
-  const mask = masker(Object.values(keys));
+  const envKeys = Object.fromEntries(SECRET_ENV.filter((k) => env[k]).map((k) => [k, env[k]!]));
+  let keys: Record<string, string> = envKeys;
+  let mask = masker(Object.values(envKeys));
   const timeoutMs = deps.timeoutMs ?? 13 * 60_000;
   const rec: RunRecord = {
     id: opts.id ?? newRunId(job.kind), job, trigger: opts.trigger, status: "running", started: new Date().toISOString(), timings: {}, log: "",
@@ -120,7 +129,16 @@ export async function runJob(deps: RunnerDeps, job: Job, opts: { trigger: string
     await withLock(store, "workspace", `${rec.id} (${describeJob(job)})`, timeoutMs + 2 * 60_000, async () => {
       const cfg = await readJson<Record<string, unknown>>(store, "config.json");
       if (!cfg) throw new Error("No workspace in the store (config.json is missing): import one first.");
-      const sb = await deps.createSandbox({ allow: networkAllowList(cfg, deps.network), timeoutMs, vcpus: deps.vcpus ?? 2 });
+      let allow: AllowList = networkAllowList(cfg, deps.network);
+      if (deps.keys === "proxy") {
+        const plan = await proxyKeys(env, { origin: deps.origin });
+        mask = masker([...Object.values(envKeys), ...plan.secrets]);
+        keys = plan.env;
+        allow = allowWithRules(allow, plan.rules);
+        for (const n of plan.notes) logs.push(`note: ${n}`);
+        lap("keys_ms");
+      }
+      const sb = await deps.createSandbox({ allow, timeoutMs, vcpus: deps.vcpus ?? 2 });
       lap("create_ms");
       try {
         const pushed = await pushWorkspace(store, sb, "ws");
