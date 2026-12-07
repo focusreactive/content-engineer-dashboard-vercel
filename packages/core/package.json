@@ -22,7 +22,11 @@
   "files": [
     "dist",
     "python",
-    "vendor"
+    "vendor",
+    "bin",
+    "skills",
+    "upgrades",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=20"
@@ -41,5 +45,8 @@
     "typescript": "5.9.3",
     "vitest": "4.1.12",
     "@types/node": "24.10.0"
+  },
+  "bin": {
+    "content-engineer-upgrade": "bin/content-engineer-upgrade.mjs"
   }
 }

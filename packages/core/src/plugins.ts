@@ -43,9 +43,17 @@ export interface PluginContext {
 
 export type PluginRoute = (req: Request, ctx: PluginContext, path: string[]) => Promise<Response>;
 
+/**
+ * The server plugin interface's version. It changes only in a breaking release, which ships upgrade notes
+ * (`upgrades/<version>.md`) and the skill content-engineer-upgrade that applies them to a project's own plugins.
+ */
+export const PLUGIN_API = 1;
+
 export interface ServerPlugin {
   /** Lowercase id: routes are served at /api/plugins/<id>/<route>. */
   id: string;
+  /** The PLUGIN_API the plugin is written for. Set it: a plugin for another one is stopped at start with a clear message. */
+  api?: number;
   version?: string;
   /** Routes by first path segment ("events" → /api/plugins/<id>/events/…). */
   routes?: Record<string, PluginRoute>;
@@ -92,6 +100,10 @@ export function checkPlugins(plugins: ServerPlugin[]): Map<string, ServerPlugin>
   for (const p of plugins) {
     if (!ID.test(p.id)) throw new Error(`plugin id "${p.id}": lowercase letters, digits and dashes`);
     if (out.has(p.id)) throw new Error(`plugin id "${p.id}" is listed twice`);
+    if (p.api !== undefined && p.api !== PLUGIN_API) {
+      throw new Error(`plugin ${p.id} is written for plugin API ${p.api}, this core has ${PLUGIN_API}: update the plugin `
+        + `(its own: skill content-engineer-upgrade, node_modules/@content-engineer/core/skills/; a package: a newer version of it)`);
+    }
     out.set(p.id, p);
   }
   return out;

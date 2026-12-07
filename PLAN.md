@@ -193,7 +193,7 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       Local use without seeing the secrets: Vercel "Sensitive" env vars cannot be read back or pulled (to check); a
       local run could then get keys the same way (a short-lived Google token and the Bing/Ahrefs forwarding behind
       `CE_API_KEY`, a local proxy in front of the core). Not built: nobody runs locally against the server yet.
-- [~] 2.7 Plugins. Done (2026-12-07): server plugins (`packages/core/src/plugins.ts`): routes at
+- [x] 2.7 Plugins. Done (2026-12-07): server plugins (`packages/core/src/plugins.ts`): routes at
       `/api/plugins/<id>/…`, `afterRun` after every run, a context (store, data functions, sign-ins, config,
       startRun, waitUntil); the project lists them in `apps/web/plugins.ts` (packages, or a folder of its repo).
       Core plugins (a folder with plugin.json: Python + `mcp` data functions) are listed in the same file with
@@ -211,7 +211,20 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       tarballs on ce-spike: 33 functions, `make_chart` over MCP. A project lists them in `plugins.ts`
       (`slack()`, `workspacePlugin("@focusreactive/content-engineer-mcp-pro")`) and the package's folder in
       `outputFileTracingIncludes`; installing from GitHub Packages on Vercel needs an `.npmrc` with a token (0.9).
-      Not in this repo (it stays generic). To do: the breaking-release skill.
+      Not in this repo (it stays generic).
+      Breaking releases (2026-12-07): the package ships `upgrades/<version>.md` (one note per breaking release:
+      who is affected as runnable checks, what changed, steps, check; format and tests in `upgrades/README.md`,
+      `test/upgrades.test.ts`), the skill `skills/content-engineer-upgrade` (an agent in the project finds the notes
+      between the old and new version and fixes only the project's own plugins; plugin packages are bumped, not
+      edited) and the command `content-engineer-upgrade --from <old>` (prints the notes; `MISMATCH`, exit 3, when
+      the installed core's PLUGIN_API contradicts its notes). `PLUGIN_API` (1) + `api` on server plugins: a plugin
+      for another API is stopped at start with what to do. `RELEASING.md`: what counts as breaking and the steps.
+      Tried with three agents that had only the skill, on a toy project (two own plugins, one plugin package) and a
+      simulated 0.2.0 with a note: (1) on a release whose code contradicted its note it applied the note anyway →
+      the command now stops with MISMATCH (code vs note, code vs types) and the skill checks the installed types
+      first; (2) on a half-fixed release it stopped and changed nothing, as it should; (3) on a consistent release
+      it fixed the affected plugin by the steps, gave the other the new `api`, left the package alone and reported
+      it as a blocker, committed on `core-0.2.0-upgrade`. Each run's feedback went into the skill.
 
 ## Stage 3 — dashboard
 

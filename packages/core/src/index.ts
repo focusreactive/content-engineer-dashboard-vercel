@@ -9,5 +9,5 @@ export * from "./mcp/index.js";
 export { CoreCommandError, UV_VERSION, installPythonCore, packageDir, pythonCore, pythonCoreManifest, runCore, type CoreResult, type PythonCoreManifest } from "./python/index.js";
 export * from "./runner/index.js";
 export { DataApi, DataError, dataInstructions, imageOf, toCsv, type DataTool } from "./data/index.js";
-export { afterRun, checkPlugins, pluginFolders, pluginRoute, workspacePlugin, type PluginContext, type PluginFolder, type PluginRoute, type ServerPlugin } from "./plugins.js";
+export { PLUGIN_API, afterRun, checkPlugins, pluginFolders, pluginRoute, workspacePlugin, type PluginContext, type PluginFolder, type PluginRoute, type ServerPlugin } from "./plugins.js";
 export { GOOGLE_SCOPES, googleAccessToken, serviceAccountFromEnv, serviceAccountJwt } from "./google.js";
