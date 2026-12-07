@@ -302,8 +302,14 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       payload; packages from `vendor/` until npm), Vercel project `content-marketing-api-next` with its own private
       Blob store, `CE_SCHEDULE=off`; live: health, 33 functions, dashboard. Found and fixed in the template: the core
       must be bundled by Next.js (unbundled, @vercel/drives require()s an ES module and the run fails), and
-      `framework: nextjs` in vercel.json. To do: Slack (its release for the renamed core), FR plugin (Payload alerts
-      `/v1/notify/slack`, usage log), old URLs (`/v1/*`, `/api/slack/events`), then 5.3 and the switch.
+      `framework: nextjs` in vercel.json. Then (2026-12-07): Slack 0.5.0 (renamed core, `api: 1`; GitHub Packages)
+      in the project; core hook `onDataCall` (REST, MCP and plugin calls, after the answer; `PLUGIN_API` stays 1);
+      `plugins/fr` in the project repo: Payload alerts (port of api-service notify.ts, 12 tests) and the usage log
+      from `onDataCall` (one row per call; 7 tests); rewrites for the old URLs (`/v1/*`, `/v1/openapi.json`,
+      `/v1/notify/slack`, `/mcp`, `/health`, `/api/slack/events`). Live: every old URL answers on the new project.
+      Not set yet on the new project: Slack, notify and usage-log keys (the live Slack app stays on the old service).
+      The old service keeps changing (2026-12-05..07: `get_top_pages_decay`, `null` for missing data and coverage per
+      source, GSC AI clicks, data-quality check): port these into the core / mcp-pro before the switch (5.3).
 - [ ] 5.3 Agents compare old and new (API answers, dashboard numbers, Slack answers); then switch.
 
 ## Stage 6 — docs and both scenarios tested
