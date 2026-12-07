@@ -42,7 +42,10 @@ store `ce-spike-store`. Every route needs the test key (scratchpad `spike.key`, 
 - [ ] 0.7 Otterly from a server: REST API, or calling their MCP server directly with a stored token.
 - [x] 0.8 Remote MCP: `mcp-handler` 2.5 (+ `@modelcontextprotocol/server` 2, zod 4) at `/api/mcp/<secret>`;
       initialize + tools/call answered over Streamable HTTP, wrong secret → 401. Still to try: adding it in Claude.
-- [ ] 0.9 Private package from GitHub Packages installed during a Vercel build (token as an env var).
+- [x] 0.9 Private package `@focusreactive/ce-spike-pkg` (private) published to GitHub Packages; the template's
+      `.npmrc` (`//npm.pkg.github.com/:_authToken=${GH_PKG_TOKEN}`) + a read:packages classic token in the Vercel
+      project env → installed and ran during the Vercel build (2026-12-07). The npm registry of GitHub Packages
+      accepts only classic PATs (no org/App tokens): the test token is the user's, 7 days, read:packages only.
   Docs check 2026-12-04 (still to try live):
   - 0.2: Deploy button has a `stores` parameter (JSON array; can create a Blob store), docs: vercel.com/docs/deploy-button/source.
   - 0.6: Ahrefs API v3 is included on every paid plan from Lite (not Starter); units per plan; extra units only on Enterprise.
@@ -89,6 +92,10 @@ store `ce-spike-store`. Every route needs the test key (scratchpad `spike.key`, 
 - [ ] 4.1 Publish `core` to npm (public, FSL licence) from CI on a tag.
 - [ ] 4.2 Renovate/Dependabot config in the template; check one real update via pull request → redeploy.
 - [ ] 4.3 Port mcp-pro, slack, payload plugins to npm packages on GitHub Packages; install them in the FR copy.
+- [ ] 4.4 FR service GitHub account (e.g. focusreactive-bot, read packages only) instead of a personal token.
+- [ ] 4.5 License proxy registry for clients: client puts a licence key in their Vercel env as the npm token; a
+      small FR service checks the key and serves the private plugin from GitHub Packages with the FR service
+      token. One key per client, revocable; clients need no GitHub account.
 
 ## Stage 5 — FR on the new version
 
