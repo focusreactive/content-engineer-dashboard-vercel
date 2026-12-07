@@ -310,7 +310,17 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       Not set yet on the new project: Slack, notify and usage-log keys (the live Slack app stays on the old service).
       The old service keeps changing (2026-12-05..07: `get_top_pages_decay`, `null` for missing data and coverage per
       source, GSC AI clicks, data-quality check): port these into the core / mcp-pro before the switch (5.3).
-- [ ] 5.3 Agents compare old and new (API answers, dashboard numbers, Slack answers); then switch.
+- [~] 5.3 Agents compare old and new (API answers, dashboard numbers, Slack answers); then switch.
+      REST + MCP (2026-12-07): the old service run in-process from its own commit (8162895, Otterly b2c5ec9; its
+      API key is a Sensitive variable, unreadable) against the live new project, 51 calls over all 33 functions.
+      Fixed in the core: OpenAPI marked 72 arguments with defaults as required; concurrent first calls failed with
+      EEXIST (plugins loaded twice; `site/daily` answered 500). Parameters of all shared functions match.
+      Remaining differences are data, not the server: no Otterly data in the workspace (11 `ai/*` functions);
+      no Bing AI citations (browser reports not imported); 3 decay reports instead of 12; Ahrefs history
+      (`ahrefs_keywords`, `parent_topic`); collection dates (Ahrefs, CMS dates, crawl dates). Payload stopped
+      serving post bodies to anonymous API calls around 2026-12-02: `cms_words` is 0 for the week 2026-11-29 (both
+      pipelines from now on; needs Payload access). Features to port: `get_top_pages_decay`, coverage / `null` for
+      missing data, links to FR's dashboard (`dashboard_url`). Still to compare: dashboard numbers, Slack.
 
 ## Stage 6 — docs and both scenarios tested
 
