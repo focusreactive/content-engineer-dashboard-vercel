@@ -12,4 +12,4 @@ export { DataApi, DataError, dataInstructions, imageOf, toCsv, type DataTool } f
 export { PLUGIN_API, afterRun, checkPlugins, pluginFolders, pluginRoute, workspacePlugin, type PluginContext, type PluginFolder, type PluginRoute, type ServerPlugin } from "./plugins.js";
 export { GOOGLE_SCOPES, googleAccessToken, serviceAccountFromEnv, serviceAccountJwt } from "./google.js";
 export { SESSION_COOKIE, cookieOf, readSession, safeNext, sessionCookie, sessionKey, signSession, type Session } from "./session.js";
-export { dashboardFile } from "./dashboard.js";
+export { dashboardFile, folderFile } from "./dashboard.js";

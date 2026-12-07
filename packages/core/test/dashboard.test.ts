@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { MemoryStore, PUBLISHED_MANIFEST, dashboardFile, writeJson } from "../src/index.js";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { MemoryStore, PUBLISHED_MANIFEST, dashboardFile, folderFile, writeJson } from "../src/index.js";
 
 async function site() {
   const store = new MemoryStore();
@@ -37,5 +40,22 @@ describe("the dashboard from the store", () => {
     }
     const empty = new MemoryStore();
     expect((await dashboardFile(empty, "", req(), { maxAgeMs: 0 })).status).toBe(503);
+  });
+});
+
+describe("a project's own dashboard folder", () => {
+  it("serves its files, nothing outside, and 304 when unchanged", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ce-dash-"));
+    const dir = join(root, "sales");
+    await mkdir(join(dir, "js"), { recursive: true });
+    await writeFile(join(dir, "index.html"), "<h1>sales</h1>");
+    await writeFile(join(dir, "js", "app.js"), "1");
+    await writeFile(join(dir, ".env"), "SECRET=1");
+    await writeFile(join(root, "other.txt"), "x");
+    const r = await folderFile(dir, "", req());
+    expect(await r.text()).toBe("<h1>sales</h1>");
+    expect((await folderFile(dir, "js/app.js", req())).headers.get("content-type")).toMatch(/javascript/);
+    expect((await folderFile(dir, "", req({ "if-none-match": r.headers.get("etag")! }))).status).toBe(304);
+    for (const p of ["../other.txt", ".env", "js/../../other.txt", "nope.html"]) expect((await folderFile(dir, p, req())).status).toBe(404);
   });
 });

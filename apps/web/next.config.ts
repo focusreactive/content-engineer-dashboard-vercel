@@ -8,6 +8,6 @@ export default withWorkflow({
   // read at run time: the core's Python archive (runs) and data functions (API, MCP); core plugin folders
   // (plugins.ts: `workspacePlugin`); add a plugin package's folder here, e.g. "./node_modules/@acme/ce-plugin/**"
   outputFileTracingIncludes: {
-    "/**": ["./node_modules/@content-engineer/core/python/**", "./node_modules/@content-engineer/core/vendor/**", "./plugins/**"],
+    "/**": ["./node_modules/@content-engineer/core/python/**", "./node_modules/@content-engineer/core/vendor/**", "./plugins/**", "./dashboards/**"],
   },
 });

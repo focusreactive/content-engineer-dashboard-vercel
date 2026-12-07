@@ -1,0 +1,77 @@
+<!doctype html>
+<!--
+  An example of a project's own dashboard: plain HTML and JavaScript, no build. Files in dashboards/<name>/ are served
+  at /d/<name>/ behind the sign-in; the page reads the data functions (GET /api/v1 lists them) with the viewer's
+  session, so it shows the latest run's numbers without being rebuilt. Copy this folder to start your own.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Weekly overview</title>
+<style>
+  :root { --ink:#1d1d1f; --muted:#6b6b70; --line:#e5e5e7; --a:#2a6fdb; --b:#d9822b; --up:#18794e; --down:#b42318 }
+  body { font: 14px/1.45 system-ui, sans-serif; color: var(--ink); background: #fafafa; margin: 0; padding: 24px; max-width: 1100px; margin-inline: auto }
+  h1 { font-size: 20px; margin: 0 } header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px }
+  .muted { color: var(--muted) } .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px }
+  .card, section { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px }
+  .card b { display: block; font-size: 24px; font-variant-numeric: tabular-nums } .up { color: var(--up) } .down { color: var(--down) }
+  section { margin-bottom: 16px } h2 { font-size: 14px; margin: 0 0 10px } svg { width: 100%; height: 220px; display: block }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums } td, th { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right }
+  td:first-child, th:first-child { text-align: left } th { font-weight: 500; color: var(--muted); font-size: 12px }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; font-size: 12px; color: var(--muted) }
+  .legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block }
+  #err { color: var(--down) }
+</style>
+</head>
+<body>
+<header><h1>Weekly overview</h1><span class="muted" id="asof">loading…</span></header>
+<p id="err"></p>
+<div class="cards" id="cards"></div>
+<section><h2>Search clicks and visitors, 28 days, by week</h2><div class="legend"><span><i style="background:var(--a)"></i>Search clicks</span><span><i style="background:var(--b)"></i>Visitors</span></div><svg id="chart" role="img" aria-label="Weekly search clicks and visitors"></svg></section>
+<section><h2>Pages with the most search clicks (28 days)</h2><table id="pages"><thead><tr><th>Page</th><th>Clicks</th><th>Change</th><th>Impressions</th><th>Position</th></tr></thead><tbody></tbody></table></section>
+<script>
+const api = async (path) => {
+  const r = await fetch(`/api/v1/${path}`, { credentials: "same-origin" });
+  if (r.status === 401) { location.href = `/login?next=${encodeURIComponent(location.pathname)}`; throw new Error("signed out"); }
+  if (!r.ok) throw new Error(`${path}: ${(await r.json().catch(() => ({}))).error ?? r.status}`);
+  return r.json();
+};
+const fmt = (v, d = 0) => v == null ? "–" : Number(v).toLocaleString("en", { maximumFractionDigits: d });
+const pct = (p) => p == null ? "" : `<span class="${p >= 0 ? "up" : "down"}">${p >= 0 ? "▲" : "▼"} ${fmt(Math.abs(p) * 100, 1)}%</span>`;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+function chart(el, weeks, series) {
+  const W = el.clientWidth || 800, H = 220, P = { l: 44, r: 12, t: 10, b: 24 };
+  const max = Math.max(1, ...series.flatMap((s) => weeks.map((w) => w[s.key] ?? 0)));
+  const x = (i) => P.l + (i * (W - P.l - P.r)) / Math.max(1, weeks.length - 1), y = (v) => H - P.b - (v / max) * (H - P.t - P.b);
+  const grid = [0, 0.5, 1].map((f) => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(max * f)}" y2="${y(max * f)}" stroke="#eee"/><text x="${P.l - 6}" y="${y(max * f) + 4}" font-size="11" text-anchor="end" fill="#888">${fmt(max * f)}</text>`).join("");
+  const lines = series.map((s) => `<polyline fill="none" stroke="${s.color}" stroke-width="2" points="${weeks.map((w, i) => w[s.key] == null ? "" : `${x(i)},${y(w[s.key])}`).join(" ")}"/>`).join("");
+  const ticks = weeks.map((w, i) => i % Math.ceil(weeks.length / 6) ? "" : `<text x="${x(i)}" y="${H - 6}" font-size="11" text-anchor="middle" fill="#888">${w.as_of}</text>`).join("");
+  el.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  el.innerHTML = grid + lines + ticks;
+}
+
+async function load() {
+  try {
+    const [site, weekly, pages] = await Promise.all([api("site"), api("site/weekly"), api("pages?limit=10&sort=gsc_clicks")]);
+    document.getElementById("asof").textContent = `data as of ${site.as_of}`;
+    const cards = (site.kpis ?? []).slice(0, 6).map((m) =>
+      `<div class="card"><span class="muted">${esc(m.label ?? m.id)}</span><b>${fmt(m.value, m.value < 100 ? 1 : 0)}</b>${pct(m.change_pct)}</div>`);
+    document.getElementById("cards").innerHTML = cards.join("") || `<div class="card muted">No site totals.</div>`;
+    chart(document.getElementById("chart"), weekly.weeks.slice(-26), [{ key: "search_clicks", color: "var(--a)" }, { key: "visitors", color: "var(--b)" }]);
+    document.querySelector("#pages tbody").innerHTML = (pages.rows ?? []).map((p) => {
+      const m = p.metrics ?? p;
+      const v = (id) => (m[id] && typeof m[id] === "object" ? m[id].value : m[id]);
+      const c = (id) => (m[id] && typeof m[id] === "object" ? m[id].change_pct : undefined);
+      return `<tr><td><a href="${esc(p.url)}" target="_blank" rel="noopener" title="${esc(p.key)}">${esc(p.title ?? p.key)}</a></td><td>${fmt(v("gsc_clicks"))}</td><td>${pct(c("gsc_clicks"))}</td><td>${fmt(v("gsc_impr"))}</td><td>${fmt(v("gsc_pos"), 1)}</td></tr>`;
+    }).join("");
+  } catch (e) {
+    if (e.message !== "signed out") document.getElementById("err").textContent = e.message;
+  }
+}
+load();
+// a new run's numbers when the tab comes back
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+</script>
+</body>
+</html>

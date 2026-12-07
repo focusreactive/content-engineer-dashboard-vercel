@@ -62,3 +62,23 @@ export async function dashboardFile(store: Store, path: string, req: Request, o:
   });
   return new Response(stream, { headers });
 }
+
+/**
+ * A project's own dashboard: a folder of static files in the project's repo (`dashboards/<name>/`), deployed with it.
+ * Its page reads the data functions (`/api/v1/…`) with the viewer's session, so it shows the latest run's numbers
+ * without being rebuilt.
+ */
+export async function folderFile(dir: string, path: string, req: Request): Promise<Response> {
+  const { readFile, stat } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  const trimmed = path.replace(/^\/+/, "");
+  const rel = !trimmed || trimmed.endsWith("/") ? `${trimmed}index.html` : trimmed;
+  if (rel.split("/").some((s) => s === ".." || s === "." || s === "" || s.startsWith(".")) || rel.includes("\\")) return new Response("not found", { status: 404 });
+  const file = join(dir, rel);
+  const st = await stat(file).catch(() => null);
+  if (!st?.isFile()) return new Response("not found", { status: 404 });
+  const etag = `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
+  const headers = { "content-type": TYPES[rel.split(".").pop()!.toLowerCase()] ?? "application/octet-stream", etag, "cache-control": "private, no-cache" };
+  if ((req.headers.get("if-none-match") ?? "").split(",").map((s) => s.trim()).includes(etag)) return new Response(null, { status: 304, headers });
+  return new Response(new Uint8Array(await readFile(file)), { headers });
+}

@@ -241,7 +241,12 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       a signed session cookie (`session.ts`, 30 days, key from CE_SECRET); `/login` takes the API key for now, Google
       sign-in (2.5) will issue the same cookie. Checked on ce-spike in a browser: pages, a page, reports; no errors.
       First publish 1895 files in 9 s. To do: Google sign-in (2.5).
-- [ ] 3.4 Later: shadcn UI; custom dashboards (need storage).
+- [~] 3.4 Custom dashboards (2026-12-07): a project's own dashboards are folders of its repo (`dashboards/<name>/`,
+      any static build: plain HTML, React/Vite output) served at `/d/<name>/` behind the same sign-in; they read the
+      data functions (`/api/v1`), which now accept the dashboard session too (browser POST only from this site:
+      CSRF), so they show each run's numbers without a rebuild. Example: `apps/web/dashboards/example` (KPIs,
+      weekly chart, top pages; checked in a browser). Runs stay key-only. To do: who may see which dashboard
+      (Google sign-in with allow-lists, 2.5: project-wide list, optional per-dashboard list); shadcn UI.
 
 ## Stage 4 — project template and updates
 
