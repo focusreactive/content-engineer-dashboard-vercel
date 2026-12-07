@@ -4,7 +4,7 @@
  * secrets file in the store, which the settings page writes. Values are never logged: use mask().
  *
  * The secrets file is AES-256-GCM encrypted with a key derived from `secretKey` (the template passes CE_SECRET, or
- * else the store's own access token), so a copied store or a leaked file does not expose the keys.
+ * else OWNER_PASSWORD: a store connected by the Deploy button has no access token of its own), so a copied store or a leaked file does not expose the keys.
  */
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { readJson, writeJson, type Store } from "./store/index.js";

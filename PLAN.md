@@ -19,9 +19,13 @@ Spike app: `spikes/s0` → project `ce-spike` on team `focusreactive` (Pro), htt
 store `ce-spike-store`. Every route needs the test key (scratchpad `spike.key`, not in git). Delete after stage 0.
 
 - [x] 0.1 Vercel CLI (`npx vercel`, v68.6) signed in by the user; team `focusreactive` is on Pro.
-- [~] 0.2 (public test repo github.com/focusreactive/ce-spike-template, button in its README; waits for the user
-      to click it) Deploy button: a minimal Next.js repo whose button creates a Blob store and sets `BLOB_READ_WRITE_TOKEN`
-      by itself. Record the exact URL parameters that work.
+- [x] 0.2 Deploy button (public test repo github.com/focusreactive/ce-spike-template; clicked by the user 2026-12-07):
+      `stores=[{"type":"blob","access":"private"}]` shows "Blob Store — Add" in the wizard, creates the store and
+      connects it. It sets **`BLOB_STORE_ID` only, no `BLOB_READ_WRITE_TOKEN`**: the SDK (2.9) authenticates with
+      Vercel OIDC at runtime. Write + read worked. `env=OWNER_PASSWORD` asked for the value. The button also copies
+      the repo into the person's own GitHub.
+      Consequence for core: never require BLOB_READ_WRITE_TOKEN; the secrets key falls back to OWNER_PASSWORD
+      (CE_SECRET wins if set). Changing OWNER_PASSWORD then needs re-entering keys → later: wrap a random data key.
 - [x] 0.3 Function limits on Pro: a 320 s function finished (`maxDuration = 800`). Blob private store: put 2 MB
       gzip 176 ms, get 62 ms, list 39 ms. FR week raw files are ≤ 0.6 MB each. A real GSC fetch timing is measured in
       1.4 (needs the user's OK to use the FR Google key on Vercel); URL inspection (366 calls) goes in batches.
@@ -54,8 +58,8 @@ store `ce-spike-store`. Every route needs the test key (scratchpad `spike.key`, 
       Vercel Blob and a local folder (development, tests).
 - [x] 1.3 Config and secrets: `config.json` in the store, same format and validation as the local version
       (golden test vs Python: URL keys, sections, brand, markets, validation). Keys: env vars win; otherwise
-      `secrets.enc.json` (AES-256-GCM) written by the settings page, key derived from `CE_SECRET` (else the store
-      token). Ahrefs/Otterly default to `mode: "api"` on a server.
+      `secrets.enc.json` (AES-256-GCM) written by the settings page, key derived from `CE_SECRET` (else
+      OWNER_PASSWORD; see 0.2). Ahrefs/Otterly default to `mode: "api"` on a server.
 - [ ] 1.4 Sources, one at a time, each with fixtures from the Python version:
       sitemap/site → Google (GSC, URL inspection, GA4) → Bing → Ahrefs → Otterly → CMS dates.
 - [ ] 1.5 Week build (port of build.py): pages, keywords, site tables, history.
