@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdir, mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { MemoryStore, PUBLISHED_MANIFEST, SESSION_COOKIE, sessionKey, signSession, writeJson } from "../src/index.js";
 import { contentEngineer } from "../src/server/index.js";
+import type { DataCall, ServerPlugin } from "../src/plugins.js";
 
 const KEY = "k".repeat(20);
 const env = { CE_API_KEY: KEY, CE_SECRET: "s".repeat(32), CRON_SECRET: "cron-secret-123", CE_ACCESS: "example.com" };
@@ -109,5 +111,51 @@ describe("the project server", () => {
     expect(get.parameters[0]).toMatchObject({ name: "page", in: "query", required: true, description: "URL", schema: { type: "string" } });
     expect(get.parameters[1]).toMatchObject({ style: "form", explode: false });
     expect(doc.servers[0].url).toBe("https://app");
+  });
+
+  it("onDataCall: REST, MCP-less plugin calls and errors are reported after the answer; the watcher's own calls are not", async () => {
+    const FIX = join(import.meta.dirname, "fixtures", "demo");
+    const store = new MemoryStore();
+    const manifest: Record<string, string> = {};
+    const walk = async (d: string): Promise<string[]> => (await Promise.all((await readdir(d, { withFileTypes: true }))
+      .map((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)])))).flat();
+    for (const f of await walk(join(FIX, "mcp"))) {
+      const body = await readFile(f);
+      const p = `.mcp/${relative(join(FIX, "mcp"), f)}`;
+      await store.put(p, body);
+      manifest[p] = createHash("sha256").update(body).digest("hex");
+    }
+    await store.put("config.json", await readFile(join(FIX, "config.json")));
+    await writeJson(store, PUBLISHED_MANIFEST, manifest);
+    const calls: DataCall[] = [];
+    const later: (() => unknown)[] = [];
+    const watcher: ServerPlugin = {
+      id: "log",
+      async onDataCall(call, ctx) {
+        calls.push(call);
+        await ctx.data.call("list_snapshots", {}); // not reported again
+      },
+      routes: { ask: async (_req, ctx) => Response.json(await ctx.data.call("list_snapshots", {})) },
+    };
+    const ce = contentEngineer({ plugins: [watcher], launch: async () => {}, after: (t) => later.push(t), env, store });
+    const { functions } = (await (await ce.functions.GET(new Request("https://app/api/v1", { headers: { "x-api-key": KEY } }))).json()) as { functions: { name: string; path: string }[] };
+    const path = functions.find((f) => f.name === "list_snapshots")!.path;
+    const res = await ce.function.GET(new Request(`https://app/api/v1/${path}`, { headers: { "x-api-key": KEY, "x-api-client": "tests" } }), params({ path: path.split("/") }));
+    expect(res.status).toBe(200);
+    expect(calls).toEqual([]); // not before the answer
+    const page = functions.find((f) => f.name === "get_page")!.path;
+    expect((await ce.function.POST(new Request(`https://app/api/v1/${page}`, { method: "POST", body: '{"page":"/nope-nope/"}', headers: { authorization: `Bearer ${KEY}` } }), params({ path: page.split("/") }))).status).toBeGreaterThanOrEqual(400);
+    expect((await ce.plugins(new Request("https://app/api/plugins/log/ask"), params({ path: ["log", "ask"] }))).status).toBe(200);
+    for (const t of later) await t();
+    await new Promise((r) => setTimeout(r, 0));
+    // the plugin's call is reported with its own work (at once); REST calls once the answer is sent (`after`)
+    expect(calls.map((c) => [c.surface, c.tool, c.ok, c.client ?? c.plugin])).toEqual([
+      ["plugin", "list_snapshots", true, "log"],
+      ["rest", "list_snapshots", true, "tests"],
+      ["rest", "get_page", false, "unknown"],
+    ]);
+    expect(calls[1]).toMatchObject({ viewer: "api-key", status: 200 });
+    expect(calls[1]!.result).toBeTruthy();
+    expect(calls[2]!.status).toBeGreaterThanOrEqual(400);
   });
 });

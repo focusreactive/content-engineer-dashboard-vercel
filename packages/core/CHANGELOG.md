@@ -15,3 +15,5 @@ key also as `x-api-key`.
 `content-engineer-push <workspace> --app <url>`: a local workspace sends its changed data files to the project's store
 (sha256 against `sync/data.json`, written by every run), then the server rebuilds the newest week (job `build`). For
 projects whose collection stays on a computer.
+Server plugins may set `onDataCall(call, ctx)`: told about every data function call (REST, MCP, other plugins: tool,
+arguments, time, outcome, the caller), after the answer is sent. For usage logs; adding it does not change `PLUGIN_API`.

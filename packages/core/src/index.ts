@@ -9,7 +9,7 @@ export * from "./mcp/index.js";
 export { CoreCommandError, UV_VERSION, installPythonCore, packageDir, pythonCore, pythonCoreManifest, runCore, type CoreResult, type PythonCoreManifest } from "./python/index.js";
 export * from "./runner/index.js";
 export { DataApi, DataError, dataInstructions, imageOf, toCsv, type DataTool } from "./data/index.js";
-export { PLUGIN_API, afterRun, checkPlugins, pluginFolders, pluginRoute, workspacePlugin, type PluginContext, type PluginFolder, type PluginRoute, type ServerPlugin } from "./plugins.js";
+export { PLUGIN_API, afterRun, checkPlugins, pluginFolders, pluginRoute, workspacePlugin, type DataCall, type PluginContext, type PluginFolder, type PluginRoute, type ServerPlugin } from "./plugins.js";
 export { GOOGLE_SCOPES, googleAccessToken, serviceAccountFromEnv, serviceAccountJwt } from "./google.js";
 export { SESSION_COOKIE, cookieOf, emailAllowed, parseAccessList, readSession, safeNext, sessionAllowed, sessionCookie, sessionKey, signSession, type Session } from "./session.js";
 export { dashboardFile, folderFile } from "./dashboard.js";

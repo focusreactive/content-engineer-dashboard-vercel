@@ -41,6 +41,28 @@ export interface PluginContext {
   origin: string;
 }
 
+/**
+ * One call of a data function, as `onDataCall` gets it: who asked (REST, MCP, or a plugin such as Slack), what, how
+ * long it took and how it ended. `result` is the function's own answer (do not change it; it may be shared).
+ */
+export interface DataCall {
+  surface: "rest" | "mcp" | "plugin";
+  /** The plugin that made the call (surface "plugin"). */
+  plugin?: string;
+  /** The caller's `x-api-client` header, else its user agent (REST, MCP). */
+  client?: string;
+  /** Who: a signed-in email, or "api-key". */
+  viewer?: string;
+  tool: string;
+  args: unknown;
+  ms: number;
+  ok: boolean;
+  /** 200, or the error's status (400 bad arguments, 404 nothing found, 503 no data yet, 500). */
+  status: number;
+  error?: string;
+  result?: unknown;
+}
+
 export type PluginRoute = (req: Request, ctx: PluginContext, path: string[]) => Promise<Response>;
 
 /**
@@ -59,6 +81,11 @@ export interface ServerPlugin {
   routes?: Record<string, PluginRoute>;
   /** Called after every run (done, waiting, failed, busy). Errors are logged, never fail the run. */
   afterRun?(run: RunRecord, ctx: PluginContext): Promise<void>;
+  /**
+   * Called after every data function call (REST, MCP, other plugins), once the answer is on its way: a usage log,
+   * metrics. Errors are logged; calls made with this `ctx.data` are not reported again.
+   */
+  onDataCall?(call: DataCall, ctx: PluginContext): Promise<void> | void;
   /** A folder with the core's plugin.json (see `workspacePlugin`). */
   folder?: string;
 }

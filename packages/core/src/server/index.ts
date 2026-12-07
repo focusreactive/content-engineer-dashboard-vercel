@@ -10,11 +10,12 @@
  * `launch` starts the run workflow: the workflow file stays in the project, because the workflow compiler only
  * transforms the app's own files (see the template's workflows/run.ts).
  */
+import { AsyncLocalStorage } from "node:async_hooks";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { dashboardFile, folderFile } from "../dashboard.js";
 import { DataApi, DataError, dataInstructions, imageOf, toCsv } from "../data/index.js";
-import { afterRun, checkPlugins, pluginFolders, pluginRoute, type PluginContext, type ServerPlugin } from "../plugins.js";
+import { afterRun, checkPlugins, pluginFolders, pluginRoute, type DataCall, type PluginContext, type ServerPlugin } from "../plugins.js";
 import { BadJob, parseJob, type Job } from "../runner/jobs.js";
 import { getRun, listRuns, queueRun, runJob, type RunRecord } from "../runner/index.js";
 import { parseAccessList, safeNext, sessionCookie, sessionKey, signSession } from "../session.js";
@@ -152,11 +153,58 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
     return rec;
   }
 
-  function pluginContext(c: { waitUntil(p: Promise<unknown>): void; origin: string }): PluginContext {
+  /** Who is calling the data functions now (REST, MCP, a plugin), for the plugins' `onDataCall`. */
+  type CallScope = Pick<DataCall, "surface" | "plugin" | "client" | "viewer"> & { waitUntil(p: Promise<unknown>): void; origin: string };
+  const callScope = new AsyncLocalStorage<CallScope>();
+  const watchers = [...pluginMap.values()].filter((p) => p.onDataCall);
+  const later = (p: Promise<unknown>) => o.after(() => p.catch((e) => console.error("plugin work failed", e)));
+  // (REST and MCP scopes start onDataCall themselves with `after`; `waitUntil` there is for the watchers' own work)
+  const clientOf = (req: Request) => (req.headers.get("x-api-client")?.trim() || req.headers.get("user-agent")?.trim() || "unknown").slice(0, 120);
+
+  /** Calls a data function and tells the plugins that watch calls (after the answer, never delaying it). */
+  async function observedCall(name: string, args: unknown, s: CallScope | undefined): Promise<unknown> {
+    const d = dataApi();
+    if (!watchers.length || !s) return d.call(name, args);
+    const t0 = performance.now();
+    const report = (r: Pick<DataCall, "ok" | "status" | "error" | "result">) => {
+      const { waitUntil, origin, ...who } = s;
+      const call: DataCall = { ...who, tool: name, args, ms: Math.round(performance.now() - t0), ...r };
+      const ctx = pluginContext({ waitUntil, origin }, false);
+      const tell = () => Promise.all(watchers.map((p) => Promise.resolve().then(() => p.onDataCall!(call, ctx))
+        .catch((e) => console.error(`plugin ${p.id} onDataCall failed`, e))));
+      // REST / MCP: once the response is sent; a plugin's call: with the plugin's own work (it may answer later)
+      if (s.surface === "plugin") waitUntil(tell());
+      else o.after(tell);
+    };
+    try {
+      const out = await d.call(name, args);
+      report({ ok: true, status: 200, result: out });
+      return out;
+    } catch (e) {
+      const status = e instanceof DataError ? e.status : 500;
+      report({ ok: false, status, error: String((e as Error)?.message ?? e).slice(0, 300) });
+      throw e;
+    }
+  }
+
+  /** The data functions as a plugin sees them: its calls are reported as surface "plugin" (unless `observe` is off). */
+  function pluginData(c: { waitUntil(p: Promise<unknown>): void; origin: string }, plugin: string | undefined, observe: boolean): DataApi {
+    const d = dataApi();
+    if (!observe || !watchers.length) return d;
+    return new Proxy(d, {
+      get(target, key) {
+        if (key === "call") return (name: string, args: unknown) => observedCall(name, args, { surface: "plugin", plugin, ...c });
+        const v = Reflect.get(target, key, target);
+        return typeof v === "function" ? v.bind(target) : v;
+      },
+    });
+  }
+
+  function pluginContext(c: { waitUntil(p: Promise<unknown>): void; origin: string }, observe = true, plugin?: string): PluginContext {
     const s = store();
     return {
       store: s,
-      data: dataApi(),
+      data: pluginData(c, plugin, observe),
       env,
       connections: connectionsFromEnv(s, env),
       config: async () => (await readJson<Record<string, unknown>>(s, "config.json")) ?? {},
@@ -173,12 +221,12 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
   }
 
   /** A function's result as JSON, a PNG (charts), or CSV (`?format=csv`) when the function has a table form. */
-  async function callByPath(path: string, args: (tool: NonNullable<Awaited<ReturnType<DataApi["toolByPath"]>>>) => unknown, format: string | null) {
+  async function callByPath(req: Request, who: string, path: string, args: (tool: NonNullable<Awaited<ReturnType<DataApi["toolByPath"]>>>) => unknown, format: string | null) {
     try {
       const d = dataApi();
       const tool = await d.toolByPath(path);
       if (!tool) return Response.json({ error: `no such function: ${path} (GET /api/v1 lists them)` }, { status: 404 });
-      const out = await d.call(tool.name, args(tool));
+      const out = await observedCall(tool.name, args(tool), { surface: "rest", client: clientOf(req), viewer: who, waitUntil: later, origin: originOf(req) });
       const img = imageOf(out);
       if (img) {
         if (format === "json") return Response.json({ title: img.title, data: img.data, png_base64: Buffer.from(img.png).toString("base64") });
@@ -212,7 +260,7 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
               { title: t.title, description: t.description, inputSchema: object(t.input), annotations: { readOnlyHint: true, openWorldHint: false } },
               async (args: unknown) => {
                 try {
-                  const out = await d.call(t.name, args);
+                  const out = await observedCall(t.name, args, callScope.getStore() ?? { surface: "mcp", waitUntil: later, origin: originOf() });
                   const img = imageOf(out);
                   if (img) {
                     return { content: [
@@ -239,7 +287,8 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
   }
   const mcpAnswer = async (req: Request) => {
     try {
-      return await (await mcpHandler())(req);
+      const handler = await mcpHandler();
+      return await callScope.run({ surface: "mcp", client: clientOf(req), viewer: "api-key", waitUntil: later, origin: originOf(req) }, () => handler(req));
     } catch (e) {
       return dataError(e);
     }
@@ -358,19 +407,21 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
     /** /api/v1/[...path]: GET with the arguments in the query (`?format=csv`), POST with a JSON body. */
     function: {
       GET: (async (req, ctx) => {
-        if (!dataViewer(req, env)) return unauthorized();
+        const who = dataViewer(req, env);
+        if (!who) return unauthorized();
         const q = new URL(req.url).searchParams;
-        return callByPath((await ctx.params).path.join("/"), (tool) => DataApi.argsFromQuery(tool, q), q.get("format"));
+        return callByPath(req, who.sub, (await ctx.params).path.join("/"), (tool) => DataApi.argsFromQuery(tool, q), q.get("format"));
       }) as Handler,
       POST: (async (req, ctx) => {
-        if (!dataViewer(req, env)) return unauthorized();
+        const who = dataViewer(req, env);
+        if (!who) return unauthorized();
         let body: unknown;
         try {
           body = await req.json();
         } catch {
           return Response.json({ error: "body: JSON arguments" }, { status: 400 });
         }
-        return callByPath((await ctx.params).path.join("/"), () => body, new URL(req.url).searchParams.get("format"));
+        return callByPath(req, who.sub, (await ctx.params).path.join("/"), () => body, new URL(req.url).searchParams.get("format"));
       }) as Handler,
     },
 
@@ -381,8 +432,9 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
 
     /** /api/plugins/[...path]: each plugin checks its own callers (e.g. Slack's request signature). */
     plugins: (async (req, ctx) => {
-      const context = pluginContext({ waitUntil: (p) => o.after(() => p.catch((e) => console.error("plugin work failed", e))), origin: originOf(req) });
-      return pluginRoute(pluginMap, req, (await ctx.params).path, context);
+      const path = (await ctx.params).path;
+      const context = pluginContext({ waitUntil: later, origin: originOf(req) }, true, path[0]);
+      return pluginRoute(pluginMap, req, path, context);
     }) as Handler,
 
     /** /api/proxy/bing/[[...path]]: Bing's key goes in the query, so the run sandbox's proxy forwards Bing here. */
