@@ -12,9 +12,9 @@ export const SESSION_COOKIE = "ce_session";
 export const SESSION_DAYS = 30;
 
 export interface Session {
-  /** Who: an email (Google) or "api-key". */
+  /** Who: an email (Google), "api-key", or "password:<fingerprint>" (the dashboard password). */
   sub: string;
-  via: "key" | "google";
+  via: "key" | "google" | "password";
   /** Expiry, seconds since 1970. */
   exp: number;
 }
@@ -90,7 +90,7 @@ export function emailAllowed(email: string, list: string[]): boolean {
  */
 export function sessionAllowed(s: Session | null, projectList: string[], ...narrower: (string[] | null)[]): boolean {
   if (!s) return false;
-  if (s.via === "key") return true;
+  if (s.via === "key" || s.via === "password") return true;
   if (!emailAllowed(s.sub, projectList)) return false;
   return narrower.every((l) => !l || emailAllowed(s.sub, l));
 }

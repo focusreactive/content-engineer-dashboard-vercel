@@ -5,6 +5,10 @@
 
 ## Unreleased
 
+`CE_DASHBOARD_PASSWORD` (optional, at least 8 characters): a simple shared password for the dashboards until
+Google sign-in; it opens the dashboards and their data, never runs, and changing it signs everyone out. The sign-in
+page asks for "Password or API key".
+
 First release: the Python core in Vercel Sandbox (runs, Workflow), Blob storage, the data functions as REST API and
 MCP, server plugins (`PLUGIN_API` 1) and core plugin folders (`workspacePlugin`), keys held by the sandbox proxy.
 The whole server as route handlers (`@focusreactive/content-engineer-core/server`, `contentEngineer({ plugins, launch, after })`):

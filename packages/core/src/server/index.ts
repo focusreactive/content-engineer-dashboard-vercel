@@ -18,11 +18,11 @@ import { DataApi, DataError, dataInstructions, imageOf, toCsv } from "../data/in
 import { afterRun, checkPlugins, pluginFolders, pluginRoute, type DataCall, type PluginContext, type ServerPlugin } from "../plugins.js";
 import { BadJob, parseJob, type Job } from "../runner/jobs.js";
 import { getRun, listRuns, queueRun, runJob, type RunRecord } from "../runner/index.js";
-import { parseAccessList, safeNext, sessionCookie, sessionKey, signSession } from "../session.js";
+import { parseAccessList, safeNext, sessionCookie, sessionKey, signSession, type Session } from "../session.js";
 import { readJson, type Store } from "../store/index.js";
 import { Workspace } from "../workspace.js";
 import { bingKeyProxy, connectionsFromEnv, storeFromEnv, vercelRunnerDeps } from "../vercel.js";
-import { apiKeyOk, cronOk, dataViewer, keyOk, loginPage, signInFirst, unauthorized, viewer } from "./auth.js";
+import { apiKeyOk, cronOk, dataViewer, keyOk, loginPage, passwordOk, passwordSub, signInFirst, unauthorized, viewer } from "./auth.js";
 
 export { apiKeyOk, cronOk, dataViewer, keyOk, notAllowed, unauthorized, viewer } from "./auth.js";
 
@@ -471,7 +471,7 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
       }) as Handler,
     },
 
-    /** /login: the API key for now; Google sign-in (plan 2.5) will issue the same session. */
+    /** /login: the dashboard password or the API key for now; Google sign-in (plan 2.5) will issue the same session. */
     login: {
       GET: async (req: Request) => loginPage(safeNext(new URL(req.url).searchParams.get("next"))),
       POST: async (req: Request) => {
@@ -479,8 +479,11 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
         const next = safeNext(String(form.get("next") ?? ""));
         const key = sessionKey(env);
         if (!key) return loginPage(next, "Sign-in is not set up on this server (CE_SECRET).");
-        if (!keyOk(String(form.get("key") ?? ""), env)) return loginPage(next, "That key is not valid.");
-        return new Response(null, { status: 303, headers: { location: next, "set-cookie": sessionCookie(signSession({ sub: "api-key", via: "key" }, key)) } });
+        const got = String(form.get("key") ?? "");
+        const who: Omit<Session, "exp"> | null = keyOk(got, env) ? { sub: "api-key", via: "key" }
+          : passwordOk(got, env) ? { sub: passwordSub(env), via: "password" } : null;
+        if (!who) return loginPage(next, "That password is not valid.");
+        return new Response(null, { status: 303, headers: { location: next, "set-cookie": sessionCookie(signSession(who, key)) } });
       },
     },
     /** /logout */

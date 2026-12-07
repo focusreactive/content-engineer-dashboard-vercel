@@ -76,6 +76,20 @@ describe("the project server", () => {
     expect(ok.headers.get("set-cookie")).toMatch(new RegExp(`^${SESSION_COOKIE}=`));
   });
 
+  it("dashboard password: views the dashboard, never runs; changing it signs everyone out", async () => {
+    const { ce } = await server({ CE_DASHBOARD_PASSWORD: "test-pass-1" });
+    const form = (key: string) => new Request("https://app/login", { method: "POST", body: new URLSearchParams({ key, next: "/dashboard/" }) });
+    const ok = await ce.login.POST(form("test-pass-1"));
+    expect(ok.status).toBe(303);
+    const c = ok.headers.get("set-cookie")!.split(";")[0];
+    expect(await (await ce.dashboard.GET(new Request("https://app/dashboard/", { headers: { cookie: c } }), params({}))).text()).toBe("<html>app</html>");
+    expect((await ce.runs.POST(new Request("https://app/api/runs", { method: "POST", body: '{"kind":"analyze"}', headers: { cookie: c } }))).status).toBe(401);
+    const changed = await server({ CE_DASHBOARD_PASSWORD: "other-pass-2" });
+    expect((await changed.ce.dashboard.GET(new Request("https://app/dashboard/", { headers: { cookie: c } }), params({}))).headers.get("location")).toBe("https://app/login?next=%2Fdashboard%2F");
+    const short = await server({ CE_DASHBOARD_PASSWORD: "short" });
+    expect((await short.ce.login.POST(form("short"))).status).toBe(401);
+  });
+
   it("data functions: key or session; a cross-site POST with a cookie is refused", async () => {
     const { ce } = await server();
     expect((await ce.functions.GET(new Request("https://app/api/v1"))).status).toBe(401);
