@@ -5,10 +5,11 @@
  * In a sandbox: `installPythonCore` writes the archive, installs a pinned uv and the locked dependencies
  * (`uv sync --frozen`); `runCore` runs a `content-engineer` command with an argument list (no shell).
  *
- * Next.js on Vercel: the archive is read at run time from the package folder, so the package must not be bundled and
- * the archive must be in the function's files:
- * `serverExternalPackages: ["@focusreactive/content-engineer-core"]`,
+ * Next.js on Vercel: the archive is read at run time from the package folder in node_modules (found from the app's
+ * folder, `packageDir`), so it must be in the function's files:
  * `outputFileTracingIncludes: { "/**": ["./node_modules/@focusreactive/content-engineer-core/python/**"] }`.
+ * Let Next.js bundle the package itself (no `serverExternalPackages`): loaded unbundled, @vercel/sandbox's
+ * dependency @vercel/drives require()s an ES module (@workflow/serde), which the function's Node refuses.
  */
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
