@@ -36,8 +36,10 @@ store `ce-spike-store`. Every route needs the test key (scratchpad `spike.key`, 
   Real FR week from Vercel (GSC, as_of 2026-11-29, same query set as Python): 25 API calls in 18 s, 16,737
   page×query rows (identical to the Python snapshot), 639 KB gzip; URL inspection of all 366 URLs, 40 at a time:
   72 s, 0 errors. A whole GSC week fits in one step.
-- [~] 0.5 (route `/api/slack` + `spikes/s0/slack-manifest.yml` ready; signature check, reply in a workflow;
-      waits for the user's test Slack app) Slack over HTTP (Events API + signature check) from a Vercel function; answer within 3 s, work after.
+- [x] 0.5 Slack over HTTP (2026-12-07, user's test Slack, app "CE Vercel spike" from `spikes/s0/slack-manifest.yml`):
+      Events API route checks the signing secret (unsigned → 401), answers at once, replies from a Workflow step
+      (`chat.postMessage` in the thread, reads Blob). Request URL verified; @mention → reply in the thread worked.
+      Slack's new "app is ready" screen installs the app at once and shows an xapp- token: not needed (Socket Mode).
 - [ ] 0.6 Ahrefs from a server: API v3 key, which plan gives access, unit cost per week for FR.
 - [ ] 0.7 Otterly from a server: REST API, or calling their MCP server directly with a stored token.
 - [x] 0.8 Remote MCP: `mcp-handler` 2.5 (+ `@modelcontextprotocol/server` 2, zod 4) at `/api/mcp/<secret>`;
