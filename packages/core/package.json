@@ -17,6 +17,10 @@
       "types": "./dist/vercel.d.ts",
       "default": "./dist/vercel.js"
     },
+    "./server": {
+      "types": "./dist/server/index.d.ts",
+      "default": "./dist/server/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -39,7 +43,9 @@
   },
   "dependencies": {
     "@vercel/blob": "2.9.0",
-    "@vercel/sandbox": "5.2.0"
+    "@vercel/sandbox": "5.2.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "mcp-handler": "2.5.0"
   },
   "devDependencies": {
     "typescript": "5.9.3",
@@ -48,5 +54,8 @@
   },
   "bin": {
     "content-engineer-upgrade": "bin/content-engineer-upgrade.mjs"
+  },
+  "peerDependencies": {
+    "next": ">=16"
   }
 }

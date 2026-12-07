@@ -1,0 +1,376 @@
+/**
+ * The whole server of a content-engineer project, as route handlers. A project's Next.js app holds only one-line
+ * routes that hand each request to these, so an update of this package updates every route:
+ *
+ *   // content-engineer.ts
+ *   export const ce = contentEngineer({ plugins, launch, after });
+ *   // app/api/runs/route.ts
+ *   export const GET = ce.runs.GET, POST = ce.runs.POST;
+ *
+ * `launch` starts the run workflow: the workflow file stays in the project, because the workflow compiler only
+ * transforms the app's own files (see the template's workflows/run.ts).
+ */
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { dashboardFile, folderFile } from "../dashboard.js";
+import { DataApi, DataError, dataInstructions, imageOf, toCsv } from "../data/index.js";
+import { afterRun, checkPlugins, pluginFolders, pluginRoute, type PluginContext, type ServerPlugin } from "../plugins.js";
+import { BadJob, parseJob, type Job } from "../runner/jobs.js";
+import { getRun, listRuns, queueRun, runJob, type RunRecord } from "../runner/index.js";
+import { parseAccessList, safeNext, sessionCookie, sessionKey, signSession } from "../session.js";
+import { readJson, type Store } from "../store/index.js";
+import { Workspace } from "../workspace.js";
+import { bingKeyProxy, connectionsFromEnv, storeFromEnv, vercelRunnerDeps } from "../vercel.js";
+import { apiKeyOk, cronOk, dataViewer, keyOk, loginPage, signInFirst, unauthorized, viewer } from "./auth.js";
+
+export { apiKeyOk, cronOk, dataViewer, keyOk, notAllowed, unauthorized, viewer } from "./auth.js";
+
+type Env = Record<string, string | undefined>;
+
+/** The project's settings file has problems: no run starts until they are fixed. */
+export class SettingsError extends Error {
+  constructor(readonly problems: string[]) {
+    super(`content-engineer.config.json: ${problems.join("; ")}`);
+  }
+}
+const settingsError = (e: SettingsError) => Response.json({ error: e.message, problems: e.problems }, { status: 400 });
+type Handler = (req: Request, ctx: { params: Promise<any> }) => Promise<Response>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+export interface ServerOptions {
+  /** The project's server plugins (plugins.ts). */
+  plugins: ServerPlugin[];
+  /** Starts the run workflow for a queued run (the project's workflows/run.ts). */
+  launch(job: Job, trigger: string, id: string): Promise<void>;
+  /** Next.js `after` (from next/server): work that goes on after the response (plugins such as Slack). */
+  after(task: () => unknown): void;
+  env?: Env;
+  /**
+   * The project's settings, same format as the workspace's config.json. Default: the file
+   * `content-engineer.config.json` of the app, if there is one. Every run checks them and stores them as
+   * config.json first, so the repository is where settings change. No settings: the store's config.json is used.
+   */
+  settings?: unknown;
+  /** Where the data lives; default: the Vercel Blob store (storeFromEnv). */
+  store?: Store;
+  /** The project's own dashboards (`dashboards/<name>/`); default: ./dashboards of the app. */
+  dashboardsDir?: string;
+}
+
+type Simple = (req: Request) => Promise<Response>;
+
+/** Route handlers by route (see each one's path), and what the workflow and plugins use. */
+export interface ContentEngineerServer {
+  pluginMap: Map<string, ServerPlugin>;
+  dataApi(): DataApi;
+  startRun(job: Job, trigger: string): Promise<RunRecord>;
+  runStep(job: Job, trigger: string, id: string): Promise<{ id: string; status: RunRecord["status"]; plugins: { id: string; error?: string }[] }>;
+  runs: { GET: Simple; POST: Simple };
+  run: { GET: Handler };
+  cronWeek: { GET: Simple };
+  functions: { GET: Simple };
+  function: { GET: Handler; POST: Handler };
+  mcp: Handler;
+  mcpByUrlKey: Handler;
+  plugins: Handler;
+  bing: Handler;
+  dashboard: { GET: Handler };
+  projectDashboard: { GET: Handler };
+  login: { GET: Simple; POST: Simple };
+  logout: { GET: Simple };
+}
+
+export const SETTINGS_FILE = "content-engineer.config.json";
+
+/** The app's settings file, if there is one (next.config.ts traces it: outputFileTracingIncludes). */
+async function settingsFile(): Promise<unknown> {
+  let text: string;
+  try {
+    text = await readFile(join(/* turbopackIgnore: true */ process.cwd(), SETTINGS_FILE), "utf8");
+  } catch {
+    return undefined;
+  }
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    throw new SettingsError([`not valid JSON (${(e as Error).message})`]);
+  }
+}
+
+export function contentEngineer(o: ServerOptions): ContentEngineerServer {
+  const env = o.env ?? process.env;
+  const pluginMap = checkPlugins(o.plugins);
+  const store = (): Store => o.store ?? storeFromEnv(env);
+  let api: DataApi | undefined;
+  /** One per function instance: its copy of the read model in /tmp stays between requests. */
+  const dataApi = () => (api ??= new DataApi(store(), { plugins: pluginFolders(pluginMap.values()) }));
+
+  /** The public origin: the production domain on Vercel, else the request's. */
+  const originOf = (req?: Request) => {
+    if (env.CE_ORIGIN) return env.CE_ORIGIN.replace(/\/$/, "");
+    if (env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`;
+    return req ? new URL(req.url).origin : "http://localhost:3000";
+  };
+
+  async function startRun(job: Job, trigger: string): Promise<RunRecord> {
+    const settings = o.settings !== undefined ? o.settings : await settingsFile();
+    if (settings !== undefined) {
+      const problems = await Workspace.saveConfig(store(), settings);
+      if (problems.length) throw new SettingsError(problems);
+    }
+    const rec = await queueRun(store(), job, trigger);
+    await o.launch(job, trigger, rec.id);
+    return rec;
+  }
+
+  function pluginContext(c: { waitUntil(p: Promise<unknown>): void; origin: string }): PluginContext {
+    const s = store();
+    return {
+      store: s,
+      data: dataApi(),
+      env,
+      connections: connectionsFromEnv(s, env),
+      config: async () => (await readJson<Record<string, unknown>>(s, "config.json")) ?? {},
+      startRun,
+      waitUntil: c.waitUntil,
+      origin: c.origin,
+    };
+  }
+
+  function dataError(e: unknown): Response {
+    if (e instanceof DataError) return Response.json({ error: e.message, ...e.extra }, { status: e.status });
+    console.error(e);
+    return Response.json({ error: "internal error" }, { status: 500 });
+  }
+
+  /** A function's result as JSON, a PNG (charts), or CSV (`?format=csv`) when the function has a table form. */
+  async function callByPath(path: string, args: (tool: NonNullable<Awaited<ReturnType<DataApi["toolByPath"]>>>) => unknown, format: string | null) {
+    try {
+      const d = dataApi();
+      const tool = await d.toolByPath(path);
+      if (!tool) return Response.json({ error: `no such function: ${path} (GET /api/v1 lists them)` }, { status: 404 });
+      const out = await d.call(tool.name, args(tool));
+      const img = imageOf(out);
+      if (img) {
+        if (format === "json") return Response.json({ title: img.title, data: img.data, png_base64: Buffer.from(img.png).toString("base64") });
+        return new Response(new Uint8Array(img.png), { headers: { "content-type": "image/png" } });
+      }
+      if (format === "csv") {
+        if (!tool.csv) return Response.json({ error: `${tool.path} has no CSV form` }, { status: 400 });
+        return new Response(toCsv(tool.csv(out)), { headers: { "content-type": "text/csv; charset=utf-8" } });
+      }
+      return Response.json(out);
+    } catch (e) {
+      return dataError(e);
+    }
+  }
+
+  let mcp: Promise<(req: Request) => Promise<Response>> | undefined;
+  /** The remote MCP server: the same functions as the REST API, read-only. Built once per function instance. */
+  function mcpHandler() {
+    mcp ??= (async () => {
+      const { createMcpHandler } = await import("mcp-handler");
+      const d = dataApi();
+      const { tools, object } = await d.schemaTools();
+      const cfg = await readJson<{ site?: string }>(d.store, "config.json");
+      return createMcpHandler(
+        (server) => {
+          // the input schemas are zod types of the core's own bundled zod (Standard Schema): typed loosely here
+          const reg = server as unknown as { registerTool(name: string, config: object, cb: (args: unknown) => Promise<object>): void };
+          for (const t of tools) {
+            reg.registerTool(
+              t.name,
+              { title: t.title, description: t.description, inputSchema: object(t.input), annotations: { readOnlyHint: true, openWorldHint: false } },
+              async (args: unknown) => {
+                try {
+                  const out = await d.call(t.name, args);
+                  const img = imageOf(out);
+                  if (img) {
+                    return { content: [
+                      { type: "image" as const, data: Buffer.from(img.png).toString("base64"), mimeType: "image/png" },
+                      { type: "text" as const, text: JSON.stringify({ title: img.title, data: img.data }) },
+                    ] };
+                  }
+                  return { content: [{ type: "text" as const, text: JSON.stringify(out) }] };
+                } catch (e) {
+                  const text = e instanceof DataError ? JSON.stringify({ error: e.message, ...e.extra }) : `internal error: ${(e as Error).message}`;
+                  return { content: [{ type: "text" as const, text }], isError: true };
+                }
+              },
+            );
+          }
+        },
+        { instructions: dataInstructions(cfg?.site), serverInfo: { name: "content-engineer", version: "0.0.0" } },
+      );
+    })().catch((e) => {
+      mcp = undefined; // try again on the next request
+      throw e;
+    });
+    return mcp;
+  }
+  const mcpAnswer = async (req: Request) => {
+    try {
+      return await (await mcpHandler())(req);
+    } catch (e) {
+      return dataError(e);
+    }
+  };
+
+  const runs: ContentEngineerServer["runs"] = {
+    /** The latest runs (without their logs). */
+    GET: async (req: Request) => {
+      if (!apiKeyOk(req, env)) return unauthorized();
+      const limit = Math.min(Number(new URL(req.url).searchParams.get("limit")) || 20, 100);
+      const list = await listRuns(store(), limit);
+      return Response.json({ runs: list.map(({ log: _log, ...r }) => r) });
+    },
+    /** Starts a job: `{"kind":"week"}`, `{"kind":"backfill","weeks":["2026-11-29"]}`, `{"kind":"analyze"}`, … */
+    POST: async (req: Request) => {
+      if (!apiKeyOk(req, env)) return unauthorized();
+      let job;
+      try {
+        job = parseJob(await req.json());
+      } catch (e) {
+        return Response.json({ error: e instanceof BadJob ? e.message : "body: a JSON job" }, { status: 400 });
+      }
+      try {
+        const rec = await startRun(job, "api");
+        return Response.json({ id: rec.id, status: rec.status }, { status: 202 });
+      } catch (e) {
+        if (e instanceof SettingsError) return settingsError(e);
+        throw e;
+      }
+    },
+  };
+
+  return {
+    pluginMap,
+    dataApi,
+    startRun,
+
+    /** The run itself, for the project's workflow step: the core job in a sandbox, then the plugins' afterRun. */
+    async runStep(job: Job, trigger: string, id: string) {
+      const rec = await runJob({ ...vercelRunnerDeps(env), plugins: pluginFolders(pluginMap.values()) }, job, { trigger, id });
+      const work: Promise<unknown>[] = [];
+      const notified = await afterRun(pluginMap.values(), rec, pluginContext({ waitUntil: (p) => work.push(p), origin: originOf() }));
+      await Promise.allSettled(work);
+      for (const n of notified) if (n.error) console.error(`plugin ${n.id} afterRun failed: ${n.error}`);
+      return { id: rec.id, status: rec.status, plugins: notified };
+    },
+
+    /** /api/runs */
+    runs,
+    /** /api/runs/[id] */
+    run: {
+      GET: (async (req, ctx) => {
+        if (!apiKeyOk(req, env)) return unauthorized();
+        const rec = await getRun(store(), (await ctx.params).id);
+        return rec ? Response.json(rec) : Response.json({ error: "no such run" }, { status: 404 });
+      }) as Handler,
+    },
+    /** /api/cron/week: the weekly schedule (vercel.json). `CE_SCHEDULE=off` turns it off (test copies). */
+    cronWeek: {
+      GET: async (req: Request) => {
+        if (!cronOk(req, env)) return unauthorized();
+        if (env.CE_SCHEDULE === "off") return Response.json({ skipped: "CE_SCHEDULE=off" });
+        try {
+          const rec = await startRun({ kind: "week" }, "schedule");
+          return Response.json({ id: rec.id });
+        } catch (e) {
+          if (e instanceof SettingsError) {
+            console.error(e.message);
+            return settingsError(e);
+          }
+          throw e;
+        }
+      },
+    },
+
+    /** /api/v1: the data functions (name, REST path, description, JSON Schema of the arguments). */
+    functions: {
+      GET: async (req: Request) => {
+        if (!dataViewer(req, env)) return unauthorized();
+        try {
+          return Response.json({ functions: await dataApi().tools() });
+        } catch (e) {
+          return dataError(e);
+        }
+      },
+    },
+    /** /api/v1/[...path]: GET with the arguments in the query (`?format=csv`), POST with a JSON body. */
+    function: {
+      GET: (async (req, ctx) => {
+        if (!dataViewer(req, env)) return unauthorized();
+        const q = new URL(req.url).searchParams;
+        return callByPath((await ctx.params).path.join("/"), (tool) => DataApi.argsFromQuery(tool, q), q.get("format"));
+      }) as Handler,
+      POST: (async (req, ctx) => {
+        if (!dataViewer(req, env)) return unauthorized();
+        let body: unknown;
+        try {
+          body = await req.json();
+        } catch {
+          return Response.json({ error: "body: JSON arguments" }, { status: 400 });
+        }
+        return callByPath((await ctx.params).path.join("/"), () => body, new URL(req.url).searchParams.get("format"));
+      }) as Handler,
+    },
+
+    /** /api/mcp: remote MCP (streamable HTTP) with `Authorization: Bearer <CE_API_KEY>`. */
+    mcp: (async (req) => (apiKeyOk(req, env) ? mcpAnswer(req) : unauthorized())) as Handler,
+    /** /api/mcp/k/[key]: the same for clients that take only a URL. The key is in the URL (logs, history). */
+    mcpByUrlKey: (async (req, ctx) => (keyOk((await ctx.params).key, env) ? mcpAnswer(req) : unauthorized())) as Handler,
+
+    /** /api/plugins/[...path]: each plugin checks its own callers (e.g. Slack's request signature). */
+    plugins: (async (req, ctx) => {
+      const context = pluginContext({ waitUntil: (p) => o.after(() => p.catch((e) => console.error("plugin work failed", e))), origin: originOf(req) });
+      return pluginRoute(pluginMap, req, (await ctx.params).path, context);
+    }) as Handler,
+
+    /** /api/proxy/bing/[[...path]]: Bing's key goes in the query, so the run sandbox's proxy forwards Bing here. */
+    bing: (async (req) => (await bingKeyProxy(env))(req)) as Handler,
+
+    /** /dashboard/[[...path]]: the files the last run published (site/), for signed-in viewers. */
+    dashboard: {
+      GET: (async (req, ctx) => {
+        const url = new URL(req.url);
+        // the app loads ./data/… relative to its page: it must be served at /dashboard/, not /dashboard
+        if (url.pathname === "/dashboard") return Response.redirect(new URL(`/dashboard/${url.search}`, url), 308);
+        const path = (((await ctx.params).path as string[] | undefined) ?? []).join("/") + (url.pathname.endsWith("/") && url.pathname !== "/dashboard/" ? "/" : "");
+        if (!viewer(req, [], env)) return signInFirst(req, path, env);
+        return dashboardFile(store(), path, req);
+      }) as Handler,
+    },
+    /** /d/[name]/[[...path]]: the project's own dashboards; `dashboards/<name>/.access` narrows who sees one. */
+    projectDashboard: {
+      GET: (async (req, ctx) => {
+        const url = new URL(req.url);
+        const { name, path = [] } = (await ctx.params) as { name: string; path?: string[] };
+        if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(name)) return new Response("not found", { status: 404 });
+        if (url.pathname === `/d/${name}`) return Response.redirect(new URL(`/d/${name}/${url.search}`, url), 308);
+        const rel = path.join("/") + (url.pathname.endsWith("/") && path.length ? "/" : "");
+        // read at run time from the deployment's files (next.config.ts outputFileTracingIncludes: ./dashboards/**),
+        // not traced from here: a computed path would make the bundler trace the whole project
+        const dir = join(/* turbopackIgnore: true */ o.dashboardsDir ?? join(/* turbopackIgnore: true */ process.cwd(), "dashboards"), name);
+        const access = await readFile(join(dir, ".access"), "utf8").then(parseAccessList, () => null);
+        if (!viewer(req, [access], env)) return signInFirst(req, rel, env);
+        return folderFile(dir, rel, req);
+      }) as Handler,
+    },
+
+    /** /login: the API key for now; Google sign-in (plan 2.5) will issue the same session. */
+    login: {
+      GET: async (req: Request) => loginPage(safeNext(new URL(req.url).searchParams.get("next"))),
+      POST: async (req: Request) => {
+        const form = await req.formData();
+        const next = safeNext(String(form.get("next") ?? ""));
+        const key = sessionKey(env);
+        if (!key) return loginPage(next, "Sign-in is not set up on this server (CE_SECRET).");
+        if (!keyOk(String(form.get("key") ?? ""), env)) return loginPage(next, "That key is not valid.");
+        return new Response(null, { status: 303, headers: { location: next, "set-cookie": sessionCookie(signSession({ sub: "api-key", via: "key" }, key)) } });
+      },
+    },
+    /** /logout */
+    logout: { GET: async () => new Response(null, { status: 303, headers: { location: "/login", "set-cookie": sessionCookie(null) } }) },
+  };
+}
+

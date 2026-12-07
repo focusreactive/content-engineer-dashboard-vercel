@@ -7,3 +7,6 @@
 
 First release: the Python core in Vercel Sandbox (runs, Workflow), Blob storage, the data functions as REST API and
 MCP, server plugins (`PLUGIN_API` 1) and core plugin folders (`workspacePlugin`), keys held by the sandbox proxy.
+The whole server as route handlers (`@content-engineer/core/server`, `contentEngineer({ plugins, launch, after })`):
+a project's routes are one line each, so an update of this package updates them. A project's settings file
+(`content-engineer.config.json`) is checked and stored before every run.

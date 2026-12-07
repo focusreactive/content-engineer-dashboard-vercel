@@ -1,18 +1,11 @@
-import { afterRun, pluginFolders, runJob, type Job } from "@content-engineer/core";
-import { vercelRunnerDeps } from "@content-engineer/core/vercel";
+import type { Job } from "@content-engineer/core";
 
-/** One core job in a sandbox. Not retried: a run that failed is recorded; a new run is a new decision. */
+/** One core job in a sandbox, then the plugins' afterRun. Not retried: a failed run is recorded; a new run is a new decision. */
 async function runStep(job: Job, trigger: string, id: string) {
   "use step";
-  // plugins: loaded here, so a plugin's code is not part of the workflow's own bundle
-  const { originOf, pluginContext, pluginMap } = await import("../lib/plugins");
-  // core plugin folders (Python collection / analysis) run inside the sandbox with the core
-  const rec = await runJob({ ...vercelRunnerDeps(), plugins: pluginFolders(pluginMap.values()) }, job, { trigger, id });
-  const work: Promise<unknown>[] = [];
-  const notified = await afterRun(pluginMap.values(), rec, pluginContext({ waitUntil: (p) => work.push(p), origin: originOf() }));
-  await Promise.allSettled(work);
-  for (const n of notified) if (n.error) console.error(`plugin ${n.id} afterRun failed: ${n.error}`);
-  return { id: rec.id, status: rec.status, plugins: notified };
+  // loaded here, so the server and plugin code is not part of the workflow's own bundle
+  const { ce } = await import("../content-engineer");
+  return ce.runStep(job, trigger, id);
 }
 runStep.maxRetries = 0;
 

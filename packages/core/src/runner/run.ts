@@ -132,7 +132,7 @@ export async function runJob(deps: RunnerDeps, job: Job, opts: { trigger: string
   try {
     await withLock(store, "workspace", `${rec.id} (${describeJob(job)})`, timeoutMs + 2 * 60_000, async () => {
       const cfg = await readJson<Record<string, unknown>>(store, "config.json");
-      if (!cfg) throw new Error("No workspace in the store (config.json is missing): import one first.");
+      if (!cfg) throw new Error("No settings yet (config.json is missing): add content-engineer.config.json to the project (copy content-engineer.config.example.json), or import a workspace.");
       let allow: AllowList = networkAllowList(cfg, deps.network);
       if (deps.keys === "proxy") {
         const plan = await proxyKeys(env, { origin: deps.origin });

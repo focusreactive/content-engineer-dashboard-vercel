@@ -1,0 +1,97 @@
+import { describe, expect, it, vi } from "vitest";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { MemoryStore, PUBLISHED_MANIFEST, SESSION_COOKIE, sessionKey, signSession, writeJson } from "../src/index.js";
+import { contentEngineer } from "../src/server/index.js";
+
+const KEY = "k".repeat(20);
+const env = { CE_API_KEY: KEY, CE_SECRET: "s".repeat(32), CRON_SECRET: "cron-secret-123", CE_ACCESS: "example.com" };
+const params = (p: object) => ({ params: Promise.resolve(p) });
+
+async function server(extra: Record<string, string> = {}, settings?: unknown) {
+  const store = new MemoryStore();
+  await store.put("site/index.html", "<html>app</html>");
+  await writeJson(store, PUBLISHED_MANIFEST, { "site/index.html": "a".repeat(64) });
+  const dir = await mkdtemp(join(tmpdir(), "ce-dash-"));
+  await mkdir(join(dir, "team"));
+  await writeFile(join(dir, "team", "index.html"), "<h1>team</h1>");
+  await writeFile(join(dir, "team", ".access"), "anna@example.com");
+  const launch = vi.fn(async () => {});
+  const ce = contentEngineer({ plugins: [], launch, after: () => {}, env: { ...env, ...extra }, store, dashboardsDir: dir, settings });
+  return { ce, launch, store };
+}
+const cookie = (email: string) => `${SESSION_COOKIE}=${signSession({ sub: email, via: "google" }, sessionKey(env)!)}`;
+
+describe("the project server", () => {
+  it("runs: key only; a job is queued and its workflow launched", async () => {
+    const { ce, launch } = await server();
+    expect((await ce.runs.POST(new Request("https://app/api/runs", { method: "POST", body: '{"kind":"analyze"}' }))).status).toBe(401);
+    const res = await ce.runs.POST(new Request("https://app/api/runs", { method: "POST", body: '{"kind":"analyze"}', headers: { authorization: `Bearer ${KEY}` } }));
+    expect(res.status).toBe(202);
+    const { id } = (await res.json()) as { id: string };
+    expect(launch).toHaveBeenCalledWith({ kind: "analyze" }, "api", id);
+    const bad = await ce.runs.POST(new Request("https://app/api/runs", { method: "POST", body: '{"kind":"rm -rf"}', headers: { authorization: `Bearer ${KEY}` } }));
+    expect(bad.status).toBe(400);
+    const run = await ce.run.GET(new Request(`https://app/api/runs/${id}`, { headers: { authorization: `Bearer ${KEY}` } }), params({ id }));
+    expect(((await run.json()) as { status: string }).status).toBe("queued");
+  });
+
+  it("cron: the secret, and CE_SCHEDULE=off", async () => {
+    const { ce, launch } = await server();
+    expect((await ce.cronWeek.GET(new Request("https://app/api/cron/week"))).status).toBe(401);
+    await ce.cronWeek.GET(new Request("https://app/api/cron/week", { headers: { authorization: "Bearer cron-secret-123" } }));
+    expect(launch).toHaveBeenCalledWith({ kind: "week" }, "schedule", expect.any(String));
+    const off = await server({ CE_SCHEDULE: "off" });
+    expect(await (await off.ce.cronWeek.GET(new Request("https://app/api/cron/week", { headers: { authorization: "Bearer cron-secret-123" } }))).json()).toEqual({ skipped: "CE_SCHEDULE=off" });
+  });
+
+  it("dashboard: /dashboard → /dashboard/, signed out → sign-in, signed in → the app, not on the list → 403", async () => {
+    const { ce } = await server();
+    expect((await ce.dashboard.GET(new Request("https://app/dashboard"), params({}))).headers.get("location")).toBe("https://app/dashboard/");
+    const out = await ce.dashboard.GET(new Request("https://app/dashboard/"), params({}));
+    expect(out.headers.get("location")).toBe("https://app/login?next=%2Fdashboard%2F");
+    const ok = await ce.dashboard.GET(new Request("https://app/dashboard/", { headers: { cookie: cookie("bob@example.com") } }), params({}));
+    expect(await ok.text()).toBe("<html>app</html>");
+    expect((await ce.dashboard.GET(new Request("https://app/dashboard/", { headers: { cookie: cookie("eve@other.com") } }), params({}))).status).toBe(403);
+  });
+
+  it("project dashboards: .access narrows the project's list", async () => {
+    const { ce } = await server();
+    const get = (email: string) => ce.projectDashboard.GET(new Request("https://app/d/team/", { headers: { cookie: cookie(email) } }), params({ name: "team", path: [] }));
+    expect(await (await get("anna@example.com")).text()).toBe("<h1>team</h1>");
+    expect((await get("bob@example.com")).status).toBe(403);
+    expect((await ce.projectDashboard.GET(new Request("https://app/d/../x/"), params({ name: "..", path: [] }))).status).toBe(404);
+  });
+
+  it("login: the key gives a session cookie; a wrong key does not", async () => {
+    const { ce } = await server();
+    const form = (key: string) => new Request("https://app/login", { method: "POST", body: new URLSearchParams({ key, next: "/dashboard/" }) });
+    expect((await ce.login.POST(form("nope"))).status).toBe(401);
+    const ok = await ce.login.POST(form(KEY));
+    expect(ok.status).toBe(303);
+    expect(ok.headers.get("location")).toBe("/dashboard/");
+    expect(ok.headers.get("set-cookie")).toMatch(new RegExp(`^${SESSION_COOKIE}=`));
+  });
+
+  it("data functions: key or session; a cross-site POST with a cookie is refused", async () => {
+    const { ce } = await server();
+    expect((await ce.functions.GET(new Request("https://app/api/v1"))).status).toBe(401);
+    const post = new Request("https://app/api/v1/site", { method: "POST", body: "{}", headers: { cookie: cookie("bob@example.com"), origin: "https://evil.test" } });
+    expect((await ce.function.POST(post, params({ path: ["site"] }))).status).toBe(401);
+  });
+
+  it("settings from the repository: checked and stored before a run; problems stop it", async () => {
+    const run = (ce: Awaited<ReturnType<typeof server>>["ce"]) =>
+      ce.runs.POST(new Request("https://app/api/runs", { method: "POST", body: '{"kind":"week"}', headers: { authorization: `Bearer ${KEY}` } }));
+    const bad = await server({}, { site: "https://example.com" });
+    const res = await run(bad.ce);
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as { problems: string[] }).problems[0]).toMatch(/sources.gsc.property/);
+    expect(bad.launch).not.toHaveBeenCalled();
+    const settings = { site: "https://example.com", sources: { gsc: { property: "sc-domain:example.com" } } };
+    const good = await server({}, settings);
+    expect((await run(good.ce)).status).toBe(202);
+    expect(JSON.parse(new TextDecoder().decode((await good.store.get("config.json"))!))).toEqual(settings);
+  });
+});

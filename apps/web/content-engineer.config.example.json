@@ -1,0 +1,14 @@
+{
+  "site": "https://example.com",
+  "brand_regex": "example",
+  "page_types": [["home", "^/$"], ["blog", "^/blog/"], ["services", "^/services/"]],
+  "markets": { "name": "US + UK", "countries": ["US", "GB"] },
+  "sources": {
+    "gsc": { "enabled": true, "property": "sc-domain:example.com" },
+    "ga4": { "enabled": false, "property": "", "hostnames": [] },
+    "bing": { "enabled": false, "site": "" },
+    "ahrefs": { "enabled": false, "target": "" },
+    "otterly": { "enabled": false, "report_id": "" }
+  },
+  "plugins": {}
+}

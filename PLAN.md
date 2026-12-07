@@ -262,8 +262,17 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
 
 ## Stage 4 — project template and updates
 
-- [ ] 4.1 Template repo: `package.json` (core + plugins), settings file, `plugins/`, `vercel.json` (cron),
+- [~] 4.1 Template repo: `package.json` (core + plugins), settings file, `plugins/`, `vercel.json` (cron),
       `.env.example`; Deploy button (Blob store + env vars).
+      Done (2026-12-07): `apps/web` is the template. The server moved into the package (`@content-engineer/core/server`:
+      auth, sessions, runs, cron, data functions, MCP, plugins, dashboards, sign-in); every route is one line
+      (`export const GET = ce.runs.GET`), so a version bump updates them. The project keeps `content-engineer.ts`
+      (plugins + `after` + `launch`), `workflows/run.ts` (the workflow compiler transforms only the app's own files),
+      `plugins.ts`, `next.config.ts`, `vercel.json`, `dashboards/`, `.env.example`, `README.md` and its settings:
+      `content-engineer.config.json` (start from `.example`), checked and stored as config.json before every run
+      (problems: 400 with the list; no file: the store's config.json, as on ce-spike). Checked on ce-spike: every
+      route, an analyze run through the workflow, the dashboard in a browser.
+      To do: the template's own repo with `@content-engineer/core` from npm (after 4.2) and the Deploy button.
 - [ ] 4.2 Publish `@content-engineer/core` to npm from CI on a tag (register the `@content-engineer` scope).
 - [ ] 4.3 Renovate/Dependabot in the template; one real update via pull request → redeploy.
 - [ ] 4.4 Later (not from the meeting): paid plugins for clients — GitHub Packages works (0.9); a FR service

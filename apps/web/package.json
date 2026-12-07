@@ -9,8 +9,6 @@
   },
   "dependencies": {
     "@content-engineer/core": "workspace:*",
-    "@modelcontextprotocol/server": "2.4.0",
-    "mcp-handler": "2.5.0",
     "next": "16.5.0",
     "react": "19.2.0",
     "react-dom": "19.2.0",

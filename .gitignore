@@ -6,3 +6,4 @@ dist
 *.tsbuildinfo
 spikes/**/node_modules
 spikes/
+!.env.example

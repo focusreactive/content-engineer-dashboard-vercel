@@ -13,12 +13,6 @@ importers:
       '@content-engineer/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@modelcontextprotocol/server':
-        specifier: 2.4.0
-        version: 2.4.0
-      mcp-handler:
-        specifier: 2.5.0
-        version: 2.5.0(@modelcontextprotocol/server@2.4.0)(next@16.5.0(@types/node@24.10.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))
       next:
         specifier: 16.5.0
         version: 16.5.0(@types/node@24.10.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
@@ -44,12 +38,21 @@ importers:
 
   packages/core:
     dependencies:
+      '@modelcontextprotocol/server':
+        specifier: 2.4.0
+        version: 2.4.0
       '@vercel/blob':
         specifier: 2.9.0
         version: 2.9.0
       '@vercel/sandbox':
         specifier: 5.2.0
         version: 5.2.0
+      mcp-handler:
+        specifier: 2.5.0
+        version: 2.5.0(@modelcontextprotocol/server@2.4.0)(next@16.5.0(@types/node@24.10.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))
+      next:
+        specifier: '>=16'
+        version: 16.5.0(@types/node@24.10.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
     devDependencies:
       '@types/node':
         specifier: 24.10.0

@@ -1,7 +1,4 @@
-import { sessionCookie } from "@content-engineer/core";
+import { ce } from "../../content-engineer";
 
 export const dynamic = "force-dynamic";
-
-export async function GET() {
-  return new Response(null, { status: 303, headers: { location: "/login", "set-cookie": sessionCookie(null) } });
-}
+export const GET = ce.logout.GET;
