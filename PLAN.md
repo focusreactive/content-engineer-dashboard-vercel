@@ -231,7 +231,16 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
 - [ ] 3.1 Static version stays (today's dashboard with its data bundle) for "share a snapshot anywhere".
 - [ ] 3.2 Dynamic SPA: today's React views over the REST API; TanStack Router; every filter and choice in the URL
       (shareable links); per-user saved settings dropped; data loaded in parts, newest first.
-- [ ] 3.3 Served by the same Vercel project behind the Google sign-in.
+- [~] 3.3 Served by the same Vercel project behind the Google sign-in. Done (2026-12-07): today's dashboard on the
+      server, same files as the static version: the packed core includes the built app (`dashboard/dist`); after
+      every run that did not fail the runner runs `content-engineer dashboard build` (3 s) and publishes `site/`
+      (app, data, reports) next to `.mcp/` (only changed files; each tree kept when a run did not build it).
+      `/dashboard/` serves it from the store (`dashboardFile`): ETag from the published checksum (304 after the
+      first load), files over 1 MB streamed (a buffered response is limited to 4.5 MB; snapshots.json is 6.2 MB),
+      no own compression (Vercel compresses: 6.2 MB → 286 KB brotli; compressing here too sent it twice). Sign-in:
+      a signed session cookie (`session.ts`, 30 days, key from CE_SECRET); `/login` takes the API key for now, Google
+      sign-in (2.5) will issue the same cookie. Checked on ce-spike in a browser: pages, a page, reports; no errors.
+      First publish 1895 files in 9 s. To do: Google sign-in (2.5).
 - [ ] 3.4 Later: shadcn UI; custom dashboards (need storage).
 
 ## Stage 4 — project template and updates

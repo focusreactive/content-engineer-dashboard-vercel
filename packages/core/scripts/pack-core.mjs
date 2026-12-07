@@ -21,7 +21,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
-export const PATHS = ["pyproject.toml", "uv.lock", "src", "README.md", "LICENSE.md", "NOTICE"];
+export const PATHS = ["pyproject.toml", "uv.lock", "src", "dashboard/dist", "README.md", "LICENSE.md", "NOTICE"];
 const DATA_SOURCES = ["mcp", "dashboard/src", "LICENSE.md"];
 
 const [repo, ref] = process.argv.slice(2);

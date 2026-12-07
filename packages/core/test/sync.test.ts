@@ -1,7 +1,7 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { Busy, MemoryStore, pullChanges, pushWorkspace, withLock } from "../src/index.js";
+import { Busy, MemoryStore, PUBLISHED_MANIFEST, pullChanges, pushWorkspace, readJson, withLock } from "../src/index.js";
 import { localSandbox } from "./helpers.js";
 
 describe("workspace sync between the store and a sandbox", () => {
@@ -64,6 +64,30 @@ describe("workspace sync between the store and a sandbox", () => {
     ({ before } = await pushWorkspace(store, sb, "ws"));
     expect(await pullChanges(store, sb, "ws", before)).toEqual({ written: [], deleted: [] });
     expect(await store.get(".mcp/pages/2026-11-29.json")).not.toBeNull();
+  });
+
+  it("publishes the dashboard (site/) next to the read model; a run that builds only one keeps the other", async () => {
+    const store = new MemoryStore();
+    await store.put("config.json", "{}");
+    const put = async (sb: { root: string }, files: Record<string, string>) => {
+      for (const [p, c] of Object.entries(files)) { await mkdir(dirname(join(sb.root, "ws", p)), { recursive: true }); await writeFile(join(sb.root, "ws", p), c); }
+    };
+    let sb = await localSandbox();
+    let { before } = await pushWorkspace(store, sb, "ws");
+    await put(sb, { ".mcp/index.json": "1", "site/index.html": "<html>", "site/data/snapshots.json": "[]" });
+    expect((await pullChanges(store, sb, "ws", before)).written).toEqual([".mcp/index.json", "site/data/snapshots.json", "site/index.html"]);
+
+    sb = await localSandbox(); // only the read model rebuilt (the dashboard build failed): site/ stays
+    ({ before } = await pushWorkspace(store, sb, "ws"));
+    await put(sb, { ".mcp/index.json": "2" });
+    expect(await pullChanges(store, sb, "ws", before)).toEqual({ written: [".mcp/index.json"], deleted: [] });
+    expect(Object.keys((await readJson<Record<string, string>>(store, PUBLISHED_MANIFEST))!)).toEqual([".mcp/index.json", "site/data/snapshots.json", "site/index.html"]);
+
+    sb = await localSandbox(); // only the dashboard rebuilt, one file gone: .mcp stays
+    ({ before } = await pushWorkspace(store, sb, "ws"));
+    await put(sb, { "site/index.html": "<html>" });
+    expect(await pullChanges(store, sb, "ws", before)).toEqual({ written: [], deleted: ["site/data/snapshots.json"] });
+    expect(await store.get(".mcp/index.json")).not.toBeNull();
   });
 });
 

@@ -43,6 +43,8 @@ export interface RunRecord {
   calls?: { answered: number; unanswerable: string[]; failed: string[] };
   written?: number;
   deleted?: number;
+  /** The dashboard build after the run (site/). */
+  dashboard?: "built" | "failed";
   /** The end of the core's output (keys masked). */
   log: string;
   error?: string;
@@ -168,6 +170,12 @@ export async function runJob(deps: RunnerDeps, job: Job, opts: { trigger: string
           exitCode = (await exec(plan.first)).exitCode;
         }
         lap("run_ms");
+        // the dashboard (site/: app, data, reports), published with the read model; never fails the run
+        if (exitCode === 0 || exitCode === 2) {
+          const d = await exec(["dashboard", "build"]);
+          rec.dashboard = d.exitCode === 0 ? "built" : "failed";
+          lap("dashboard_ms");
+        }
         // whatever the core wrote goes back, also after a failure (it keeps old versions itself)
         const pulled = await pullChanges(store, sb, "ws", pushed.before);
         lap("pull_ms");

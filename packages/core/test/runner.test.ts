@@ -38,6 +38,7 @@ async function fakeCoreSandbox(log: string[][]) {
         return res(2, `PENDING 1 calls\n${CALLS.a}`);
       }
       if (cmd[0] === "analyze") return res(1, "", "Traceback …\nValueError: boom");
+      if (cmd[0] === "dashboard") { await put("site/index.html", "<html>"); return res(0, "DASHBOARD site"); }
       return res(1, "", "unknown");
     },
   };
@@ -85,7 +86,9 @@ describe("runJob", () => {
   it("runs the week, answers what it can, brings the changes back, records the run", async () => {
     const { store, log, sb, created, deps } = await setup();
     const rec = await runJob(deps, { kind: "week" }, { trigger: "schedule" });
-    expect(log).toEqual([["run"], ["collect"]]);
+    expect(log).toEqual([["run"], ["collect"], ["dashboard", "build"]]);
+    expect(rec.dashboard).toBe("built");
+    expect(await store.get("site/index.html")).not.toBeNull();
     expect(rec.status).toBe("waiting"); // the Ahrefs call has no connection here
     expect(rec.calls).toEqual({ answered: 1, unanswerable: ["2026-12-06:ahrefs-kw-US"], failed: [] });
     expect(await store.get("snapshots/2026-12-06/otterly.csv")).not.toBeNull();

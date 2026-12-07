@@ -25,8 +25,11 @@ export interface SandboxLike {
 /** What belongs to the workspace's data (same layout as the local version's workspace folder). */
 export const DATA_PATHS = ["config.json", "register.csv", "data/", "snapshots/", "versions/", "analysis/", "ai_search/"];
 
-/** Built by the core in the sandbox and published to the store for readers. */
-export const PUBLISHED_PATHS = [".mcp/"];
+/**
+ * Built by the core in the sandbox and published to the store for readers: the read model of the data functions
+ * (`.mcp/`) and the dashboard (`site/`: the app, its data and reports). Each is replaced as a whole when a run built it.
+ */
+export const PUBLISHED_PATHS = [".mcp/", "site/"];
 export const PUBLISHED_MANIFEST = "sync/published.json";
 
 const under = (paths: string[]) => (p: string) => paths.some((d) => (d.endsWith("/") ? p.startsWith(d) : p === d));
@@ -111,14 +114,24 @@ export async function pullChanges(store: Store, sb: SandboxLike, dir: string, be
   const published = new Map(Object.entries((await readJson<Record<string, string>>(store, PUBLISHED_MANIFEST)) ?? {}));
   const changed = (now: Checksums, was: Checksums) => [...now].filter(([p, h]) => was.get(p) !== h).map(([p]) => p);
   const gone = (now: Checksums, was: Checksums) => [...was.keys()].filter((p) => !now.has(p));
-  const written = [...changed(data, before), ...changed(pub, published)].sort();
-  // a run that did not rebuild the read model leaves it as it was
-  const deleted = [...gone(data, before), ...(pub.size ? gone(pub, published) : [])].sort();
+  // per published tree: one the run did not build (none of its files in the sandbox) stays as it was
+  const manifest = new Map<string, string>();
+  const pubWritten: string[] = [], pubGone: string[] = [];
+  for (const root of PUBLISHED_PATHS) {
+    const inRoot = (m: Checksums) => new Map([...m].filter(([p]) => p.startsWith(root)));
+    const now = inRoot(pub), was = inRoot(published);
+    if (!now.size) { for (const [p, h] of was) manifest.set(p, h); continue; }
+    pubWritten.push(...changed(now, was));
+    pubGone.push(...gone(now, was));
+    for (const [p, h] of now) manifest.set(p, h);
+  }
+  const written = [...changed(data, before), ...pubWritten].sort();
+  const deleted = [...gone(data, before), ...pubGone].sort();
   await pool(written, opts.concurrency ?? 32, async (p) => {
     const content = await sb.readFileToBuffer({ path: `${dir}/${p}` });
     if (content) await store.put(p, content);
   });
   if (deleted.length) await store.delete(deleted);
-  if (pub.size) await writeJson(store, PUBLISHED_MANIFEST, Object.fromEntries([...pub].sort()));
+  if (pub.size) await writeJson(store, PUBLISHED_MANIFEST, Object.fromEntries([...manifest].sort()));
   return { written, deleted };
 }
