@@ -128,6 +128,12 @@ export class DataApi {
     return v.TOOLS.map((t) => ({ name: t.name, title: t.title, description: t.description, path: t.path, input: v.z.toJSONSchema(v.z.object(t.input)) }));
   }
 
+  /** The functions with their zod input shapes and the bundle's `z.object` (for an MCP server's `inputSchema`). */
+  async schemaTools(): Promise<{ tools: DataTool[]; object: (shape: Record<string, ZodLike>) => ZodLike }> {
+    const { v } = await this.ready();
+    return { tools: v.TOOLS, object: (shape) => v.z.object(shape) };
+  }
+
   async toolByPath(path: string): Promise<DataTool | null> {
     const { v } = await this.ready();
     return v.TOOLS.find((t) => t.path === path.replace(/^\/+|\/+$/g, "")) ?? null;

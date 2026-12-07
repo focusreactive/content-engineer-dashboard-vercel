@@ -159,7 +159,12 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       - Live on FR data: first call 5 s (copies 70 MB), then 0.3–0.6 s from here.
       - Learned: in the monorepo Turbopack bundles the linked package anyway and replaces `import()`; the bundle is
         loaded with a runtime-built import.
-- [ ] 2.3 MCP over the same functions (remote URL).
+- [x] 2.3 Remote MCP (2026-12-07): `/api/mcp` (streamable HTTP, `mcp-handler`), the same 23 functions as the
+      REST API, read-only, with the core's server instructions; key as `Authorization: Bearer` or, for clients that
+      take only a URL, `/api/mcp/k/<key>` (the key then shows in URLs: header preferred). Checked with raw protocol
+      calls on FR data: initialize, tools/list (JSON Schemas), tools/call 0.2–1.1 s, bad arguments → a tool error,
+      no key → 401. Not added to this computer's Claude Code (asks first). Sign-in for MCP clients that need OAuth
+      (Claude.ai connectors) comes with 2.5.
 - [ ] 2.4 Slack bot over the Events API (port of the slack plugin: questions on the data, charts, notifications;
       "Otterly sign-in expires in N days").
 - [ ] 2.5 Google sign-in with a domain allow-list (empty = nobody), or none. Ask Artur for the Google OAuth client
