@@ -21,7 +21,7 @@ export interface SandboxLike {
 }
 
 /** What belongs to the workspace's data (same layout as the local version's workspace folder). */
-export const DATA_PATHS = ["config.json", "register.csv", "data/", "snapshots/", "versions/", "analysis/"];
+export const DATA_PATHS = ["config.json", "register.csv", "data/", "snapshots/", "versions/", "analysis/", "ai_search/"];
 
 /** Built by the core in the sandbox and published to the store for readers. */
 export const PUBLISHED_PATHS = [".mcp/"];

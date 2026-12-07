@@ -1,0 +1,175 @@
+/**
+ * One run of a core job on a server: lock the workspace, start a sandbox (network allow-list), copy the workspace in,
+ * install the packed Python core, run the job (answering planned calls through the host's MCP connections), copy
+ * the changes back, stop the sandbox. Every run leaves a record in the store (`runs/<id>.json`).
+ *
+ * Keys: only the core's known key variables are passed to the sandbox, from the host's env (`SECRET_ENV`); their
+ * values are masked in the logs and records.
+ */
+import { randomBytes } from "node:crypto";
+import { Busy, withLock } from "../lock.js";
+import { runAnsweringCalls } from "../mcp/answer.js";
+import type { PlannedCall } from "../mcp/calls.js";
+import { installPythonCore, runCore } from "../python/index.js";
+import { pullChanges, pushWorkspace, type SandboxLike } from "../sandbox/sync.js";
+import { readJson, writeJson, type Store } from "../store/index.js";
+import { describeJob, planJob, type Job } from "./jobs.js";
+import { networkAllowList } from "./network.js";
+
+/** Env variables the Python core reads as keys (`ws.secret(...)`). */
+export const SECRET_ENV = ["GSC_SA_B64", "BING_API_KEY", "AHREFS_API_KEY"];
+
+/**
+ * queued: accepted, the workflow has not started it yet; running; done; waiting: calls left open (no connection or
+ * a service error); failed; busy: another run held the workspace; lost: running or queued for too long (the function
+ * was stopped).
+ */
+export type RunStatus = "queued" | "running" | "done" | "waiting" | "failed" | "busy" | "lost";
+
+export interface RunRecord {
+  id: string;
+  job: Job;
+  /** What started it: "schedule", "api", "slack", "manual". */
+  trigger: string;
+  status: RunStatus;
+  started: string;
+  finished?: string;
+  /** The packed core (`git describe`). */
+  core?: string;
+  timings: Record<string, number>;
+  rounds?: { args: string[]; exitCode: number | null; answered: number; open: number }[];
+  /** Calls left open: no connected service to answer them, or the service answered with an error. */
+  calls?: { answered: number; unanswerable: string[]; failed: string[] };
+  written?: number;
+  deleted?: number;
+  /** The end of the core's output (keys masked). */
+  log: string;
+  error?: string;
+}
+
+export interface RunnerSandbox extends SandboxLike {
+  stop(): Promise<unknown>;
+}
+
+export interface RunnerDeps {
+  store: Store;
+  createSandbox(o: { allow: string[]; timeoutMs: number; vcpus: number }): Promise<RunnerSandbox>;
+  /** The host's env (keys); default `process.env`. */
+  env?: Record<string, string | undefined>;
+  /** Answers one planned call through a connected service; null = not connected here. Without it calls stay open. */
+  answer?(call: PlannedCall): Promise<string | null>;
+  /** Extra hosts the sandbox may reach (plugins). */
+  network?: string[];
+  timeoutMs?: number;
+  vcpus?: number;
+}
+
+export const RUNS_DIR = "runs/";
+const LOG_CHARS = 8_000;
+
+export const newRunId = (kind: string, now = new Date()) =>
+  `${now.toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z")}-${kind}-${randomBytes(3).toString("hex")}`;
+
+export const runPath = (id: string) => `${RUNS_DIR}${id}.json`;
+
+/** A run that has been queued or running for longer than any run can take was stopped from outside. */
+const LOST_AFTER_MS = 30 * 60_000;
+const settle = (r: RunRecord, now = Date.now()): RunRecord =>
+  (r.status === "running" || r.status === "queued") && now - Date.parse(r.started) > LOST_AFTER_MS ? { ...r, status: "lost" } : r;
+
+export async function getRun(store: Store, id: string) {
+  if (!/^[0-9TZ]+-[a-z-]+-[0-9a-f]{6}$/.test(id)) return null;
+  const r = await readJson<RunRecord>(store, runPath(id));
+  return r && settle(r);
+}
+
+/** Records a run that a workflow will start (so its id can be looked up at once). */
+export async function queueRun(store: Store, job: Job, trigger: string): Promise<RunRecord> {
+  const rec: RunRecord = { id: newRunId(job.kind), job, trigger, status: "queued", started: new Date().toISOString(), timings: {}, log: "" };
+  await writeJson(store, runPath(rec.id), rec);
+  return rec;
+}
+
+/** The newest runs first (ids start with the time). */
+export async function listRuns(store: Store, limit = 20): Promise<RunRecord[]> {
+  const ids = (await store.list(RUNS_DIR)).map((f) => (typeof f === "string" ? f : f.path)).filter((p) => p.endsWith(".json")).sort().reverse();
+  const out = await Promise.all(ids.slice(0, limit).map((p) => readJson<RunRecord>(store, p)));
+  return out.filter((r): r is RunRecord => !!r).map((r) => settle(r));
+}
+
+export function masker(values: (string | undefined)[]) {
+  const secrets = values.filter((v): v is string => !!v && v.length >= 6).sort((a, b) => b.length - a.length);
+  return (s: string) => secrets.reduce((acc, v) => acc.split(v).join("***"), s);
+}
+
+export async function runJob(deps: RunnerDeps, job: Job, opts: { trigger: string; id?: string }): Promise<RunRecord> {
+  const { store } = deps;
+  const env = deps.env ?? process.env;
+  const keys = Object.fromEntries(SECRET_ENV.filter((k) => env[k]).map((k) => [k, env[k]!]));
+  const mask = masker(Object.values(keys));
+  const timeoutMs = deps.timeoutMs ?? 13 * 60_000;
+  const rec: RunRecord = {
+    id: opts.id ?? newRunId(job.kind), job, trigger: opts.trigger, status: "running", started: new Date().toISOString(), timings: {}, log: "",
+  };
+  const save = () => writeJson(store, runPath(rec.id), rec);
+  let t = Date.now();
+  const lap = (k: string) => { rec.timings[k] = Date.now() - t; t = Date.now(); };
+  const logs: string[] = [];
+  await save();
+  try {
+    await withLock(store, "workspace", `${rec.id} (${describeJob(job)})`, timeoutMs + 2 * 60_000, async () => {
+      const cfg = await readJson<Record<string, unknown>>(store, "config.json");
+      if (!cfg) throw new Error("No workspace in the store (config.json is missing): import one first.");
+      const sb = await deps.createSandbox({ allow: networkAllowList(cfg, deps.network), timeoutMs, vcpus: deps.vcpus ?? 2 });
+      lap("create_ms");
+      try {
+        const pushed = await pushWorkspace(store, sb, "ws");
+        lap("push_ms");
+        rec.core = (await installPythonCore(sb)).manifest.describe;
+        lap("install_ms");
+        const plan = planJob(job);
+        const exec = async (args: string[]) => {
+          const r = await runCore(sb, "ws", args, { env: keys });
+          logs.push(`$ content-engineer ${args.join(" ")}  (exit ${r.exitCode})\n${r.stdout}${r.stderr ? `\n${r.stderr}` : ""}`);
+          return r;
+        };
+        let exitCode: number | null;
+        if (plan.collect) {
+          const r = await runAnsweringCalls({
+            first: plan.first, collect: plan.collect, exec,
+            answer: async (c) => (deps.answer ? deps.answer(c) : null),
+            writeFiles: (files) => sb.writeFiles(files.map((f) => ({ path: `ws/${f.path}`, content: new TextEncoder().encode(f.content) }))),
+          });
+          exitCode = r.exitCode;
+          rec.rounds = r.rounds.map((x) => ({ args: x.args, exitCode: x.exitCode, answered: x.answered.length, open: x.open.length }));
+          rec.calls = { answered: r.rounds.reduce((n, x) => n + x.answered.length, 0), unanswerable: r.unanswerable.map((c) => c.ref), failed: r.failed.map((c) => c.ref) };
+        } else {
+          exitCode = (await exec(plan.first)).exitCode;
+        }
+        lap("run_ms");
+        // whatever the core wrote goes back, also after a failure (it keeps old versions itself)
+        const pulled = await pullChanges(store, sb, "ws", pushed.before);
+        lap("pull_ms");
+        rec.written = pulled.written.length;
+        rec.deleted = pulled.deleted.length;
+        rec.status = exitCode === 0 ? "done" : exitCode === 2 ? "waiting" : "failed";
+        if (rec.status === "failed") rec.error = `The core exited with ${exitCode}.`;
+      } finally {
+        await sb.stop().catch(() => undefined);
+      }
+    });
+  } catch (e) {
+    if (e instanceof Busy) {
+      rec.status = "busy";
+      rec.error = e.message;
+    } else {
+      rec.status = "failed";
+      rec.error = mask((e as Error).message ?? String(e)).slice(0, 2_000);
+    }
+  }
+  const log = mask(logs.join("\n\n"));
+  rec.log = log.length > LOG_CHARS ? `…${log.slice(-LOG_CHARS)}` : log;
+  rec.finished = new Date().toISOString();
+  await save();
+  return rec;
+}

@@ -128,8 +128,25 @@ together with `ce-spike-template` (repo + project) and `@focusreactive/ce-spike-
 `packages/core` already has the Store (Blob / folder / memory, tested on real Blob). The TS ports of config and
 secrets (1.3 of the old plan) are not needed for collection any more; keep only what the host uses.
 
-- [ ] 2.1 Runner: Workflow steps that run allowed core commands in a Sandbox (weekly week, backfill, analyze,
-      recheck); a fixed registry of commands (no free-form commands), network allow-list, logs and status per run.
+- [x] 2.1 Runner (2026-12-07). `packages/core/src/runner/`:
+      - Jobs registry (`parseJob`/`planJob`): `week`, `backfill` (≤ 26 Sundays, `noCalls`, `force`), `analyze`,
+        `recheck`, `ai-search`; options checked, argument lists only (no shell, no free-form commands).
+      - `runJob`: workspace lock → sandbox with a network allow-list (install hosts, Google/Bing/Ahrefs APIs, the
+        site's hosts from config.json, `CE_NETWORK_ALLOW` for plugins) → push → install the packed core → run,
+        answering planned calls through the MCP sign-ins (three ref kinds: week, `recheck:…`, AI search) → pull
+        (also after a failure) → stop. Only the core's key variables reach the sandbox; their values are masked in
+        logs. Record `runs/<id>.json`: queued / running / done / waiting (calls open) / failed / busy / lost.
+      - `@content-engineer/core/vercel`: Blob store, Sandbox, MCP answerer from env. `ai_search/` is now synced.
+      - App `apps/web` (becomes the template in stage 4): Workflow `coreRun` (one step, no retries, 800 s),
+        `POST/GET /api/runs`, `GET /api/runs/:id` (key `CE_API_KEY`), weekly cron `/api/cron/week` (`CRON_SECRET`;
+        `CE_SCHEDULE=off` on test copies). Deployed into the `ce-spike` project (root `apps/web`; the spike routes are
+        gone from it, their code stays in `spikes/`).
+      - Checked live on FR data: analyze through the API 47 s (analyze 30 s); a week re-fetched (GSC, 366 URL
+        inspections, GA4, 366 pages) 102 s, all inside the allow-list.
+      - Learned: Next/Workflow bundling moves modules, so the core finds its Python archive through node_modules
+        (`pythonDir`), and the package is `serverExternalPackages`; `packages/*/dist` must not be uploaded
+        (`.vercelignore`), Vercel builds it; uv's installer needs `releases.astral.sh` listed exactly.
+      - Tests: 62 (jobs, allow-list, a fake core in a local sandbox: calls answered, keys masked, busy, failures).
 - [ ] 2.2 REST API with a key: the data functions of today's MCP server (weeks, pages, keywords, decay, reports).
 - [ ] 2.3 MCP over the same functions (remote URL).
 - [ ] 2.4 Slack bot over the Events API (port of the slack plugin: questions on the data, charts, notifications;

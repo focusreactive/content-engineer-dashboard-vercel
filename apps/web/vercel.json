@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    {
+      "path": "/api/cron/week",
+      "schedule": "0 6 * * 1"
+    }
+  ],
+  "functions": {
+    "app/.well-known/workflow/v1/flow/route.js": {
+      "maxDuration": 800
+    }
+  }
+}

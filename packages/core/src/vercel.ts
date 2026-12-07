@@ -1,0 +1,71 @@
+/**
+ * The Vercel host: Blob for the store, Sandbox for runs, the MCP sign-ins for planned calls.
+ *
+ * Env:
+ * - `BLOB_READ_WRITE_TOKEN` or the project's OIDC (Deploy button: `BLOB_STORE_ID`): the Blob store.
+ * - `CE_STORE_PREFIX` (optional): a folder inside the Blob store for this workspace.
+ * - `CE_SECRET`: encrypts the Ahrefs/Otterly sign-ins in the store.
+ * - `CE_NETWORK_ALLOW` (optional): extra hosts the run sandbox may reach (plugins), comma-separated.
+ * - The core's keys (`SECRET_ENV`: `GSC_SA_B64`, `BING_API_KEY`, `AHREFS_API_KEY`).
+ * - Sandbox auth: the deployment's OIDC on Vercel; elsewhere `VERCEL_TOKEN` + `VERCEL_TEAM_ID` + `VERCEL_PROJECT_ID`.
+ */
+import { McpClient } from "./mcp/client.js";
+import { serviceOf, type PlannedCall } from "./mcp/calls.js";
+import { Connections, SERVICES } from "./mcp/oauth.js";
+import type { RunnerDeps, RunnerSandbox } from "./runner/run.js";
+import { BlobStore } from "./store/blob.js";
+import type { Store } from "./store/types.js";
+
+type Env = Record<string, string | undefined>;
+
+export function storeFromEnv(env: Env = process.env): Store {
+  return new BlobStore({ prefix: env.CE_STORE_PREFIX || undefined });
+}
+
+export function connectionsFromEnv(store: Store, env: Env = process.env): Connections | null {
+  return env.CE_SECRET ? new Connections(store, env.CE_SECRET) : null;
+}
+
+/**
+ * Answers planned calls through the connected services. Not connected → null (the call stays open). A service
+ * error becomes the answer `Error: …`, which the core does not store: the call stays open and is reported as failed.
+ */
+export function mcpAnswerer(conns: Connections) {
+  const clients = new Map<string, Promise<McpClient | null>>();
+  const client = (svc: string) => {
+    if (!clients.has(svc))
+      clients.set(svc, conns.get(svc).then((c) => (c ? new McpClient(SERVICES[svc]!.mcpUrl, c.accessToken) : null)));
+    return clients.get(svc)!;
+  };
+  return async (call: PlannedCall): Promise<string | null> => {
+    const svc = serviceOf(call.server, Object.keys(SERVICES));
+    if (!svc) return null;
+    const c = await client(svc);
+    if (!c) return null;
+    try {
+      return (await c.callTool(call.tool, call.args)).join("\n");
+    } catch (e) {
+      return `Error: ${(e as Error).message}`.slice(0, 2_000);
+    }
+  };
+}
+
+export async function vercelSandbox(o: { allow: string[]; timeoutMs: number; vcpus: number }, env: Env = process.env): Promise<RunnerSandbox> {
+  const { Sandbox } = await import("@vercel/sandbox");
+  const creds = env.VERCEL_TOKEN && env.VERCEL_TEAM_ID && env.VERCEL_PROJECT_ID
+    ? { token: env.VERCEL_TOKEN, teamId: env.VERCEL_TEAM_ID, projectId: env.VERCEL_PROJECT_ID } : {};
+  const sb = await Sandbox.create({ resources: { vcpus: o.vcpus }, timeout: o.timeoutMs, networkPolicy: { allow: o.allow }, ...creds });
+  return sb as unknown as RunnerSandbox;
+}
+
+/** Everything `runJob` needs on Vercel, from env. */
+export function vercelRunnerDeps(env: Env = process.env, store: Store = storeFromEnv(env)): RunnerDeps {
+  const conns = connectionsFromEnv(store, env);
+  return {
+    store,
+    env,
+    createSandbox: (o) => vercelSandbox(o, env),
+    answer: conns ? mcpAnswerer(conns) : undefined,
+    network: (env.CE_NETWORK_ALLOW ?? "").split(",").map((s) => s.trim()).filter(Boolean),
+  };
+}

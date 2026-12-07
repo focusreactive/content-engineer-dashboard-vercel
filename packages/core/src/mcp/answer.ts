@@ -20,6 +20,8 @@ export async function runAnsweringCalls(o: {
   /** The answer text for a call, or null when this server cannot answer it (service not connected). */
   answer(call: PlannedCall): Promise<string | null>;
   writeFiles(files: { path: string; content: string }[]): Promise<void>;
+  /** The command that stores answered calls (default `collect`; AI search: `ai-search collect`). */
+  collect?: string[];
   maxRounds?: number;
 }): Promise<AnsweredRun> {
   const rounds: RunRound[] = [];
@@ -42,7 +44,7 @@ export async function runAnsweringCalls(o: {
     }
     if (!files.length) return { exitCode: 2, complete: false, rounds, unanswerable: cannot, failed, stdout: r.stdout };
     await o.writeFiles(files);
-    args = ["collect"];
+    args = o.collect ?? ["collect"];
   }
   return { exitCode: 2, complete: false, rounds, unanswerable: [], failed: [], stdout: "" };
 }

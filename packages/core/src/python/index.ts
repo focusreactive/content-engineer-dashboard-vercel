@@ -5,11 +5,17 @@
  * In a sandbox: `installPythonCore` writes the archive, installs a pinned uv and the locked dependencies
  * (`uv sync --frozen`); `runCore` runs a `content-engineer` command with an argument list (no shell).
  *
- * Next.js on Vercel: the archive is read at run time, so add it to the function's files:
- * `outputFileTracingIncludes: { "/api/**": ["./node_modules/@content-engineer/core/python/**"] }`.
+ * Next.js on Vercel: the archive is read at run time from the package folder, so the package must not be bundled and
+ * the archive must be in the function's files:
+ * `serverExternalPackages: ["@content-engineer/core"]`,
+ * `outputFileTracingIncludes: { "/**": ["./node_modules/@content-engineer/core/python/**"] }`.
  */
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { SandboxLike } from "../sandbox/sync.js";
 
 export interface PythonCoreManifest {
@@ -28,17 +34,40 @@ export interface PythonCoreManifest {
 /** uv version installed in the sandbox (pinned: the lock file format and resolver are uv's). */
 export const UV_VERSION = "0.13.10";
 
-const fileUrl = (name: string) => new URL(`../../python/${name}`, import.meta.url);
+/**
+ * The package's `python/` folder. Bundlers (Next.js, the Workflow step builder) move this module, so
+ * `import.meta.url` is not trusted first: `CE_PYTHON_DIR`, then the installed package seen from the working folder
+ * (a Vercel function runs in its own folder with the traced node_modules), then next to this module.
+ */
+export function pythonDir(env: Record<string, string | undefined> = process.env): string {
+  const ok = (d: string) => existsSync(join(d, "core.json")) && existsSync(join(d, "core.tar.gz"));
+  const tries: (() => string)[] = [
+    () => env.CE_PYTHON_DIR ?? "",
+    () => join(dirname(createRequire(join(process.cwd(), "_.js")).resolve("@content-engineer/core/package.json")), "python"),
+    () => join(dirname(fileURLToPath(import.meta.url)), "..", "..", "python"),
+  ];
+  for (const t of tries) {
+    try {
+      const d = t();
+      if (d && ok(d)) return d;
+    } catch {
+      // not there: next place
+    }
+  }
+  throw new Error("The Python core archive is missing (python/core.tar.gz of @content-engineer/core): see `pythonDir`.");
+}
+
+const file = (name: string) => join(pythonDir(), name);
 
 export async function pythonCoreManifest(): Promise<PythonCoreManifest> {
-  return JSON.parse(await readFile(fileUrl("core.json"), "utf8")) as PythonCoreManifest;
+  return JSON.parse(await readFile(file("core.json"), "utf8")) as PythonCoreManifest;
 }
 
 /** The archive, checked against the manifest. */
 export async function pythonCore(): Promise<{ manifest: PythonCoreManifest; archive: Uint8Array }> {
-  const [manifest, archive] = await Promise.all([pythonCoreManifest(), readFile(fileUrl("core.tar.gz"))]);
+  const [manifest, archive] = await Promise.all([pythonCoreManifest(), readFile(file("core.tar.gz"))]);
   const sha = createHash("sha256").update(archive).digest("hex");
-  if (sha !== manifest.sha256) throw new Error(`python/core.tar.gz does not match core.json (${sha} ≠ ${manifest.sha256})`);
+  if (sha !== manifest.sha256) throw new Error(`python/core.tar.gz does not match core.json (${archive.length} bytes, sha256 ${sha.slice(0, 12)}…; expected ${manifest.bytes} bytes, ${manifest.sha256.slice(0, 12)}…)`);
   return { manifest, archive: new Uint8Array(archive) };
 }
 

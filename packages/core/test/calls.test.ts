@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { McpClient, parseCalls, runAnsweringCalls, serviceOf } from "../src/index.js";
+import { McpClient, inboxPath, parseCalls, runAnsweringCalls, serviceOf } from "../src/index.js";
 
 // A real line printed by the Python core (calls.print_pending).
 const OUT = `PENDING 3 calls. For each CALL line, call the MCP tool …
@@ -15,6 +15,19 @@ describe("planned calls", () => {
     expect(c[0]!.args).toEqual({ reportId: "01K", from: "2026-11-16", to: "2026-11-29", limit: 100, offset: 0 });
     expect(c[1]!.optional).toBe(true);
     expect(serviceOf(c[2]!.server, ["otterly", "ahrefs"])).toBe("otterly");
+  });
+
+  it("knows the three kinds of refs and their inboxes", () => {
+    const c = parseCalls([
+      `CALL recheck:2026-11-22:ahrefs-kw-US server=ahrefs tool=site-explorer-organic-keywords args={"target":"example.com"}`,
+      `CALL catalog:report:01K server=Otterly tool=get_brand_report args={"reportId":"01K"}`,
+      `CALL 2026-11-29:gsc-q server=x tool=y args={}`,
+    ].join("\n"));
+    expect(c.map((x) => [x.kind, inboxPath(x)])).toEqual([
+      ["recheck", "data/ahrefs_recheck/pending/inbox/2026-11-22/ahrefs-kw-US.txt"],
+      ["ai-search", "ai_search/state/inbox/catalog_report_01K.txt"],
+      ["week", "snapshots/2026-11-29/raw/inbox/gsc-q.txt"],
+    ]);
   });
 
   it("answers what it can, collects, stops on the calls it cannot answer", async () => {

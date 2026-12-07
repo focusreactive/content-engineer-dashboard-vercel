@@ -12,7 +12,12 @@
     "./store": {
       "types": "./dist/store/index.d.ts",
       "default": "./dist/store/index.js"
-    }
+    },
+    "./vercel": {
+      "types": "./dist/vercel.d.ts",
+      "default": "./dist/vercel.js"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
@@ -28,7 +33,8 @@
     "pack:python": "node scripts/pack-python.mjs"
   },
   "dependencies": {
-    "@vercel/blob": "2.9.0"
+    "@vercel/blob": "2.9.0",
+    "@vercel/sandbox": "5.2.0"
   },
   "devDependencies": {
     "typescript": "5.9.3",
