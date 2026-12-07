@@ -48,8 +48,9 @@ together with `ce-spike-template` (repo + project) and `@focusreactive/ce-spike-
 - [x] 0.5 Slack over HTTP (Events API, signature check, reply from a Workflow step): works in the user's test Slack.
 - [~] 0.6 Ahrefs from the server: no API key available to us (needs an Ahrefs admin). Server as an MCP client
       with the person's own sign-in (OAuth + PKCE + dynamic registration, like Claude Code): registration works,
-      but after "Allow" (workspace FocusReactive) Ahrefs never redirected back (2026-12-07, twice). Retry later /
-      ask Ahrefs; else an API key from an admin.
+      but after "Allow" (workspace FocusReactive) Ahrefs's own page shows "Something went wrong" (Request id
+      H000000000005240), also without the `resource` parameter and with a fresh client. **Blocked (user: postpone)**:
+      ask Ahrefs support with that id, or an API key from an Ahrefs admin.
 - [x] 0.7 Otterly from the server via its MCP with the person's own sign-in: works (get_account_info from Vercel).
       Sign-in lasts **30 days, no refresh token** → reconnect monthly; warn in Slack before it expires.
       API keys (`data.otterly.ai/v1`) need an Otterly admin.
@@ -78,8 +79,16 @@ together with `ce-spike-template` (repo + project) and `@focusreactive/ce-spike-
       analyze 58 s, pull 14 changed files 1.4 s; a run without changes writes nothing back; a second run started
       during the first got "Another run is in progress". Tests with a local fake sandbox (46) + Blob (10).
       Drive (`@vercel/drives`) not used: it would save only the ~10 s push and is reachable only from a Sandbox.
-- [ ] 1.2 Ahrefs/Otterly without an agent: a server mode that calls their MCP servers with a stored sign-in
-      (and an API-key mode for those who have keys). The agent CALL mode stays for the local version.
+- [~] 1.2 Ahrefs/Otterly without an agent (2026-12-07, `packages/core/src/mcp`): no change in the Python core.
+      The core prints `CALL …` lines (exit 2); the server answers them through the service's MCP with the person's
+      own sign-in (`Connections`: OAuth + PKCE + dynamic registration, sign-ins encrypted in the store with
+      `CE_SECRET`; `McpClient`), writes the answers as `raw/inbox/<id>.txt` (what `submit` does) and runs `collect`
+      until done (`runAnsweringCalls`). A call answered once and asked again counts as failed (never re-asked);
+      calls of a service that is not connected stay planned, as in the local version.
+      Live on FR (week 2026-11-29, GSC + GA4 + Otterly): the run planned 7 Otterly calls, the server answered all 7
+      through Otterly's MCP, `collect` ran; Otterly answered "Request limit exceeded for this billing period"
+      (2,000/2,000 MCP requests, resets 2026-12-16), so they ended as failed after 2 rounds, no loop. Still to do:
+      a run with data after 2026-12-16; Ahrefs (blocked, see 0.6); an API-key mode for those who have keys.
 - [ ] 1.3 Deterministic ties (secondary sort keys), so server and local give byte-identical outputs.
 - [ ] 1.4 Read model for the API: small per-page / per-week files in Blob so the API and dashboard never load
       everything (the artifact dashboard hit a 5 MB limit and dropped the newest data).

@@ -1,0 +1,81 @@
+import { describe, expect, it } from "vitest";
+import { McpClient, parseCalls, runAnsweringCalls, serviceOf } from "../src/index.js";
+
+// A real line printed by the Python core (calls.print_pending).
+const OUT = `PENDING 3 calls. For each CALL line, call the MCP tool …
+CALL 2026-11-29:otterly-up-1 server=otterly tool=list_user_analytics_pages args={"reportId":"01K","from":"2026-11-16","to":"2026-11-29","limit":100,"offset":0}
+CALL 2026-11-29:ahrefs-kw-US server=ahrefs tool=site-explorer-organic-keywords OPTIONAL args={"target":"example.com","country":"us","select":"keyword,volume"}
+  last error: nothing
+CALL 2026-11-29:otterly-up-2 server=claude_ai_Otterly tool=list_user_analytics_pages args={"reportId":"01K","offset":100}`;
+
+describe("planned calls", () => {
+  it("parses CALL lines", () => {
+    const c = parseCalls(OUT);
+    expect(c.map((x) => x.ref)).toEqual(["2026-11-29:otterly-up-1", "2026-11-29:ahrefs-kw-US", "2026-11-29:otterly-up-2"]);
+    expect(c[0]!.args).toEqual({ reportId: "01K", from: "2026-11-16", to: "2026-11-29", limit: 100, offset: 0 });
+    expect(c[1]!.optional).toBe(true);
+    expect(serviceOf(c[2]!.server, ["otterly", "ahrefs"])).toBe("otterly");
+  });
+
+  it("answers what it can, collects, stops on the calls it cannot answer", async () => {
+    const execs: string[][] = [];
+    const written: string[] = [];
+    let round = 0;
+    const r = await runAnsweringCalls({
+      first: ["run", "--as-of", "2026-11-29"],
+      async exec(args) {
+        execs.push(args); round++;
+        if (round === 1) return { exitCode: 2, stdout: OUT };
+        // after collect: Otterly asked for one more page; Ahrefs still open
+        if (round === 2) return { exitCode: 2, stdout: OUT.split("\n").filter((l) => l.includes("ahrefs")).join("\n") +
+          `\nCALL 2026-11-29:otterly-up-3 server=otterly tool=list_user_analytics_pages args={"offset":200}` };
+        return { exitCode: 2, stdout: OUT.split("\n").filter((l) => l.includes("ahrefs")).join("\n") };
+      },
+      async answer(c) { return serviceOf(c.server, ["otterly"]) ? `{"rows":[],"for":"${c.id}"}` : null; },
+      async writeFiles(files) { written.push(...files.map((f) => f.path)); },
+    });
+    expect(execs).toEqual([["run", "--as-of", "2026-11-29"], ["collect"], ["collect"]]);
+    expect(written).toEqual(["snapshots/2026-11-29/raw/inbox/otterly-up-1.txt", "snapshots/2026-11-29/raw/inbox/otterly-up-2.txt",
+      "snapshots/2026-11-29/raw/inbox/otterly-up-3.txt"]);
+    expect(r.complete).toBe(false);
+    expect(r.unanswerable.map((c) => c.id)).toEqual(["ahrefs-kw-US"]);
+  });
+
+  it("never asks a call twice: a call still open after its answer has failed", async () => {
+    let n = 0;
+    const r = await runAnsweringCalls({ first: ["run"], exec: async () => ({ exitCode: 2, stdout: OUT }),
+      answer: async (c) => { n++; return serviceOf(c.server, ["otterly"]) ? "MCP error: limit reached" : null; }, writeFiles: async () => {} });
+    expect(n).toBe(3 + 1); // round 1: 2 Otterly + 1 Ahrefs (cannot); round 2: only Ahrefs is asked again
+    expect(r.failed.map((c) => c.id)).toEqual(["otterly-up-1", "otterly-up-2"]);
+    expect(r.unanswerable.map((c) => c.id)).toEqual(["ahrefs-kw-US"]);
+    expect(r.rounds.length).toBe(2);
+  });
+
+  it("is complete when the core exits 0", async () => {
+    const r = await runAnsweringCalls({ first: ["run"], exec: async () => ({ exitCode: 0, stdout: "COMPLETE" }),
+      answer: async () => null, writeFiles: async () => {} });
+    expect(r.complete).toBe(true);
+  });
+});
+
+describe("MCP client", () => {
+  it("initializes once, keeps the session, returns text parts; 401 means connect again", async () => {
+    const seen: { method: string; session: string | null; auth: string | null }[] = [];
+    const f = (async (_u: string, init: RequestInit) => {
+      const h = new Headers(init.headers); const body = JSON.parse(String(init.body));
+      seen.push({ method: body.method, session: h.get("mcp-session-id"), auth: h.get("authorization") });
+      if (body.method === "initialize") return new Response(JSON.stringify({ jsonrpc: "2.0", id: body.id, result: {} }), { headers: { "mcp-session-id": "s1", "content-type": "application/json" } });
+      if (body.method === "notifications/initialized") return new Response("", { status: 202 });
+      return new Response(`event: message\ndata: ${JSON.stringify({ jsonrpc: "2.0", id: body.id, result: { content: [{ type: "text", text: "{\"a\":1}" }] } })}\n\n`,
+        { headers: { "content-type": "text/event-stream" } });
+    }) as unknown as typeof fetch;
+    const c = new McpClient("https://mcp.example/mcp", "tok", f);
+    expect(await c.callTool("t", {})).toEqual(['{"a":1}']);
+    expect(await c.callTool("t", {})).toEqual(['{"a":1}']);
+    expect(seen.map((s) => s.method)).toEqual(["initialize", "notifications/initialized", "tools/call", "tools/call"]);
+    expect(seen[2]!.session).toBe("s1");
+    expect(seen[0]!.auth).toBe("Bearer tok");
+    const gone = new McpClient("https://mcp.example/mcp", "old", (async () => new Response("", { status: 401 })) as unknown as typeof fetch);
+    await expect(gone.callTool("t", {})).rejects.toThrow(/connect the service again/);
+  });
+});

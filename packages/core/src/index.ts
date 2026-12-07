@@ -5,3 +5,4 @@ export { Secrets, SECRETS_PATH, mask, seal, unseal } from "./secrets.js";
 export { CONFIG_PATH, NoWorkspace, Workspace } from "./workspace.js";
 export { Busy, withLock } from "./lock.js";
 export * from "./sandbox/index.js";
+export * from "./mcp/index.js";
