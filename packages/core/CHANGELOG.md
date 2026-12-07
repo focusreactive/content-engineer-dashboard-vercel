@@ -10,3 +10,5 @@ MCP, server plugins (`PLUGIN_API` 1) and core plugin folders (`workspacePlugin`)
 The whole server as route handlers (`@focusreactive/content-engineer-core/server`, `contentEngineer({ plugins, launch, after })`):
 a project's routes are one line each, so an update of this package updates them. A project's settings file
 (`content-engineer.config.json`) is checked and stored before every run.
+`/api/health` (public: latest week, last run), `/api/v1/openapi.json` (OpenAPI 3.1 of the data functions), and the
+key also as `x-api-key`.

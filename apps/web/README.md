@@ -30,7 +30,9 @@ else comes from the npm package `@focusreactive/content-engineer-core`; updating
 ## Use
 
 - Dashboard: `/dashboard/` (sign in with Google, or with the API key).
-- REST API: `GET /api/v1` lists the data functions; `GET /api/v1/<path>?…` calls one (`?format=csv` for tables).
+- REST API: `GET /api/v1` lists the data functions (OpenAPI: `/api/v1/openapi.json`); `GET /api/v1/<path>?…` calls one
+  (`?format=csv` for tables). Key: `Authorization: Bearer <CE_API_KEY>` or `x-api-key`.
+- Health: `/api/health` (public: the latest week and the last run).
 - MCP: `https://<your app>/api/mcp` with `Authorization: Bearer <CE_API_KEY>`.
 - Runs: `GET /api/runs`, `GET /api/runs/<id>`.
 

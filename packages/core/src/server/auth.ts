@@ -19,8 +19,8 @@ export function keyOk(got: string, env: Env = process.env): boolean {
   return !!got && keys.some((k) => same(got, k));
 }
 
-/** `Authorization: Bearer <key>`. */
-export const apiKeyOk = (req: Request, env: Env = process.env) => keyOk(bearer(req), env);
+/** `Authorization: Bearer <key>`, or `x-api-key: <key>` (clients that cannot set Authorization). */
+export const apiKeyOk = (req: Request, env: Env = process.env) => keyOk(bearer(req) || (req.headers.get("x-api-key") ?? "").trim(), env);
 
 /** Vercel Cron sends `Authorization: Bearer $CRON_SECRET`. */
 export function cronOk(req: Request, env: Env = process.env): boolean {

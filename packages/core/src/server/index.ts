@@ -68,6 +68,8 @@ export interface ContentEngineerServer {
   run: { GET: Handler };
   cronWeek: { GET: Simple };
   functions: { GET: Simple };
+  openapi: { GET: Simple };
+  health: { GET: Simple };
   function: { GET: Handler; POST: Handler };
   mcp: Handler;
   mcpByUrlKey: Handler;
@@ -77,6 +79,34 @@ export interface ContentEngineerServer {
   projectDashboard: { GET: Handler };
   login: { GET: Simple; POST: Simple };
   logout: { GET: Simple };
+}
+
+/** OpenAPI 3.1 for the data functions: GET with the arguments in the query, POST with a JSON body. */
+export function openapiDoc(tools: { name: string; title?: string; description?: string; path: string; input: unknown }[], origin: string) {
+  const paths: Record<string, unknown> = {};
+  for (const t of tools) {
+    const input = (t.input ?? {}) as Record<string, unknown>;
+    const props = (input.properties ?? {}) as Record<string, Record<string, unknown>>;
+    const required = new Set((input.required ?? []) as string[]);
+    const parameters = Object.entries(props).map(([name, schema]) => {
+      const { description, ...rest } = schema;
+      return { name, in: "query", required: required.has(name), description, schema: rest, ...(rest.type === "array" ? { style: "form", explode: false } : {}) };
+    });
+    const { $schema: _s, ...body } = input;
+    const op = { operationId: t.name, summary: t.title ?? t.name, description: t.description };
+    paths[`/api/v1/${t.path}`] = {
+      get: { ...op, parameters, responses: { 200: { description: "JSON (or CSV with format=csv, PNG for charts)" } } },
+      post: { ...op, operationId: `${t.name}_post`, requestBody: { content: { "application/json": { schema: body } } }, responses: { 200: { description: "as GET" } } },
+    };
+  }
+  return {
+    openapi: "3.1.0",
+    info: { title: "content-engineer data functions", version: "1" },
+    servers: [{ url: origin }],
+    components: { securitySchemes: { bearer: { type: "http", scheme: "bearer" }, apiKey: { type: "apiKey", in: "header", name: "x-api-key" } } },
+    security: [{ bearer: [] }, { apiKey: [] }],
+    paths,
+  };
 }
 
 export const SETTINGS_FILE = "content-engineer.config.json";
@@ -291,6 +321,35 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
         if (!dataViewer(req, env)) return unauthorized();
         try {
           return Response.json({ functions: await dataApi().tools() });
+        } catch (e) {
+          return dataError(e);
+        }
+      },
+    },
+    /** /api/v1/openapi.json: the data functions as OpenAPI 3.1 (public, so tools can import it; no data in it). */
+    openapi: {
+      GET: async (req: Request) => {
+        try {
+          return Response.json(openapiDoc(await dataApi().tools(), originOf(req)), { headers: { "cache-control": "public, max-age=300" } });
+        } catch (e) {
+          return dataError(e);
+        }
+      },
+    },
+    /** /api/health: public; the latest week and the last run, nothing else. */
+    health: {
+      GET: async () => {
+        try {
+          const [snaps, runs] = await Promise.all([
+            dataApi().call("list_snapshots", {}).catch(() => null) as Promise<{ latest?: string; snapshots?: unknown[] } | null>,
+            listRuns(store(), 1),
+          ]);
+          const last = runs[0];
+          return Response.json({
+            ok: true, latest: snaps?.latest ?? null, snapshots: snaps?.snapshots?.length ?? 0,
+            lastRun: last ? { status: last.status, job: last.job.kind, started: last.started } : null,
+            docs: "/api/v1/openapi.json", mcp: "/api/mcp",
+          }, { headers: { "cache-control": "no-store" } });
         } catch (e) {
           return dataError(e);
         }

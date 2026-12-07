@@ -94,4 +94,20 @@ describe("the project server", () => {
     expect((await run(good.ce)).status).toBe(202);
     expect(JSON.parse(new TextDecoder().decode((await good.store.get("config.json"))!))).toEqual(settings);
   });
+
+  it("x-api-key works like the bearer key", async () => {
+    const { ce } = await server();
+    expect((await ce.runs.GET(new Request("https://app/api/runs", { headers: { "x-api-key": KEY } }))).status).toBe(200);
+    expect((await ce.runs.GET(new Request("https://app/api/runs", { headers: { "x-api-key": "wrong-key-wrong-key" } }))).status).toBe(401);
+  });
+
+  it("OpenAPI from the function list", async () => {
+    const { openapiDoc } = await import("../src/server/index.js");
+    const doc = openapiDoc([{ name: "get_page", title: "Page", path: "page", input: { type: "object", properties: { page: { type: "string", description: "URL" }, tags: { type: "array", items: { type: "string" } } }, required: ["page"] } }], "https://app") as any;
+    const get = doc.paths["/api/v1/page"].get;
+    expect(get.operationId).toBe("get_page");
+    expect(get.parameters[0]).toMatchObject({ name: "page", in: "query", required: true, description: "URL", schema: { type: "string" } });
+    expect(get.parameters[1]).toMatchObject({ style: "form", explode: false });
+    expect(doc.servers[0].url).toBe("https://app");
+  });
 });
