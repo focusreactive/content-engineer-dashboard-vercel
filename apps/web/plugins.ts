@@ -15,6 +15,6 @@
  * Their files are read at run time, so a package's folder must be in `outputFileTracingIncludes` (next.config.ts);
  * `./plugins/**` is already there.
  */
-import type { ServerPlugin } from "@content-engineer/core";
+import type { ServerPlugin } from "@focusreactive/content-engineer-core";
 
 export const plugins: ServerPlugin[] = [];

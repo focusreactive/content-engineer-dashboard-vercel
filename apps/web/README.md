@@ -4,7 +4,7 @@ Weekly content analytics per page of your site (Search Console, GA4, Bing, Ahref
 monitor, a dashboard, a REST API and an MCP server, running on Vercel on its own.
 
 This repository holds only what is yours: settings, keys (in Vercel), plugins and your own dashboards. Everything
-else comes from the npm package `@content-engineer/core`; updating is bumping its version.
+else comes from the npm package `@focusreactive/content-engineer-core`; updating is bumping its version.
 
 | File | What it is |
 |---|---|
@@ -36,6 +36,6 @@ else comes from the npm package `@content-engineer/core`; updating is bumping it
 
 ## Update
 
-Bump `@content-engineer/core` (Renovate / Dependabot open the pull request). A release that changes something your
+Bump `@focusreactive/content-engineer-core` (Renovate / Dependabot open the pull request). A release that changes something your
 own plugins use ships upgrade notes; an agent with the skill `content-engineer-upgrade` (in the package) applies
 them (`npx content-engineer-upgrade --from <old version>` lists them).

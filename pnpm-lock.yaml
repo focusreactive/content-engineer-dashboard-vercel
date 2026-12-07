@@ -10,7 +10,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@content-engineer/core':
+      '@focusreactive/content-engineer-core':
         specifier: workspace:*
         version: link:../../packages/core
       next:

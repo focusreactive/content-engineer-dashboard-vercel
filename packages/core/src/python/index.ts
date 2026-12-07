@@ -7,8 +7,8 @@
  *
  * Next.js on Vercel: the archive is read at run time from the package folder, so the package must not be bundled and
  * the archive must be in the function's files:
- * `serverExternalPackages: ["@content-engineer/core"]`,
- * `outputFileTracingIncludes: { "/**": ["./node_modules/@content-engineer/core/python/**"] }`.
+ * `serverExternalPackages: ["@focusreactive/content-engineer-core"]`,
+ * `outputFileTracingIncludes: { "/**": ["./node_modules/@focusreactive/content-engineer-core/python/**"] }`.
  */
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -45,7 +45,7 @@ export function packageDir(env: Record<string, string | undefined> = process.env
   const ok = (d: string) => existsSync(join(d, "python", "core.json")) && existsSync(join(d, "python", "core.tar.gz"));
   const tries: (() => string)[] = [
     () => env.CE_PACKAGE_DIR ?? "",
-    () => dirname(createRequire(join(process.cwd(), "_.js")).resolve("@content-engineer/core/package.json")),
+    () => dirname(createRequire(join(process.cwd(), "_.js")).resolve("@focusreactive/content-engineer-core/package.json")),
     () => join(dirname(fileURLToPath(import.meta.url)), "..", ".."),
   ];
   for (const t of tries) {
@@ -56,7 +56,7 @@ export function packageDir(env: Record<string, string | undefined> = process.env
       // not there: next place
     }
   }
-  throw new Error("The packed core is missing (python/core.tar.gz of @content-engineer/core): see `packageDir`.");
+  throw new Error("The packed core is missing (python/core.tar.gz of @focusreactive/content-engineer-core): see `packageDir`.");
 }
 
 const file = (name: string) => join(packageDir(), "python", name);

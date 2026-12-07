@@ -1,6 +1,6 @@
 # Upgrade notes
 
-One file per **breaking** release of `@content-engineer/core`: `<version>.md` (e.g. `0.4.0.md`). A release is breaking
+One file per **breaking** release of `@focusreactive/content-engineer-core`: `<version>.md` (e.g. `0.4.0.md`). A release is breaking
 when a project's own code may stop working after the update:
 
 - the server plugin interface changes (`ServerPlugin`, `PluginContext`, `PLUGIN_API`), or an export plugins use is

@@ -1,0 +1,33 @@
+# Publishes @focusreactive/content-engineer-core to npmjs when a `core-v<version>` tag is pushed (RELEASING.md).
+# Needs the repository secret NPM_TOKEN: an npmjs automation (or granular) token that may publish @focusreactive.
+name: release core
+
+on:
+  push:
+    tags: ["core-v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - name: Release checks (tag = version, core packed from a tag, changelog)
+        run: pnpm --filter @focusreactive/content-engineer-core check:release "$GITHUB_REF_NAME"
+      - run: pnpm test
+      - run: pnpm typecheck
+      - run: pnpm build
+      - name: Publish
+        working-directory: packages/core
+        run: pnpm publish --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

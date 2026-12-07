@@ -102,7 +102,7 @@ export function checkPlugins(plugins: ServerPlugin[]): Map<string, ServerPlugin>
     if (out.has(p.id)) throw new Error(`plugin id "${p.id}" is listed twice`);
     if (p.api !== undefined && p.api !== PLUGIN_API) {
       throw new Error(`plugin ${p.id} is written for plugin API ${p.api}, this core has ${PLUGIN_API}: update the plugin `
-        + `(its own: skill content-engineer-upgrade, node_modules/@content-engineer/core/skills/; a package: a newer version of it)`);
+        + `(its own: skill content-engineer-upgrade, node_modules/@focusreactive/content-engineer-core/skills/; a package: a newer version of it)`);
     }
     out.set(p.id, p);
   }

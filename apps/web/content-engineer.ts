@@ -1,8 +1,8 @@
 /**
- * This project's server: every route under app/ hands its requests to `ce`, so updating @content-engineer/core
+ * This project's server: every route under app/ hands its requests to `ce`, so updating @focusreactive/content-engineer-core
  * updates them all. Project settings live in plugins.ts, next.config.ts, vercel.json and the env (.env.example).
  */
-import { contentEngineer } from "@content-engineer/core/server";
+import { contentEngineer } from "@focusreactive/content-engineer-core/server";
 import { after } from "next/server";
 import { plugins } from "./plugins";
 

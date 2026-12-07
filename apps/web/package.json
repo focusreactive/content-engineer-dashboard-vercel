@@ -1,14 +1,14 @@
 {
-  "name": "@content-engineer/web",
+  "name": "content-engineer-project",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "pnpm --filter @content-engineer/core build && next build",
+    "build": "pnpm --filter @focusreactive/content-engineer-core build && next build",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@content-engineer/core": "workspace:*",
+    "@focusreactive/content-engineer-core": "workspace:*",
     "next": "16.5.0",
     "react": "19.2.0",
     "react-dom": "19.2.0",

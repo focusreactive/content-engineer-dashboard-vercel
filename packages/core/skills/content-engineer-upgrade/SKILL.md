@@ -1,9 +1,9 @@
 ---
 name: content-engineer-upgrade
-description: Update a content-engineer server project (Vercel) to a new @content-engineer/core version and fix the project's own plugins for its breaking changes. Use for a Renovate/Dependabot pull request that bumps @content-engineer/core, "update the core", "the build broke after the update", or a start error "plugin … is written for plugin API …".
+description: Update a content-engineer server project (Vercel) to a new @focusreactive/content-engineer-core version and fix the project's own plugins for its breaking changes. Use for a Renovate/Dependabot pull request that bumps @focusreactive/content-engineer-core, "update the core", "the build broke after the update", or a start error "plugin … is written for plugin API …".
 ---
 
-# Upgrade @content-engineer/core in a server project
+# Upgrade @focusreactive/content-engineer-core in a server project
 
 The project is a small repo: `package.json` (core and plugin packages), `plugins.ts` (the plugin list), the project's
 own plugins (usually `plugins/`), `next.config.ts`, `vercel.json`. Only the project's own files change here; the data
@@ -11,7 +11,7 @@ in the Blob store is never touched by an upgrade.
 
 ## 1. Versions
 
-- New version: `node -p "require('@content-engineer/core/package.json').version"` after `pnpm install` (cannot run
+- New version: `node -p "require('@focusreactive/content-engineer-core/package.json').version"` after `pnpm install` (cannot run
   it, e.g. offline: go on with what is installed and say so in the hand-over).
 - Old version: the one before the bump: the update pull request's or commit's title (Renovate / Dependabot write
   "x.y.z → a.b.c"), the diff of `package.json` / `pnpm-lock.yaml` (`git diff origin/main -- package.json`; no remote:
@@ -20,7 +20,7 @@ in the Blob store is never touched by an upgrade.
 ## 2. What broke
 
 `npx content-engineer-upgrade --from <old>` (offline or no `node_modules/.bin`:
-`node node_modules/@content-engineer/core/bin/content-engineer-upgrade.mjs --from <old>`) prints every breaking
+`node node_modules/@focusreactive/content-engineer-core/bin/content-engineer-upgrade.mjs --from <old>`) prints every breaking
 release's note between the two versions, oldest first, and the installed core's PLUGIN_API.
 
 - `NO BREAKING CHANGES`: go to step 5.
@@ -45,7 +45,7 @@ When a note sets `plugin_api: N`: set `api: N` on **every** own server plugin, a
 
 **Stop** when what you find does not fit the notes: a plugin does something a note did not foresee, or the
 installed core contradicts a note. Check the latter before editing: what a note's Steps rely on must be in the
-installed core's types (`node_modules/@content-engineer/core/dist/**/*.d.ts`, following the re-exports from
+installed core's types (`node_modules/@focusreactive/content-engineer-core/dist/**/*.d.ts`, following the re-exports from
 `index.d.ts`: the signatures and exports the Steps use). Stopping means: no edits, no branch, no commit; go to step 6 and hand over what you found, what you would
 ask, and a recommendation (hold the update, or revert the bump if it already landed on the main branch). Reverting
 is the person's decision.
