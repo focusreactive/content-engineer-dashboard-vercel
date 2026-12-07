@@ -229,8 +229,16 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
 ## Stage 3 — dashboard
 
 - [ ] 3.1 Static version stays (today's dashboard with its data bundle) for "share a snapshot anywhere".
-- [ ] 3.2 Dynamic SPA: today's React views over the REST API; TanStack Router; every filter and choice in the URL
+- [~] 3.2 Dynamic SPA: today's React views over the REST API; TanStack Router; every filter and choice in the URL
       (shareable links); per-user saved settings dropped; data loaded in parts, newest first.
+      Done (2026-12-07, core 1808cce): the address holds the view (`#/rankings?asOf=…&win=d28`, only non-default
+      settings; a copied address opens exactly that view; the browser remembers the last settings only for a plain
+      address; the shared-view banner is gone; old share links still open). Data is one file per week
+      (`data/snapshots/<week>.json`, ~175 KB each for FR), newest first; a view appears once the weeks its
+      comparison and range need are in. Same numbers as before on FR data (pages, a page, rankings, site compared
+      text for text; equal rows are now listed in URL order). Decided: no TanStack Router (the address handling sits
+      in `prefs.ts`, which every setting already went through; a router would rewrite every view for typed params
+      only); the views keep reading the data files, which each run republishes, instead of the REST API.
 - [~] 3.3 Served by the same Vercel project behind the Google sign-in. Done (2026-12-07): today's dashboard on the
       server, same files as the static version: the packed core includes the built app (`dashboard/dist`); after
       every run that did not fail the runner runs `content-engineer dashboard build` (3 s) and publishes `site/`

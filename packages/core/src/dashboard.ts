@@ -6,7 +6,7 @@
  * Responses carry the published checksum as ETag, so a browser downloads a file again only after a run changed it.
  * They are not compressed here: Vercel compresses function responses itself (compressing here too sends a body
  * compressed twice). Large files are streamed: a function's buffered response is limited to 4.5 MB, and
- * data/snapshots.json alone is several MB.
+ * a large site's data files can be several MB.
  */
 import { PUBLISHED_MANIFEST } from "./sandbox/sync.js";
 import { readJson, type Store } from "./store/index.js";
