@@ -142,6 +142,9 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
     return req ? new URL(req.url).origin : "http://localhost:3000";
   };
 
+  // links to the dashboard in the data functions' answers (`dashboard`): this project's own dashboard by default
+  process.env.CONTENT_ENGINEER_DASHBOARD_URL ??= env.CONTENT_ENGINEER_DASHBOARD_URL ?? `${originOf()}/dashboard/`
+
   async function startRun(job: Job, trigger: string): Promise<RunRecord> {
     const settings = o.settings !== undefined ? o.settings : await settingsFile();
     if (settings !== undefined) {
