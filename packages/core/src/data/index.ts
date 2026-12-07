@@ -169,6 +169,10 @@ export class DataApi {
   }
 }
 
+/** What an AI client should know about the data functions (MCP server instructions, Slack bot system prompt). */
+export const dataInstructions = (site = "the site") => `Weekly content data of ${site}: one snapshot per week (as-of = Sunday) of every sitemap URL with the connected sources (Google Search Console, GA4, Bing Webmaster, Ahrefs keywords and Rank Tracker, Otterly AI agent visits), CMS dates and the live page; plus the weekly content decay monitor. Same numbers as the content dashboard.
+Start with get_page for one page (accepts a URL, path or title words), list_pages for rankings of pages, get_site_overview for the whole site, get_page_history for trends. list_metrics explains every metric id. AI search visibility (when Otterly is connected): ai_search_* tools. Values are raw numbers; change_pct is a fraction (0.25 = +25%). Positions: lower is better.`;
+
 /** Rows → CSV (RFC 4180; objects and lists as JSON). */
 export function toCsv(rows: Record<string, unknown>[]): string {
   const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))];
