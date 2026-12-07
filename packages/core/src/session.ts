@@ -63,3 +63,34 @@ export function sessionCookie(token: string | null, days = SESSION_DAYS): string
 /** Only a path on this site (no open redirects). */
 export const safeNext = (next: string | null | undefined, fallback = "/dashboard/") =>
   next && /^\/(?!\/)[^\s\\]*$/.test(next) ? next : fallback;
+
+/**
+ * An access list: entries separated by commas or new lines; `#` starts a comment. An entry is a domain
+ * (`example.com` or `@example.com`: anyone with an address there, not its subdomains) or one address
+ * (`anna@example.com`). Case does not matter.
+ */
+export function parseAccessList(text: string | undefined | null): string[] {
+  return (text ?? "").split(/\n/).map((l) => l.replace(/#.*/, "")).join(",").split(",")
+    .map((e) => e.trim().toLowerCase().replace(/^@/, "")).filter(Boolean);
+}
+
+export function emailAllowed(email: string, list: string[]): boolean {
+  const e = email.trim().toLowerCase();
+  const at = e.lastIndexOf("@");
+  if (at < 1) return false;
+  const domain = e.slice(at + 1);
+  return list.some((x) => (x.includes("@") ? x === e : x === domain));
+}
+
+/**
+ * May this session see something guarded by these lists (all must allow it: the project's, then e.g. one
+ * dashboard's)? A session from the API key is the project's admin: always. A Google session: its email must be on
+ * every list; an empty project list lets nobody in. Checked on every request, so taking someone off a list ends
+ * their access at once.
+ */
+export function sessionAllowed(s: Session | null, projectList: string[], ...narrower: (string[] | null)[]): boolean {
+  if (!s) return false;
+  if (s.via === "key") return true;
+  if (!emailAllowed(s.sub, projectList)) return false;
+  return narrower.every((l) => !l || emailAllowed(s.sub, l));
+}

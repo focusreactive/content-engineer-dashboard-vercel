@@ -11,5 +11,5 @@ export * from "./runner/index.js";
 export { DataApi, DataError, dataInstructions, imageOf, toCsv, type DataTool } from "./data/index.js";
 export { PLUGIN_API, afterRun, checkPlugins, pluginFolders, pluginRoute, workspacePlugin, type PluginContext, type PluginFolder, type PluginRoute, type ServerPlugin } from "./plugins.js";
 export { GOOGLE_SCOPES, googleAccessToken, serviceAccountFromEnv, serviceAccountJwt } from "./google.js";
-export { SESSION_COOKIE, cookieOf, readSession, safeNext, sessionCookie, sessionKey, signSession, type Session } from "./session.js";
+export { SESSION_COOKIE, cookieOf, emailAllowed, parseAccessList, readSession, safeNext, sessionAllowed, sessionCookie, sessionKey, signSession, type Session } from "./session.js";
 export { dashboardFile, folderFile } from "./dashboard.js";

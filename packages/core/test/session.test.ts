@@ -26,3 +26,30 @@ describe("dashboard sessions", () => {
     expect(safeNext("/\\evil.com")).toBe("/dashboard/");
   });
 });
+
+describe("access lists", () => {
+  it("domains and addresses, comments, case", async () => {
+    const { emailAllowed, parseAccessList } = await import("../src/index.js");
+    const list = parseAccessList("focusreactive.com, @Partner.io\n# a client contact\nanna@client.com");
+    expect(list).toEqual(["focusreactive.com", "partner.io", "anna@client.com"]);
+    expect(emailAllowed("Bob@FocusReactive.com", list)).toBe(true);
+    expect(emailAllowed("x@partner.io", list)).toBe(true);
+    expect(emailAllowed("anna@client.com", list)).toBe(true);
+    expect(emailAllowed("boss@client.com", list)).toBe(false);
+    expect(emailAllowed("eve@evil-focusreactive.com", list)).toBe(false);
+    expect(emailAllowed("eve@sub.focusreactive.com", list)).toBe(false);
+    expect(emailAllowed("focusreactive.com", list)).toBe(false);
+  });
+
+  it("the project's list, then a dashboard's; the API key is the admin; empty lets nobody in", async () => {
+    const { sessionAllowed } = await import("../src/index.js");
+    const g = (sub: string) => ({ sub, via: "google" as const, exp: 9e9 });
+    expect(sessionAllowed(g("bob@focusreactive.com"), ["focusreactive.com"])).toBe(true);
+    expect(sessionAllowed(g("bob@focusreactive.com"), [])).toBe(false);
+    expect(sessionAllowed(g("bob@focusreactive.com"), ["focusreactive.com"], ["anna@focusreactive.com"])).toBe(false);
+    expect(sessionAllowed(g("anna@focusreactive.com"), ["focusreactive.com"], ["anna@focusreactive.com"])).toBe(true);
+    expect(sessionAllowed(g("anna@client.com"), ["focusreactive.com"], ["anna@client.com"])).toBe(false); // the project's list comes first
+    expect(sessionAllowed({ sub: "api-key", via: "key", exp: 9e9 }, [], [])).toBe(true);
+    expect(sessionAllowed(null, ["focusreactive.com"])).toBe(false);
+  });
+});

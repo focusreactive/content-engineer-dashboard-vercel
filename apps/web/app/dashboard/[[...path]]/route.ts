@@ -1,7 +1,7 @@
 // The dashboard: the files the last run published (site/), for signed-in viewers.
 import { dashboardFile } from "@content-engineer/core";
 import { storeFromEnv } from "@content-engineer/core/vercel";
-import { viewer } from "../../../lib/session";
+import { notAllowed, viewer } from "../../../lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +12,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ path?: string[]
   const path = ((await ctx.params).path ?? []).join("/") + (url.pathname.endsWith("/") && url.pathname !== "/dashboard/" ? "/" : "");
   if (!viewer(req)) {
     const page = !path || path.endsWith("/") || path.endsWith(".html");
+    const denied = notAllowed(req);
+    if (denied) return denied;
     if (page) return Response.redirect(new URL(`/login?next=${encodeURIComponent(url.pathname + url.search)}`, url), 303);
     return Response.json({ error: "sign in first" }, { status: 401 });
   }

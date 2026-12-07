@@ -245,8 +245,12 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       any static build: plain HTML, React/Vite output) served at `/d/<name>/` behind the same sign-in; they read the
       data functions (`/api/v1`), which now accept the dashboard session too (browser POST only from this site:
       CSRF), so they show each run's numbers without a rebuild. Example: `apps/web/dashboards/example` (KPIs,
-      weekly chart, top pages; checked in a browser). Runs stay key-only. To do: who may see which dashboard
-      (Google sign-in with allow-lists, 2.5: project-wide list, optional per-dashboard list); shadcn UI.
+      weekly chart, top pages; checked in a browser). Runs stay key-only.
+      Access lists (2026-12-07), ready for Google sign-in: `CE_ACCESS` (domains and addresses; empty: nobody signs in
+      with Google) for everything, and `dashboards/<name>/.access` (not served) to narrow one dashboard. Checked on
+      every request, so taking someone off a list ends their access at once; a signed-in account not on the list
+      gets 403 with its address (no sign-in loop); the API key is the admin. Checked on ce-spike with sessions
+      minted for three addresses: all 9 answers as expected. To do: Google sign-in itself (2.5); shadcn UI.
 
 ## Stage 4 — project template and updates
 
