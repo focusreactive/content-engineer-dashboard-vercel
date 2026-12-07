@@ -1,0 +1,101 @@
+# content-engineer on Vercel — migration plan
+
+Goal: every client runs their own copy on their own Vercel account. A thin Next.js template (deployed with a
+"Deploy to Vercel" button) depends on npm packages; all logic lives in the packages; updates arrive as a
+Renovate/Dependabot pull request that bumps a version, and Vercel redeploys.
+
+Decisions (2026-12-04):
+- One copy per client, not one shared service.
+- Core rewritten in TypeScript, shipped on npm. Private plugins via GitHub Packages.
+- Storage: Vercel Blob only (FR: ~70 MB per year of data; Hobby includes 1 GB).
+- Test account: the FocusReactive Vercel team (to see real plan limits).
+- The local Python version (content-engineer-dashboard) stays, bug fixes only.
+
+Status marks: `[ ]` to do, `[~]` in progress, `[x]` done, `[!]` blocked (reason next to it).
+
+## Stage 0 — risk checks (spikes, throwaway code)
+
+Spike app: `spikes/s0` → project `ce-spike` on team `focusreactive` (Pro), https://ce-spike.vercel.app, private Blob
+store `ce-spike-store`. Every route needs the test key (scratchpad `spike.key`, not in git). Delete after stage 0.
+
+- [x] 0.1 Vercel CLI (`npx vercel`, v68.6) signed in by the user; team `focusreactive` is on Pro.
+- [~] 0.2 (public test repo github.com/focusreactive/ce-spike-template, button in its README; waits for the user
+      to click it) Deploy button: a minimal Next.js repo whose button creates a Blob store and sets `BLOB_READ_WRITE_TOKEN`
+      by itself. Record the exact URL parameters that work.
+- [x] 0.3 Function limits on Pro: a 320 s function finished (`maxDuration = 800`). Blob private store: put 2 MB
+      gzip 176 ms, get 62 ms, list 39 ms. FR week raw files are ≤ 0.6 MB each. A real GSC fetch timing is measured in
+      1.4 (needs the user's OK to use the FR Google key on Vercel); URL inspection (366 calls) goes in batches.
+- [x] 0.4 Chaining: a route that calls itself with `after()` stops after 5 steps every time (Vercel's recursion
+      guard) → rejected. **Chosen: Vercel Workflow SDK (`workflow` 5.9, `"use workflow"` / `"use step"`)**: 30 steps
+      in one run finished in < 90 s, durable, retries steps. Long steps: 3 × 400 s ran one after another (≈ 6.7 min
+      each), so a step may use the full function time.
+  Real FR week from Vercel (GSC, as_of 2026-11-29, same query set as Python): 25 API calls in 18 s, 16,737
+  page×query rows (identical to the Python snapshot), 639 KB gzip; URL inspection of all 366 URLs, 40 at a time:
+  72 s, 0 errors. A whole GSC week fits in one step.
+- [~] 0.5 (route `/api/slack` + `spikes/s0/slack-manifest.yml` ready; signature check, reply in a workflow;
+      waits for the user's test Slack app) Slack over HTTP (Events API + signature check) from a Vercel function; answer within 3 s, work after.
+- [ ] 0.6 Ahrefs from a server: API v3 key, which plan gives access, unit cost per week for FR.
+- [ ] 0.7 Otterly from a server: REST API, or calling their MCP server directly with a stored token.
+- [x] 0.8 Remote MCP: `mcp-handler` 2.5 (+ `@modelcontextprotocol/server` 2, zod 4) at `/api/mcp/<secret>`;
+      initialize + tools/call answered over Streamable HTTP, wrong secret → 401. Still to try: adding it in Claude.
+- [ ] 0.9 Private package from GitHub Packages installed during a Vercel build (token as an env var).
+  Docs check 2026-12-04 (still to try live):
+  - 0.2: Deploy button has a `stores` parameter (JSON array; can create a Blob store), docs: vercel.com/docs/deploy-button/source.
+  - 0.6: Ahrefs API v3 is included on every paid plan from Lite (not Starter); units per plan; extra units only on Enterprise.
+  - 0.7: Otterly has a public REST API: `https://data.otterly.ai/v1`, Bearer key from Settings → API Keys
+    (per-workspace permissions). An older help page says "in development": confirm it works for FR.
+- [ ] 0.10 Write the findings into this file; adjust stages 1–6.
+
+## Stage 1 — packages (monorepo, pnpm)
+
+- [ ] 1.1 Monorepo skeleton: `packages/core`, `apps/template`, tests (vitest), CI, changesets for versions.
+- [ ] 1.2 Storage interface `Store` (get/put/list/delete of JSON, CSV and gzip files) with two backends:
+      Vercel Blob and a local folder (development, tests).
+- [ ] 1.3 Config and secrets: settings in the store, keys in Vercel env vars or encrypted in the store
+      (decide in 0.x); same rules as today (GSC required, every enabled service works or is off).
+- [ ] 1.4 Sources, one at a time, each with fixtures from the Python version:
+      sitemap/site → Google (GSC, URL inspection, GA4) → Bing → Ahrefs → Otterly → CMS dates.
+- [ ] 1.5 Week build (port of build.py): pages, keywords, site tables, history.
+- [ ] 1.6 Analysis: channels, monitor, decay, monthly, lint, data health, explain.
+      Golden tests: run Python and TS on the same FR weeks, results must match.
+- [ ] 1.7 Reports: weekly report, decay report, AI search data.
+- [ ] 1.8 Runner: plan a week as steps, run steps, record what each source delivered (data health), resume
+      after a failure, backfill N weeks.
+- [ ] 1.9 Plugin interface (sources, reports, MCP tools, dashboard tabs) for npm plugins.
+
+## Stage 2 — template app (Next.js)
+
+- [ ] 2.1 App skeleton depending on `@content-engineer/core`; owner password (env var) for private pages.
+- [ ] 2.2 Setup / settings page (port of setup_web): site, sources, keys, checks, Finish.
+- [ ] 2.3 Dashboard: move today's React views; data from API routes over the store instead of static files.
+      Hash router replaced by real routes.
+- [ ] 2.4 Cron (weekly) + step routes + a status page (what ran, what failed, what waits).
+- [ ] 2.5 Deploy button in README; first deploy on the FR team.
+
+## Stage 3 — Slack and MCP on the server
+
+- [ ] 3.1 Slack bot over Events API (port of the slack plugin: questions on the data, charts, notifications).
+- [ ] 3.2 Remote MCP route (port of mcp/: the same tools over the store).
+
+## Stage 4 — updates and plugins
+
+- [ ] 4.1 Publish `core` to npm (public, FSL licence) from CI on a tag.
+- [ ] 4.2 Renovate/Dependabot config in the template; check one real update via pull request → redeploy.
+- [ ] 4.3 Port mcp-pro, slack, payload plugins to npm packages on GitHub Packages; install them in the FR copy.
+
+## Stage 5 — FR on the new version
+
+- [ ] 5.1 Import script: the whole `~/content-marketing-fr` history into the FR Blob store.
+- [ ] 5.2 Two weeks in parallel (local Python and Vercel); compare tables and flagged pages.
+- [ ] 5.3 Switch the FR Slack channel to the Vercel bot.
+
+## Stage 6 — docs and release
+
+- [ ] 6.1 README, install guide, docs for plugins and updates.
+- [ ] 6.2 Fresh install by the Deploy button on a clean account, start to finish.
+- [ ] 6.3 New install video.
+
+## Known gaps (decide later)
+
+- AI Overviews / Bing reports need a signed-in Chrome: not possible on Vercel; stay in the local version for now.
+- Hobby plan is non-commercial: clients that are companies need Vercel Pro.

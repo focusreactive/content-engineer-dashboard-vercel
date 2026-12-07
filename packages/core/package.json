@@ -1,0 +1,20 @@
+{
+  "name": "@content-engineer/core",
+  "version": "0.0.0",
+  "description": "Weekly content analytics per page: collection, analysis and storage for content-engineer.",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "type": "module",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./store": { "types": "./dist/store/index.d.ts", "default": "./dist/store/index.js" }
+  },
+  "files": ["dist"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": { "@vercel/blob": "2.9.0" },
+  "devDependencies": { "typescript": "5.9.3", "vitest": "4.1.12", "@types/node": "24.10.0" }
+}
