@@ -89,7 +89,10 @@ together with `ce-spike-template` (repo + project) and `@focusreactive/ce-spike-
       through Otterly's MCP, `collect` ran; Otterly answered "Request limit exceeded for this billing period"
       (2,000/2,000 MCP requests, resets 2026-12-16), so they ended as failed after 2 rounds, no loop. Still to do:
       a run with data after 2026-12-16; Ahrefs (blocked, see 0.6); an API-key mode for those who have keys.
-- [ ] 1.3 Deterministic ties (secondary sort keys), so server and local give byte-identical outputs.
+- [x] 1.3 Deterministic ties (2026-12-07, core commit "Stable sorts", not released yet): pandas' default sort is
+      not stable and numpy sorts ties differently on ARM (Mac) and x86 (Sandbox). All 23 `sort_values` in the core
+      now use `kind="stable"`. Check: the FR analysis in the Sandbox and on the Mac on the same data → every output
+      file identical except the "generated" time. Core tests 74 passed.
 - [ ] 1.4 Read model for the API: small per-page / per-week files in Blob so the API and dashboard never load
       everything (the artifact dashboard hit a 5 MB limit and dropped the newest data).
 - [ ] 1.5 Otterly citations / AI search: finish it. Test with a minimal sync (one prompt, one engine, 14 days).
