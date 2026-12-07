@@ -35,7 +35,7 @@ interface Vendor {
   /** The core's MCP plugin loader: `<workspace>/plugins/<id>/plugin.json` → its `mcp` module's `register(api)`. */
   loadTools(workspace: string): Promise<{ registry: Map<string, DataTool>; plugins: { id: string; version?: string; error?: string }[] }>;
   ApiError: new (status: number, message: string) => Error & { status: number; extra?: Record<string, unknown> };
-  z: { object(shape: Record<string, ZodLike>): ZodLike; toJSONSchema(t: ZodLike): unknown };
+  z: { object(shape: Record<string, ZodLike>): ZodLike; toJSONSchema(t: ZodLike, o?: { io?: "input" | "output" }): unknown };
 }
 
 export class DataError extends Error {
@@ -153,7 +153,7 @@ export class DataApi {
 
   async tools(): Promise<{ name: string; title: string; description: string; path: string; input: unknown }[]> {
     const { v, registry } = await this.ready();
-    return [...registry.values()].map((t) => ({ name: t.name, title: t.title, description: t.description, path: t.path, input: v.z.toJSONSchema(v.z.object(t.input)) }));
+    return [...registry.values()].map((t) => ({ name: t.name, title: t.title, description: t.description, path: t.path, input: v.z.toJSONSchema(v.z.object(t.input), { io: "input" }) }));
   }
 
   /** The functions with their zod input shapes and the bundle's `z.object` (for an MCP server's `inputSchema`). */

@@ -17,3 +17,5 @@ key also as `x-api-key`.
 projects whose collection stays on a computer.
 Server plugins may set `onDataCall(call, ctx)`: told about every data function call (REST, MCP, other plugins: tool,
 arguments, time, outcome, the caller), after the answer is sent. For usage logs; adding it does not change `PLUGIN_API`.
+The data functions' JSON schemas (`tools()`, OpenAPI, Slack's tools) are the input form: arguments with a default are
+optional, not required.

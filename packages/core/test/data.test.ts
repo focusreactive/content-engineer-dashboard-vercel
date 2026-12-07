@@ -79,6 +79,10 @@ describe("data functions over the store", () => {
     const tools = await d.tools();
     expect(tools.map((t) => t.path)).toContain("page/history");
     expect(tools.find((t) => t.name === "get_page")!.input).toMatchObject({ type: "object", properties: { page: { type: "string" } } });
+    // arguments with a default are optional for callers (OpenAPI, Slack's tools): the input form of the schema
+    const page = tools.find((t) => t.name === "get_page")!.input as { required?: string[]; properties: Record<string, { default?: unknown }> };
+    expect(page.required).toEqual(["page"]);
+    expect(Object.values(page.properties).some((p) => p.default !== undefined)).toBe(true);
   });
 
   it("downloads only what changed, removes what is gone", async () => {
