@@ -165,14 +165,27 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       calls on FR data: initialize, tools/list (JSON Schemas), tools/call 0.2–1.1 s, bad arguments → a tool error,
       no key → 401. Not added to this computer's Claude Code (asks first). Sign-in for MCP clients that need OAuth
       (Claude.ai connectors) comes with 2.5.
-- [ ] 2.4 Slack bot over the Events API (port of the slack plugin: questions on the data, charts, notifications;
-      "Otterly sign-in expires in N days").
+- [x] 2.4 Slack bot over the Events API (2026-12-07), in the slack plugin's own repo (proprietary; user's decision):
+      `src/server.ts` → `@focusreactive/content-engineer-slack/server`, a server plugin. Signed Events API requests
+      (`SLACK_SIGNING_SECRET`), mentions / DMs / followed threads, one answer per event across instances
+      (`putNew`), the same agent as the local bot over the host's data functions; Claude through the Vercel AI
+      Gateway with the deployment's OIDC token (no key), or ANTHROPIC_API_KEY / AI_GATEWAY_API_KEY. `afterRun`:
+      week in + decay top 5, calls waiting, failures, "Otterly / Ahrefs sign-in expires in N days"
+      (`plugins.slack.notify_channel`). Usage records in `logs/slack/`. `slack-manifest-server.yml`. 9 tests.
+      - Live on ce-spike with FR data (test Slack app): an answer in 8.5 s (2 data calls; ~4.8k input + 13k cached
+        + 0.9k output tokens, about $0.03 on Sonnet); the decay notification after an analyze run.
+      - Not yet: the plugin's changes are not committed (waiting for consent) nor published to GitHub Packages; the
+        test deploy used a packed copy that is not in this repo. `site_context` lines come from the mcp-pro plugin,
+        not ported yet.
 - [ ] 2.5 Google sign-in with a domain allow-list (empty = nobody), or none. Ask Artur for the Google OAuth client
       used for the FR CMS sign-in.
 - [ ] 2.6 Keys from Vercel env vars. Sign-ins to Ahrefs/Otterly (tokens that change) stored encrypted in Blob.
       Research: can a developer use the deployed project's secrets locally without seeing them (like Cloudflare)?
-- [ ] 2.7 Plugins: the project's own plugins in its repo folder, loaded at run time (TS for API/MCP/Slack/dashboard,
-      Python for collection/analysis). A breaking release ships a skill that updates local plugins.
+- [~] 2.7 Plugins. Done (2026-12-07): server plugins (`packages/core/src/plugins.ts`): routes at
+      `/api/plugins/<id>/…`, `afterRun` after every run, a context (store, data functions, sign-ins, config,
+      startRun, waitUntil); the project lists them in `apps/web/plugins.ts` (packages, or a folder of its repo).
+      Python plugins stay workspace folders the core runs in the sandbox. To do: data-function plugins (mcp-pro adds
+      tools: the vendored data bundle has no plugin loading yet); the breaking-release skill.
 
 ## Stage 3 — dashboard
 
