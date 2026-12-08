@@ -239,7 +239,10 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
 
 ## Stage 3 — dashboard
 
-- [ ] 3.1 Static version stays (today's dashboard with its data bundle) for "share a snapshot anywhere".
+- [x] 3.1 Static version stays (today's dashboard with its data bundle) for "share a snapshot anywhere".
+      Checked (2026-12-08, core d954ab3): `content-engineer dashboard build` → `site/` works from any static server and
+      a subfolder (the core's e2e tests now serve it that way, on every push to main); the footer shows the version and
+      build time; opened as a file, the page says to use a web server. Not re-checked: the claude-artifact target.
 - [~] 3.2 Dynamic SPA: today's React views over the REST API; TanStack Router; every filter and choice in the URL
       (shareable links); per-user saved settings dropped; data loaded in parts, newest first.
       Done (2026-12-07, core 1808cce): the address holds the view (`#/rankings?asOf=…&win=d28`, only non-default
@@ -298,7 +301,8 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       (`ci.yml`) and `release-core.yml` (tag `core-v*` → checks → npm publish). `scripts/export-template.mjs` writes
       the template repo (core from npm, Deploy button with a Blob store and the required variables); checked: the
       exported template installs a packed core and builds on its own, tracing the Python archive.
-      To do: npmjs org `focusreactive` + `NPM_TOKEN` secret; tag the Python core; first release 0.1.0; the
+      To do: npmjs org `focusreactive`; first publish by hand (a person with 2FA), then trusted publishing (OIDC)
+      for `release-core.yml` instead of `NPM_TOKEN` (npm ends direct publishing with tokens in January 2027); tag the Python core; first release 0.1.0; the
       public repo focusreactive/content-engineer-template.
 - [ ] 4.3 Renovate/Dependabot in the template; one real update via pull request → redeploy.
 - [ ] 4.4 Later (not from the meeting): paid plugins for clients — GitHub Packages works (0.9); a FR service
