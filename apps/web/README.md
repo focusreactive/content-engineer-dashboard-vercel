@@ -16,6 +16,7 @@ else comes from the npm package `@focusreactive/content-engineer-core`; updating
 | `server.ts` | The server: Fastify with every route from the package (API, MCP, plugins, dashboards, sign-in, runs); add your own routes here |
 | `nitro.config.ts` | Build for Vercel (Nitro builds the Fastify server and compiles the workflows); packages read at run time |
 | `vercel.json` | The weekly schedule (Monday 06:00 UTC) |
+| `Dockerfile`, `compose.yaml` | Running it with Docker instead of Vercel |
 | `content-engineer.ts`, `workflows/` | Wiring into the package. Do not change them; an update may replace them |
 
 ## Before you start
@@ -77,6 +78,26 @@ else comes from the npm package `@focusreactive/content-engineer-core`; updating
 | `/dashboard/`: "No dashboard yet" | No run has collected data yet: see the last run in `/api/health` and its error in `/api/runs` |
 | `/api/runs` answers 400 with `problems` | `content-engineer.config.json` has mistakes: fix them, commit, push |
 | `npm install` reports vulnerabilities | `overrides` in `package.json` pin fixed versions; keep them when you edit the file |
+
+## Run it with Docker (without Vercel)
+
+The same project runs as one container on any server: `Dockerfile` and `compose.yaml` are in this repository.
+
+1. Copy `.env.example` to `.env` and fill it in as above, without `BLOB_READ_WRITE_TOKEN`. Add
+   `CE_ORIGIN=https://<the address people open>` (links in answers, Bing). `CE_SCHEDULE=off` while testing.
+2. `content-engineer.config.json` as in step 3 above (it is built into the image).
+3. `docker compose up -d --build`, then start the first week with `curl` as in step 4, on your address.
+
+What differs from Vercel:
+
+- Data is in the volume `data` (`/data` in the container), the same files as in the Blob store. Back it up like any
+  folder.
+- A run starts inside the container (Python is installed in the image), so keep it running during a run. The weekly
+  run (Monday 06:00 UTC) comes from a timer in the server; `vercel.json` is not used.
+- Runs are not network-isolated: they reach whatever the container reaches. Keys are passed to the run as environment
+  variables.
+- Put it behind HTTPS (a reverse proxy such as Caddy or nginx) before people sign in.
+- Update: bump the package, then `docker compose up -d --build`.
 
 ## Update
 

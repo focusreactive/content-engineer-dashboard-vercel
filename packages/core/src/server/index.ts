@@ -24,6 +24,7 @@ import { parseAccessList, safeNext, sessionCookie, sessionKey, signSession, type
 import { readJson, type Store } from "../store/index.js";
 import { Workspace } from "../workspace.js";
 import { bingKeyProxy, connectionsFromEnv, storeFromEnv, vercelRunnerDeps } from "../vercel.js";
+import { isNodeHost, nodeRunnerDeps, nodeStoreFromEnv, weeklyTimer } from "../node.js";
 import { apiKeyOk, cronOk, dataViewer, keyOk, loginPage, passwordOk, passwordSub, signInFirst, unauthorized, viewer } from "./auth.js";
 
 export { apiKeyOk, cronOk, dataViewer, keyOk, notAllowed, unauthorized, viewer } from "./auth.js";
@@ -42,7 +43,10 @@ type Handler = (req: Request, ctx: { params: Promise<any> }) => Promise<Response
 export interface ServerOptions {
   /** The project's server plugins (plugins.ts). */
   plugins: ServerPlugin[];
-  /** Starts the run workflow for a queued run (the project's workflows/run.ts). */
+  /**
+   * Starts the run workflow for a queued run (the project's workflows/run.ts). Not used on the Node host
+   * (`CE_HOST=node`: Docker), where a run starts in this process.
+   */
   launch(job: Job, trigger: string, id: string): Promise<void>;
   /**
    * Work that goes on after the response (plugins such as Slack). Default: `waitUntil` of @vercel/functions, which
@@ -61,8 +65,10 @@ export interface ServerOptions {
    * config.json first, so the repository is where settings change. No settings: the store's config.json is used.
    */
   settings?: unknown;
-  /** Where the data lives; default: the Vercel Blob store (storeFromEnv). */
+  /** Where the data lives; default: the Vercel Blob store (storeFromEnv), on the Node host the folder CE_DATA_DIR. */
   store?: Store;
+  /** Node host only: false = no weekly timer (tests). Default: on, unless CE_SCHEDULE=off. */
+  schedule?: boolean;
   /** The project's own dashboards (`dashboards/<name>/`); default: `dashboards/` of the project folder. */
   dashboardsDir?: string;
 }
@@ -140,10 +146,16 @@ async function settingsFile(dir: string): Promise<unknown> {
 export function contentEngineer(o: ServerOptions): ContentEngineerServer {
   const env = o.env ?? process.env;
   const projectDir = o.projectDir ?? env.CE_PROJECT_DIR ?? process.cwd();
+  // Node host (Docker, any Node server): data in a folder, runs in this process, the schedule from a timer
+  const nodeHost = isNodeHost(env);
   // after the response: on Vercel `waitUntil` keeps the function alive; the task starts once the handler is done
-  const after = o.after ?? ((task: () => unknown) => waitUntil(new Promise((r) => setImmediate(r)).then(task)));
+  const after = o.after ?? (nodeHost
+    ? (task: () => unknown) => { setImmediate(() => { Promise.resolve().then(task).catch((e) => console.error(e)); }); }
+    : (task: () => unknown) => waitUntil(new Promise((r) => setImmediate(r)).then(task)));
   const pluginMap = checkPlugins(o.plugins);
-  const store = (): Store => o.store ?? storeFromEnv(env);
+  const nodeStore = nodeHost && !o.store ? nodeStoreFromEnv(env) : undefined;
+  const store = (): Store => o.store ?? nodeStore ?? storeFromEnv(env);
+  const runnerDeps = () => (nodeHost ? nodeRunnerDeps(env, store()) : vercelRunnerDeps(env, store()));
   let api: DataApi | undefined;
   /** One per function instance: its copy of the read model in /tmp stays between requests. */
   const dataApi = () => (api ??= new DataApi(store(), { plugins: pluginFolders(pluginMap.values()) }));
@@ -165,7 +177,8 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
       if (problems.length) throw new SettingsError(problems);
     }
     const rec = await queueRun(store(), job, trigger);
-    await o.launch(job, trigger, rec.id);
+    if (nodeHost) after(() => server.runStep(job, trigger, rec.id));
+    else await o.launch(job, trigger, rec.id);
     return rec;
   }
 
@@ -337,14 +350,14 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
     },
   };
 
-  return {
+  const server: ContentEngineerServer = {
     pluginMap,
     dataApi,
     startRun,
 
     /** The run itself, for the project's workflow step: the core job in a sandbox, then the plugins' afterRun. */
     async runStep(job: Job, trigger: string, id: string) {
-      const rec = await runJob({ ...vercelRunnerDeps(env), plugins: pluginFolders(pluginMap.values()) }, job, { trigger, id });
+      const rec = await runJob({ ...runnerDeps(), plugins: pluginFolders(pluginMap.values()) }, job, { trigger, id });
       const work: Promise<unknown>[] = [];
       const notified = await afterRun(pluginMap.values(), rec, pluginContext({ waitUntil: (p) => work.push(p), origin: originOf() }));
       await Promise.allSettled(work);
@@ -501,5 +514,8 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
     /** /logout */
     logout: { GET: async () => new Response(null, { status: 303, headers: { location: "/login", "set-cookie": sessionCookie(null) } }) },
   };
+  // the weekly schedule on the Node host (on Vercel: vercel.json's cron calls /api/cron/week)
+  if (nodeHost && env.CE_SCHEDULE !== "off" && o.schedule !== false) weeklyTimer(() => startRun({ kind: "week" }, "schedule"));
+  return server;
 }
 

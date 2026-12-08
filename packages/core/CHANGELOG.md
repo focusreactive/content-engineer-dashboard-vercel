@@ -15,6 +15,13 @@ says where the settings file and `dashboards/` are. The peer dependency on `next
 
 Python core v0.2.18: the dashboard routes with TanStack Router (same addresses; old and share links still open).
 
+Runs without Vercel: `CE_HOST=node` (Docker, any Node server) keeps the data in a folder (`CE_DATA_DIR`), runs the
+Python core as a child process in a temp folder (`processSandbox`, keys as env) and starts a run in the server
+process instead of the workflow; a timer starts the week every Monday 06:00 UTC (`CE_SCHEDULE=off` stops it). The
+template has a `Dockerfile` (the same server built with Nitro's node-server preset; Python and the core's packages
+installed in the image) and `compose.yaml`. `contentEngineer({ store })` is now also used by runs (it was only used
+by the routes).
+
 A failed run whose core message is meant for a local install now says what to set on the server (no Google key:
 `GSC_SA_B64` in Vercel). The empty dashboard page says where to look (`/api/health`, `/api/runs`). Template: the
 README covers a first install from start to end (Vercel Pro, Google service account, variables, first week,

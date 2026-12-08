@@ -382,7 +382,12 @@ Vercel-only parts sit behind small interfaces, so another host needs an adapter,
 | Long runs | Workflow on Vercel | Workflow with a self-hosted World, or a simple in-process runner |
 | Schedule | Vercel Cron | any cron calling the same URL |
 
-- [ ] X.1 Docker image + `docker compose` example (after stage 3).
+- [x] X.1 Docker image + `docker compose` example (2026-12-08). Core: `CE_HOST=node` (`src/node.ts`): folder store
+      (`CE_DATA_DIR`), `processSandbox` (child processes in a temp folder, keys as env, no network isolation), runs
+      start in the server process, weekly timer. Template: `Dockerfile` (Nitro `node-server` preset, uv + the
+      Python core installed in the image so a run installs from the cache in ~2 s), `compose.yaml` (volume `data`).
+      Checked from an exported template: image built in 37 s; with demo data a build run 2.5 s and analyze 2.2 s in
+      the container; dashboard sign-in and views, REST (23 functions), MCP (23 tools); data kept after a restart.
 
 ## Known gaps
 

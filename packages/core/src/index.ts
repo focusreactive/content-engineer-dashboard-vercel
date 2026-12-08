@@ -14,3 +14,5 @@ export { GOOGLE_SCOPES, googleAccessToken, serviceAccountFromEnv, serviceAccount
 export { SESSION_COOKIE, cookieOf, emailAllowed, parseAccessList, readSession, safeNext, sessionAllowed, sessionCookie, sessionKey, signSession, type Session } from "./session.js";
 export { dashboardFile, folderFile } from "./dashboard.js";
 export { pushFolder, type PushResult } from "./push.js";
+export { isNodeHost, nextWeeklyRun, nodeRunnerDeps, nodeStoreFromEnv, weeklyTimer } from "./node.js";
+export { processSandbox } from "./sandbox/process.js";

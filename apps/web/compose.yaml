@@ -1,0 +1,13 @@
+# content-engineer with Docker: `docker compose up -d --build`, then http://localhost:3000/dashboard/
+# Keys and settings: copy .env.example to .env and fill it in (CE_ORIGIN: the address people open).
+services:
+  content-engineer:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file: .env
+    volumes:
+      - data:/data
+    restart: unless-stopped
+volumes:
+  data:

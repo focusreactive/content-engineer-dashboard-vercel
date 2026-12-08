@@ -111,7 +111,7 @@ export async function listRuns(store: Store, limit = 20): Promise<RunRecord[]> {
 
 /** The core speaks to a person at a computer ("the workspace .env"); on the server the fix is a Vercel variable. */
 const HINTS: [RegExp, string][] = [
-  [/No Google credentials/, "No Google key: set GSC_SA_B64 (base64 of the service account's JSON key: `base64 -i key.json`) in Vercel → Project → Settings → Environment Variables, then redeploy."],
+  [/No Google credentials/, "No Google key: set GSC_SA_B64 (base64 of the service account's JSON key: `base64 -i key.json`) in the project's environment (Vercel: Project → Settings → Environment Variables, then redeploy; Docker: .env, then restart)."],
 ];
 export function serverHint(log: string): string | undefined {
   return HINTS.find(([re]) => re.test(log))?.[1];
