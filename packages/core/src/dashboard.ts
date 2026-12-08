@@ -37,7 +37,7 @@ export async function dashboardFile(store: Store, path: string, req: Request, o:
   const key = `site/${rel}`;
   const m = await published(store, o.maxAgeMs ?? 30_000);
   if (!m || !Object.keys(m).some((p) => p.startsWith("site/"))) {
-    return new Response("No dashboard yet: it is built after the next run.", { status: 503, headers: { "content-type": "text/plain; charset=utf-8" } });
+    return new Response("No dashboard yet: it is built after the first run that collects data. The last run's status: /api/health; runs and their errors: /api/runs (with the API key).", { status: 503, headers: { "content-type": "text/plain; charset=utf-8" } });
   }
   const sum = m[key];
   if (!sum) return new Response("not found", { status: 404 });

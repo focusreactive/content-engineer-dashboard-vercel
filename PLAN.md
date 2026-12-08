@@ -237,9 +237,11 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       address; the shared-view banner is gone; old share links still open). Data is one file per week
       (`data/snapshots/<week>.json`, ~175 KB each for FR), newest first; a view appears once the weeks its
       comparison and range need are in. Same numbers as before on FR data (pages, a page, rankings, site compared
-      text for text; equal rows are now listed in URL order). Decided: no TanStack Router (the address handling sits
-      in `prefs.ts`, which every setting already went through; a router would rewrite every view for typed params
-      only); the views keep reading the data files, which each run republishes, instead of the REST API.
+      text for text; equal rows are now listed in URL order). The views keep reading the data files, which each run
+      republishes, instead of the REST API.
+      TanStack Router (2026-12-08, manager's call, Python core v0.2.18): hash history, code-based routes
+      (`dashboard/src/router.tsx`); `prefs.ts` reads and writes the address through the router's history. Same
+      addresses; old, share and `#page-` links still open; checked on FR next in a browser against the old build.
 - [~] 3.3 Served by the same Vercel project behind the Google sign-in. Done (2026-12-07): today's dashboard on the
       server, same files as the static version: the packed core includes the built app (`dashboard/dist`); after
       every run that did not fail the runner runs `content-engineer dashboard build` (3 s) and publishes `site/`
@@ -357,8 +359,16 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
 
 ## Stage 6 — docs and both scenarios tested
 
-- [ ] 6.1 README: local install (try it) and deploy (use it).
-- [ ] 6.2 Fresh deploy on a clean account, start to finish; fresh local install.
+- [~] 6.1 README: local install (try it) and deploy (use it). Deploy README rewritten (2026-12-08) from a fresh
+      install: prerequisites (Pro, Google service account), variables, first week, a problems table.
+- [~] 6.2 Fresh deploy on a clean account, start to finish; fresh local install.
+      2026-12-08, in our team (project `ce-fresh-1`, not a clean account yet): template exported, installed and built
+      as a client would (core from a packed file: not on npm yet), deployed, routes and password sign-in work.
+      Found and fixed: a Next.js build output committed in `apps/web/.next`; `npm install` reported 24
+      vulnerabilities (template `overrides`); the core's "no Google credentials" message pointed to local commands
+      (the run's `error` now names `GSC_SA_B64`); the empty dashboard page did not say where to look; the Deploy
+      button asked for `CE_ACCESS`, which does nothing before Google sign-in. Waiting: a Google key in
+      `ce-fresh-1` for a full week, then dashboard and MCP.
 - [ ] 6.3 New install video (deployed scenario).
 
 ## Not only Vercel

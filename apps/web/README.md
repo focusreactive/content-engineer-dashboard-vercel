@@ -18,25 +18,65 @@ else comes from the npm package `@focusreactive/content-engineer-core`; updating
 | `vercel.json` | The weekly schedule (Monday 06:00 UTC) |
 | `content-engineer.ts`, `workflows/` | Wiring into the package. Do not change them; an update may replace them |
 
+## Before you start
+
+- **Vercel Pro.** Runs take up to 13 minutes (functions up to 800 s) and use Vercel Sandbox and Workflow; Hobby is
+  also for non-commercial use only.
+- **A Google service account** for Search Console (required) and GA4 (optional):
+  1. https://console.cloud.google.com → create a project (or use one).
+  2. APIs & Services → Library: enable **Google Search Console API** (GA4: also **Google Analytics Data API**).
+  3. IAM & Admin → Service accounts → Create service account (no roles) → Keys → Add key → JSON. A file downloads.
+  4. Search Console → Settings → Users and permissions → Add user: the account's email (`client_email` in the
+     file), permission **Restricted**. GA4: Admin → Property access management → add it as **Viewer**.
+- Optional: a Bing Webmaster Tools API key, an Ahrefs API key, an Otterly report.
+
 ## Set up
 
-1. Create the project on Vercel from this repository.
-2. Storage → Blob → create a store and connect it to the project (sets `BLOB_READ_WRITE_TOKEN`).
-3. Set the variables from `.env.example` (`CE_API_KEY`, `CE_SECRET`, `CRON_SECRET`, `CE_ACCESS`, the keys of your
-   sources).
-4. Copy `content-engineer.config.example.json` to `content-engineer.config.json`, fill it in, commit. Every run
-   checks it first; a problem stops the run with a list of what to fix.
-5. Deploy, then start the first week: `curl -X POST -H "authorization: Bearer $CE_API_KEY" -d '{"kind":"week"}'
-   https://<your app>/api/runs`. History: `{"kind":"backfill","weeks":["2026-11-01","2026-11-08"]}`.
+1. **Create the project**: the Deploy button above (it creates the Blob store and asks for the required variables),
+   or by hand: a Vercel project from your copy of this repository, then Storage → Blob → create a **private** store
+   and connect it (that sets `BLOB_READ_WRITE_TOKEN`).
+2. **Variables** (Project → Settings → Environment Variables, Production). `.env.example` explains each one.
+   - `CE_API_KEY`, `CE_SECRET`, `CRON_SECRET`: long random strings (`openssl rand -hex 32`). Keep `CE_API_KEY`; it
+     is the admin key for the API, MCP and runs.
+   - `CE_DASHBOARD_PASSWORD`: a shared password for the dashboard (at least 8 characters).
+   - `GSC_SA_B64`: the Google key file as base64 (`base64 -i key.json`, one line).
+   - The keys of the other sources you turn on (`BING_API_KEY`, `AHREFS_API_KEY`).
+   - While testing: `CE_SCHEDULE=off`, so the weekly schedule starts nothing.
+3. **Settings**: copy `content-engineer.config.example.json` to `content-engineer.config.json`; set `site`,
+   `brand_regex` (your brand in search queries), `page_types`, `markets` and the sources
+   (`sources.gsc.property`: `sc-domain:example.com` or `https://example.com/`). Commit and push; Vercel deploys.
+   Every run checks this file first; a problem stops the run with a list of what to fix.
+4. **First week** (a run takes a few minutes):
+
+   ```sh
+   curl -X POST -H "authorization: Bearer $CE_API_KEY" -d '{"kind":"week"}' https://<your app>/api/runs
+   # → {"id":"…","status":"queued"}; then, until status is done or failed:
+   curl -H "authorization: Bearer $CE_API_KEY" https://<your app>/api/runs/<id>
+   ```
+
+   A failed run has `error` (what to fix) and `log` (the full output). Past weeks:
+   `{"kind":"backfill","weeks":["2026-11-01","2026-11-08"]}` (up to 26 weeks, Sunday dates).
+5. Open `https://<your app>/dashboard/` and sign in with the password (or the API key).
 
 ## Use
 
-- Dashboard: `/dashboard/` (sign in with Google, or with the API key).
+- Dashboard: `/dashboard/`. Sign in with `CE_DASHBOARD_PASSWORD` or the API key (Google sign-in with an allow-list,
+  `CE_ACCESS`, comes later). Every view is a link: the address holds the week, filters, columns and sort.
 - REST API: `GET /api/v1` lists the data functions (OpenAPI: `/api/v1/openapi.json`); `GET /api/v1/<path>?…` calls one
   (`?format=csv` for tables). Key: `Authorization: Bearer <CE_API_KEY>` or `x-api-key`.
-- Health: `/api/health` (public: the latest week and the last run).
-- MCP: `https://<your app>/api/mcp` with `Authorization: Bearer <CE_API_KEY>`.
-- Runs: `GET /api/runs`, `GET /api/runs/<id>`.
+- MCP (Claude, Cursor, …): `https://<your app>/api/mcp` with the header `Authorization: Bearer <CE_API_KEY>`.
+- Health: `/api/health` (public: the latest week and the last run's status).
+- Runs: `GET /api/runs`, `GET /api/runs/<id>`. The schedule (`vercel.json`) runs the week every Monday 06:00 UTC.
+
+## Problems
+
+| You see | Fix |
+|---|---|
+| Run `error`: "No Google key" | Set `GSC_SA_B64`, then redeploy (variables reach new deployments only) |
+| Run log: `has no access to sc-domain:…` | Add the service account in Search Console (step 4 above), or fix the property name (www, http, trailing slash) |
+| `/dashboard/`: "No dashboard yet" | No run has collected data yet: see the last run in `/api/health` and its error in `/api/runs` |
+| `/api/runs` answers 400 with `problems` | `content-engineer.config.json` has mistakes: fix them, commit, push |
+| `npm install` reports vulnerabilities | `overrides` in `package.json` pin fixed versions; keep them when you edit the file |
 
 ## Update
 

@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  BadJob, MemoryStore, getRun, listRuns, networkAllowList, parseJob, planJob, runJob, serviceOf, withLock, type AllowList, type RunnerSandbox,
+  BadJob, MemoryStore, getRun, listRuns, networkAllowList, parseJob, planJob, runJob, serverHint, serviceOf, withLock, type AllowList, type RunnerSandbox,
 } from "../src/index.js";
 import { localSandbox } from "./helpers.js";
 
@@ -131,6 +131,11 @@ describe("runJob", () => {
     const rec = await runJob(deps, { kind: "analyze" }, { trigger: "api" });
     expect(rec.status).toBe("failed");
     expect(rec.log).toContain("ValueError: boom");
+  });
+
+  it("turns a core message meant for a local install into the server's fix", () => {
+    expect(serverHint("sitemap: 402 urls\nNo Google credentials: put the service account JSON path in the workspace .env")).toContain("GSC_SA_B64");
+    expect(serverHint("ValueError: boom")).toBeUndefined();
   });
 
   it("does not start while another run holds the workspace", async () => {

@@ -109,6 +109,14 @@ export async function listRuns(store: Store, limit = 20): Promise<RunRecord[]> {
   return out.filter((r): r is RunRecord => !!r).map((r) => settle(r));
 }
 
+/** The core speaks to a person at a computer ("the workspace .env"); on the server the fix is a Vercel variable. */
+const HINTS: [RegExp, string][] = [
+  [/No Google credentials/, "No Google key: set GSC_SA_B64 (base64 of the service account's JSON key: `base64 -i key.json`) in Vercel → Project → Settings → Environment Variables, then redeploy."],
+];
+export function serverHint(log: string): string | undefined {
+  return HINTS.find(([re]) => re.test(log))?.[1];
+}
+
 export function masker(values: (string | undefined)[]) {
   const secrets = values.filter((v): v is string => !!v && v.length >= 6).sort((a, b) => b.length - a.length);
   return (s: string) => secrets.reduce((acc, v) => acc.split(v).join("***"), s);
@@ -182,7 +190,7 @@ export async function runJob(deps: RunnerDeps, job: Job, opts: { trigger: string
         rec.written = pulled.written.length;
         rec.deleted = pulled.deleted.length;
         rec.status = exitCode === 0 ? "done" : exitCode === 2 ? "waiting" : "failed";
-        if (rec.status === "failed") rec.error = `The core exited with ${exitCode}.`;
+        if (rec.status === "failed") rec.error = serverHint(logs.join("\n")) ?? `The core exited with ${exitCode}.`;
       } finally {
         await sb.stop().catch(() => undefined);
       }

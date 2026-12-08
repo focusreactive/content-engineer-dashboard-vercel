@@ -21,8 +21,8 @@ export function deployUrl() {
   const q = new URLSearchParams({
     "repository-url": TEMPLATE_REPO,
     "project-name": "content-engineer",
-    env: "CE_API_KEY,CE_SECRET,CRON_SECRET,CE_ACCESS",
-    envDescription: "API key, secret and cron secret: long random strings (openssl rand -hex 32). CE_ACCESS: who may sign in, e.g. example.com",
+    env: "CE_API_KEY,CE_SECRET,CRON_SECRET,CE_DASHBOARD_PASSWORD,GSC_SA_B64",
+    envDescription: "API key, secret and cron secret: long random strings (openssl rand -hex 32). Dashboard password: at least 8 characters. GSC_SA_B64: your Google service account key file as base64 (base64 -i key.json); see the README",
     envLink: `${TEMPLATE_REPO}/blob/main/.env.example`,
     stores: JSON.stringify([{ type: "blob" }]),
   });
@@ -35,6 +35,9 @@ export function templatePackage(pkg, version) {
   out.dependencies[CORE] = `^${version}`;
   out.scripts = { dev: "nitro dev", build: "nitro build", typecheck: "tsc --noEmit" };
   out.engines = { node: "24.x" }; // the Vercel runtime the server is built for (see nitro.config.ts)
+  // fixed versions of two libraries that Vercel's own packages still pin to vulnerable ones (zod in @vercel/blob's
+  // OIDC client, minimatch in @vercel/queue and the workflow CLI); without them `npm install` reports 24 issues
+  out.overrides = { zod: "^4.6.7", minimatch: "^11.0.11" };
   return out;
 }
 

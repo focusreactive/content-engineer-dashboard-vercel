@@ -15,6 +15,13 @@ says where the settings file and `dashboards/` are. The peer dependency on `next
 
 Python core v0.2.18: the dashboard routes with TanStack Router (same addresses; old and share links still open).
 
+A failed run whose core message is meant for a local install now says what to set on the server (no Google key:
+`GSC_SA_B64` in Vercel). The empty dashboard page says where to look (`/api/health`, `/api/runs`). Template: the
+README covers a first install from start to end (Vercel Pro, Google service account, variables, first week,
+problems); `overrides` for zod and minimatch, so `npm install` reports no vulnerabilities (Vercel's own packages
+still pin vulnerable versions); the Deploy button asks for the dashboard password and the Google key instead of
+`CE_ACCESS`.
+
 `CE_DASHBOARD_PASSWORD` (optional, at least 8 characters): a simple shared password for the dashboards until
 Google sign-in; it opens the dashboards and their data, never runs, and changing it signs everyone out. The sign-in
 page asks for "Password or API key".
