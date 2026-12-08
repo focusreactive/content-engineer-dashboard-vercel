@@ -28,6 +28,9 @@ line is in every build's run log).
 Python core v0.2.20: dashboard charts squeeze a spike into the top of the axis, page charts mark the first-published
 week, and the Section filter starts with every section ticked (untick to leave one out, "only" per row).
 
+Python core v0.2.21: the dashboard loads its views and charts on first open (350 KB of JavaScript up front instead of
+768 KB); the keywords panel uses full country names.
+
 Runs without Vercel: `CE_HOST=node` (Docker, any Node server) keeps the data in a folder (`CE_DATA_DIR`), runs the
 Python core as a child process in a temp folder (`processSandbox`, keys as env) and starts a run in the server
 process instead of the workflow; a timer starts the week every Monday 06:00 UTC (`CE_SCHEDULE=off` stops it). The
