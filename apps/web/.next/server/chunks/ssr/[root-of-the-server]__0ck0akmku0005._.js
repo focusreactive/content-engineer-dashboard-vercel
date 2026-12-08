@@ -1,3 +1,0 @@
-module.exports=[(()=>{"use strict";return[35939,a=>{var b=a.i(71230);a.n(b)},89078,(a,b,c)=>{b.exports=a.r(18622)},53792,(a,b,c)=>{b.exports=a.r(89078).vendored["react-rsc"].ReactServerDOMTurbopackServer}]})(),18622,(a,b,c)=>{b.exports=a.x("next/dist/compiled/next-server/app-page-turbo.runtime.prod.js",()=>require("next/dist/compiled/next-server/app-page-turbo.runtime.prod.js"))},71230,(a,b,c)=>{let{createClientModuleProxy:d}=a.r(53792);a.n(d("[project]/node_modules/.pnpm/next@16.5.0_@types+node@24.10.0_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/next/dist/client/components/builtin/global-error.js"))},67572,function(a){a.n(a.i(35939))}];
-
-//# sourceMappingURL=%5Broot-of-the-server%5D__0ck0akmku0005._.js.map

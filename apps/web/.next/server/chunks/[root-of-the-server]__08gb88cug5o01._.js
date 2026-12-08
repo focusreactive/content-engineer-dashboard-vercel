@@ -1,3 +1,0 @@
-module.exports=[25912,a=>{"use strict";a.i(19940),a.S([69630,"openWsChannel,j,resolveWsTransport,F"])},80632,a=>{a.v(a=>Promise.resolve().then(()=>a(70406)))},21444,a=>{a.v(b=>Promise.all(["server/chunks/[root-of-the-server]__14cmxpj4lfrh4._.js","server/chunks/0mgx_@vercel_functions_1iz-vyjk2ymnb._.js"].map(b=>a.l(b))).then(()=>b(59264)))}];
-
-//# sourceMappingURL=%5Broot-of-the-server%5D__08gb88cug5o01._.js.map

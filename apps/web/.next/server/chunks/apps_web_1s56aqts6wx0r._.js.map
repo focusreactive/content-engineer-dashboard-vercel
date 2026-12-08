@@ -1,9 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 0, "column": 39}, "map": {"version":3,"sources":["../../../../../apps/web/workflows/workflows/run.ts"],"sourcesContent":["import type { Job } from \"@focusreactive/content-engineer-core\";\n\n/** One core job in a sandbox, then the plugins' afterRun. Not retried: a failed run is recorded; a new run is a new decision. */\nasync function runStep(job: Job, trigger: string, id: string) {\n  \"use step\";\n  // loaded here, so the server and plugin code is not part of the workflow's own bundle\n  const { ce } = await import(\"../content-engineer\");\n  return ce.runStep(job, trigger, id);\n}\nrunStep.maxRetries = 0;\n\nexport async function coreRun(job: Job, trigger: string, id: string) {\n  \"use workflow\";\n  return await runStep(job, trigger, id);\n}\n"],"names":["runStep","job","trigger","id","ce","maxRetries","coreRun"],"mappings":"MAGA,eAAeA,EAAQC,CAAQ,CAAEC,CAAe,CAAEC,CAAU,EAG1D,GAAM,IAAEC,CAAE,CAAE,CAAG,MAAM,EAAO,CAAA,CAAA,EAAD,CAAC,IAC5B,OAAOA,EAAGJ,OAAO,CAACC,EAAKC,EAASC,EAClC,CAGO,eAAeG,EAAQL,CAAQ,CAAEC,CAAe,CAAEC,CAAU,uIAGnE,8OALAH,EAAQK,UAAU,CAAG"}},
-    {"offset": {"line": 0, "column": 601}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
-    {"offset": {"line": 0, "column": 608}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
-    {"offset": {"line": 0, "column": 657}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
-}

@@ -8,3 +8,4 @@ spikes/
 !.env.example
 .output
 .nitro
+.next
