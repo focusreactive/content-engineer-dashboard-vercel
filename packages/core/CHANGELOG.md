@@ -19,6 +19,9 @@ Python core v0.2.19: Google AI clicks (`google_ai_clicks` in the REST and MCP da
 now read by their tag: since Nov 2026 the old read gave clicks), and the `data-quality` check (its `DATA-QUALITY`
 line is in every build's run log).
 
+Python core v0.2.20: dashboard charts squeeze a spike into the top of the axis, page charts mark the first-published
+week, and the Section filter starts with every section ticked (untick to leave one out, "only" per row).
+
 Runs without Vercel: `CE_HOST=node` (Docker, any Node server) keeps the data in a folder (`CE_DATA_DIR`), runs the
 Python core as a child process in a temp folder (`processSandbox`, keys as env) and starts a run in the server
 process instead of the workflow; a timer starts the week every Monday 06:00 UTC (`CE_SCHEDULE=off` stops it). The
