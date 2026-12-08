@@ -1,10 +1,10 @@
 {
-  "version": "0.2.21",
-  "ref": "v0.2.21",
-  "describe": "v0.2.21",
-  "commit": "60faebefd20ddbf9f5766a357483e3fdcbed4fa9",
-  "sha256": "0f56e1cc936ec0a985fc0c3a5b45d89df68d007372f9de5b3079c678dba8414a",
-  "bytes": 555541,
+  "version": "0.2.22",
+  "ref": "v0.2.22",
+  "describe": "v0.2.22",
+  "commit": "8806d6c3a0b2cea7b2761b80a7df9acc0fed5056",
+  "sha256": "195ece2c4b470e4232a5d3f081890007ef7d1013b454dd7b062e02384b68fc25",
+  "bytes": 627019,
   "paths": [
     "pyproject.toml",
     "uv.lock",
@@ -16,7 +16,7 @@
   ],
   "data": {
     "file": "vendor/data.mjs",
-    "sha256": "9ff622419d83394b4f978682f0c131d68ef7c843f9e0c4fae470946a60f88cb6",
+    "sha256": "0e6ee77f17fbafeb1d5bfe556d5bedbb7d6dce6efba7285760b0ae4d29f3d8c5",
     "bytes": 905345
   }
 }

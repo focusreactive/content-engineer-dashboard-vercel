@@ -31,6 +31,10 @@ week, and the Section filter starts with every section ticked (untick to leave o
 Python core v0.2.21: the dashboard loads its views and charts on first open (350 KB of JavaScript up front instead of
 768 KB); the keywords panel uses full country names.
 
+Python core v0.2.22: the dashboard is built on Tailwind CSS v4 and shadcn/ui (buttons, switches, chips, checkboxes,
+drop-down lists, popovers, chart tooltips) in the dashboard's own colours; screens look as before. 503 KB of JavaScript
+up front (169 KB gzipped). The tables' CSS class `grid` is now `data-grid`.
+
 Runs without Vercel: `CE_HOST=node` (Docker, any Node server) keeps the data in a folder (`CE_DATA_DIR`), runs the
 Python core as a child process in a temp folder (`processSandbox`, keys as env) and starts a run in the server
 process instead of the workflow; a timer starts the week every Monday 06:00 UTC (`CE_SCHEDULE=off` stops it). The
