@@ -8,7 +8,8 @@
  * - `CE_NETWORK_ALLOW` (optional): extra hosts the run sandbox may reach (plugins), comma-separated.
  * - `CE_ORIGIN` (optional): the app's public address, for the Bing key proxy; default: the production domain.
  * - `GSC_SA_B64` / `BING_API_KEY` / `AHREFS_API_KEY`: data source keys; they stay here (runner/keys.ts).
- * - The core's keys (`SECRET_ENV`: `GSC_SA_B64`, `BING_API_KEY`, `AHREFS_API_KEY`).
+ * - The core's keys (`SECRET_ENV`: `GSC_SA_B64`, `BING_API_KEY`, `AHREFS_API_KEY`), and the keys plugin folders
+ *   declare in plugin.json `keys` (e.g. `PAYLOAD_API_KEY`): passed into runs as they are.
  * - Sandbox auth: the deployment's OIDC on Vercel; elsewhere `VERCEL_TOKEN` + `VERCEL_TEAM_ID` + `VERCEL_PROJECT_ID`.
  */
 import { forwardBing, type AllowList } from "./runner/keys.js";

@@ -88,13 +88,21 @@ export interface ServerPlugin {
   onDataCall?(call: DataCall, ctx: PluginContext): Promise<void> | void;
   /** A folder with the core's plugin.json (see `workspacePlugin`). */
   folder?: string;
+  /**
+   * Env variables the plugin's Python part reads as keys (`ws.secret(...)`, e.g. PAYLOAD_API_KEY): passed from the
+   * host's env into every run, masked in logs. `workspacePlugin` takes them from plugin.json `keys`.
+   */
+  keys?: string[];
 }
 
 export interface PluginFolder {
   id: string;
   dir: string;
   version?: string;
+  keys?: string[];
 }
+
+const KEY_NAME = /^[A-Z][A-Z0-9_]{1,63}$/;
 
 /**
  * A core plugin folder (plugin.json) from a package name or a path (relative to the app's folder). Pass `extra` to
@@ -112,13 +120,17 @@ export function workspacePlugin(where: string, extra: Partial<ServerPlugin> = {}
   }
   const mf = join(dir, "plugin.json");
   if (!existsSync(mf)) throw new Error(`plugin ${where}: no plugin.json in ${dir}`);
-  const m = JSON.parse(readFileSync(mf, "utf8")) as { id?: string; version?: string };
+  const m = JSON.parse(readFileSync(mf, "utf8")) as { id?: string; version?: string; keys?: unknown };
   if (!m.id) throw new Error(`plugin ${where}: plugin.json has no id`);
-  return { id: m.id, version: m.version, folder: dir, ...extra };
+  const keys = m.keys === undefined ? undefined : m.keys;
+  if (keys !== undefined && !(Array.isArray(keys) && keys.every((k) => typeof k === "string" && KEY_NAME.test(k)))) {
+    throw new Error(`plugin ${where}: plugin.json "keys" must be a list of env variable names like "PAYLOAD_API_KEY"`);
+  }
+  return { id: m.id, version: m.version, folder: dir, ...(keys?.length ? { keys: keys as string[] } : {}), ...extra };
 }
 
 export const pluginFolders = (plugins: Iterable<ServerPlugin>): PluginFolder[] =>
-  [...plugins].filter((p) => p.folder).map((p) => ({ id: p.id, dir: p.folder!, version: p.version }));
+  [...plugins].filter((p) => p.folder).map((p) => ({ id: p.id, dir: p.folder!, version: p.version, ...(p.keys?.length ? { keys: p.keys } : {}) }));
 
 const ID = /^[a-z][a-z0-9-]{0,39}$/;
 

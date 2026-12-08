@@ -1,3 +1,4 @@
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -65,6 +66,14 @@ describe("plugin data functions", () => {
 
   it("a plugin folder must have a plugin.json with an id", () => {
     expect(() => workspacePlugin("./fixtures/demo", {}, import.meta.dirname)).toThrow(/no plugin.json/);
+    expect(workspacePlugin("./fixtures/plugin-demo", {}, import.meta.dirname).keys).toBeUndefined();
+    const dir = mkdtempSync(join(tmpdir(), "ce-keys-"));
+    writeFileSync(join(dir, "plugin.json"), JSON.stringify({ id: "pay", keys: ["PAYLOAD_API_KEY"] }));
+    const p = workspacePlugin(dir);
+    expect(p.keys).toEqual(["PAYLOAD_API_KEY"]);
+    expect(pluginFolders([p])[0]!.keys).toEqual(["PAYLOAD_API_KEY"]);
+    writeFileSync(join(dir, "plugin.json"), JSON.stringify({ id: "pay", keys: ["payload key"] }));
+    expect(() => workspacePlugin(dir)).toThrow(/env variable names/);
   });
 });
 

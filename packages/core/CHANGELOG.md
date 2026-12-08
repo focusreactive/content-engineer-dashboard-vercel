@@ -5,6 +5,12 @@
 
 ## Unreleased
 
+A core plugin folder can list the keys its Python part reads in plugin.json (`"keys": ["PAYLOAD_API_KEY"]`):
+`workspacePlugin` reads them, and every run passes those variables from the project's environment into the run
+(masked in logs; with proxy-held core keys, plugin keys still go in as they are). Before, only the core's own keys
+(`GSC_SA_B64`, `BING_API_KEY`, `AHREFS_API_KEY`) reached a run. `ServerPlugin.keys` does the same for a plugin
+written by hand.
+
 The project's server is Fastify instead of Next.js (no pages were ever rendered; Next.js only held one-line routes).
 `@focusreactive/content-engineer-core/fastify`: `contentEngineerRoutes(ce)` mounts every route (API, MCP, plugins,
 dashboards, sign-in, runs; `/` opens the dashboard) as one Fastify plugin, `coreRoutes` lists them. The template

@@ -3,8 +3,10 @@
  * install the packed Python core, run the job (answering planned calls through the host's MCP connections), copy
  * the changes back, stop the sandbox. Every run leaves a record in the store (`runs/<id>.json`).
  *
- * Keys: only the core's known key variables are passed to the sandbox, from the host's env (`SECRET_ENV`); their
- * values are masked in the logs and records.
+ * Keys: only the core's known key variables (`SECRET_ENV`) and the ones plugin folders declare (plugin.json `keys`)
+ * are passed to the sandbox, from the host's env; their values are masked in the logs and records. With proxy keys
+ * the core's keys stay outside the sandbox; plugin keys are passed as they are (the sandbox's network allow-list
+ * still limits where they can go).
  */
 import { randomBytes } from "node:crypto";
 import { Busy, withLock } from "../lock.js";
@@ -69,7 +71,7 @@ export interface RunnerDeps {
   /** Answers one planned call through a connected service; null = not connected here. Without it calls stay open. */
   answer?(call: PlannedCall): Promise<string | null>;
   /** Core plugin folders copied into the run's workspace (`plugins/<id>/`), from the app's plugin list. */
-  plugins?: { id: string; dir: string }[];
+  plugins?: { id: string; dir: string; /** env variables passed into the run as keys (plugin.json `keys`) */ keys?: string[] }[];
   /** Extra hosts the sandbox may reach (plugins). */
   network?: string[];
   timeoutMs?: number;
@@ -126,8 +128,10 @@ export async function runJob(deps: RunnerDeps, job: Job, opts: { trigger: string
   const { store } = deps;
   const env = deps.env ?? process.env;
   const envKeys = Object.fromEntries(SECRET_ENV.filter((k) => env[k]).map((k) => [k, env[k]!]));
-  let keys: Record<string, string> = envKeys;
-  let mask = masker(Object.values(envKeys));
+  const pluginKeyNames = [...new Set((deps.plugins ?? []).flatMap((p) => p.keys ?? []))].filter((k) => !SECRET_ENV.includes(k));
+  const pluginKeys = Object.fromEntries(pluginKeyNames.filter((k) => env[k]).map((k) => [k, env[k]!]));
+  let keys: Record<string, string> = { ...envKeys, ...pluginKeys };
+  let mask = masker([...Object.values(envKeys), ...Object.values(pluginKeys)]);
   const timeoutMs = deps.timeoutMs ?? 13 * 60_000;
   const rec: RunRecord = {
     id: opts.id ?? newRunId(job.kind), job, trigger: opts.trigger, status: "running", started: new Date().toISOString(), timings: {}, log: "",
@@ -144,8 +148,8 @@ export async function runJob(deps: RunnerDeps, job: Job, opts: { trigger: string
       let allow: AllowList = networkAllowList(cfg, deps.network);
       if (deps.keys === "proxy") {
         const plan = await proxyKeys(env, { origin: deps.origin });
-        mask = masker([...Object.values(envKeys), ...plan.secrets]);
-        keys = plan.env;
+        mask = masker([...Object.values(envKeys), ...Object.values(pluginKeys), ...plan.secrets]);
+        keys = { ...plan.env, ...pluginKeys };
         allow = allowWithRules(allow, plan.rules);
         for (const n of plan.notes) logs.push(`note: ${n}`);
         lap("keys_ms");

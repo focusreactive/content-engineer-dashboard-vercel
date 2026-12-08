@@ -115,6 +115,19 @@ describe("runJob", () => {
     expect(JSON.stringify(rec)).not.toMatch(/ahrefs-key|bing-key/);
   });
 
+  it("passes the keys plugin folders declare (plugin.json keys), masked, also with proxy-held core keys", async () => {
+    const { sb, deps } = await setup();
+    const dir = join(import.meta.dirname, "fixtures", "plugin-demo");
+    const env = { ...deps.env, PAYLOAD_API_KEY: "payload-key-123456", AHREFS_API_KEY: "ahrefs-key-123456" };
+    const plugins = [{ id: "demo-extra", dir, keys: ["PAYLOAD_API_KEY", "UNSET_KEY"] }];
+    await runJob({ ...deps, env, plugins }, { kind: "week" }, { trigger: "api" });
+    expect(sb.env).toEqual({ GSC_SA_B64: KEY, AHREFS_API_KEY: "ahrefs-key-123456", PAYLOAD_API_KEY: "payload-key-123456" });
+    const proxyEnv = { PAYLOAD_API_KEY: "payload-key-123456", AHREFS_API_KEY: "ahrefs-key-123456" }; // no Google: no token call
+    const rec = await runJob({ ...deps, env: proxyEnv, plugins, keys: "proxy", origin: "https://app.example.com" }, { kind: "week" }, { trigger: "api" });
+    expect(sb.env).toEqual({ AHREFS_API_KEY: "set-by-proxy", PAYLOAD_API_KEY: "payload-key-123456" });
+    expect(JSON.stringify(rec)).not.toContain("payload-key");
+  });
+
   it("copies the app's core plugin folders into the run's workspace, without tests, and never back", async () => {
     const { store, sb, deps } = await setup();
     const dir = join(import.meta.dirname, "fixtures", "plugin-demo");
