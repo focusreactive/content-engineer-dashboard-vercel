@@ -226,6 +226,16 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       first; (2) on a half-fixed release it stopped and changed nothing, as it should; (3) on a consistent release
       it fixed the affected plugin by the steps, gave the other the new `api`, left the package alone and reported
       it as a blocker, committed on `core-0.2.0-upgrade`. Each run's feedback went into the skill.
+      Again on the Fastify template (2026-12-08): a toy project exported from the template (two own server plugins,
+      a `workspacePlugin` folder, a third-party plugin package for core 0.1 only), a simulated core 0.2.0 (routes get
+      `{ path, viewer }`, PLUGIN_API 2, a note), a Renovate-style bump commit, and two fresh agents with only the
+      skill. Both fixed the right plugin, set `api: 2` on both own plugins, left the package and committed on
+      `core-0.2.0-upgrade`. Fixed from their reports: Nitro picked rolldown and installed it by itself during a build
+      (template: `rolldown` pinned, `builder: "rolldown"`); the skill now says a package blocker is not a stop (fix
+      and commit, recommend holding the update), how a package's old peer range breaks `npm install`/`npm ci`, how
+      to judge a package (peerDependencies, `npm view`), that `workspacePlugin` folders carry no `api` and their
+      `core` range is the Python core's, and a local server start (`CE_HOST=node … node .output/server/index.mjs`)
+      that catches a plugin on the old API; notes quote glob patterns (zsh).
 
 ## Stage 3 — dashboard
 

@@ -48,6 +48,8 @@ const GITIGNORE = `node_modules
 .env*
 !.env.example
 *.tsbuildinfo
+/.swc
+data
 `;
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

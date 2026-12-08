@@ -22,6 +22,10 @@ template has a `Dockerfile` (the same server built with Nitro's node-server pres
 installed in the image) and `compose.yaml`. `contentEngineer({ store })` is now also used by runs (it was only used
 by the routes).
 
+The skill `content-engineer-upgrade` covers the Fastify template (npm or pnpm, Docker), a plugin package blocker
+(fix and commit the project's own plugins, recommend holding the update), core plugin folders and a local server
+start. Template: Nitro's bundler is named and installed (`rolldown`), so a build never installs one by itself.
+
 A failed run whose core message is meant for a local install now says what to set on the server (no Google key:
 `GSC_SA_B64` in Vercel). The empty dashboard page says where to look (`/api/health`, `/api/runs`). Template: the
 README covers a first install from start to end (Vercel Pro, Google service account, variables, first week,

@@ -41,7 +41,9 @@ Numbered, each with the code before and after. Only edits to the project's own f
 ## Check
 
 Commands that prove the update worked (typecheck, the plugin's tests, a request to a route), and what they print.
-Each must pass on correctly updated code and fail on old code: a `grep` for the old form must not also match the new
+When `plugin_api` changes, include the server start (the skill's step 5.3): only it catches a plugin package still on
+the old API, which a `grep` of the project's own files cannot see.
+Quote glob patterns in commands (`--include='*.ts'`): zsh, the macOS shell, aborts on unquoted ones. Each must pass on correctly updated code and fail on old code: a `grep` for the old form must not also match the new
 one (`afterRun(run,` — not `afterRun(run`, which matches `afterRun(runId`).
 ```
 
