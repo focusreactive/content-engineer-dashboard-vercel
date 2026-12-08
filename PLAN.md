@@ -342,6 +342,19 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       1-5, crawl dates later. Same numbers otherwise; the new app adds the data-collected line and the pages-with-
       problems note. Still to compare: Slack.
 
+- [x] 5.4 Server on Fastify instead of Next.js (2026-12-08, the manager's review: no pages, so no Next.js). The core's
+      handlers stay web-standard; `@focusreactive/content-engineer-core/fastify` mounts them (`contentEngineerRoutes`),
+      `after` defaults to `waitUntil` (@vercel/functions). The template is Fastify (`server.ts`) built by Nitro
+      (`nitro.config.ts`, module `workflow/nitro`: https://workflow-sdk.dev/docs/getting-started/fastify). Found on the
+      way: (1) on Vercel the workflow gets its own function (`.well-known/workflow/v1/flow.func`), so the project's files
+      (settings, `plugins/`, `dashboards/`) and the core's run-time files (`python/`, `vendor/`) are copied into every
+      function at the end of the build; (2) the core's code must be bundled (unbundled, @vercel/drives require()s an
+      ES module and the run fails), so it is not in `traceDeps`; (3) Node 24 pinned (`engines`); (4) Slack plugin
+      0.5.2: its bundle declared `const require`, which the Workflow builder's own `require` check read too early.
+      Checked: ce-spike (template) and content-marketing-api-next (FR): every route and old URL, password sign-in,
+      MCP, a run through Workflow + Sandbox (analyze 61 s, build 38 s), cron registered; the 5.3 comparison unchanged
+      (22/51). Note: a run started right after a deploy can be picked up by the previous deployment.
+
 ## Stage 6 — docs and both scenarios tested
 
 - [ ] 6.1 README: local install (try it) and deploy (use it).
