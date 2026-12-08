@@ -1,20 +1,23 @@
 ---
 name: content-engineer-upgrade
-description: Update a content-engineer server project (Vercel) to a new @focusreactive/content-engineer-core version and fix the project's own plugins for its breaking changes. Use for a Renovate/Dependabot pull request that bumps @focusreactive/content-engineer-core, "update the core", "the build broke after the update", or a start error "plugin … is written for plugin API …".
+description: Update a content-engineer server project (Vercel or Docker) to a new @focusreactive/content-engineer-core version and fix the project's own plugins for its breaking changes. Use for a Renovate/Dependabot pull request that bumps @focusreactive/content-engineer-core, "update the core", "the build broke after the update", or a start error "plugin … is written for plugin API …".
 ---
 
 # Upgrade @focusreactive/content-engineer-core in a server project
 
 The project is a small repo: `package.json` (core and plugin packages), `plugins.ts` (the plugin list), the project's
-own plugins (usually `plugins/`), `server.ts`, `nitro.config.ts`, `vercel.json`. Only the project's own files change here; the data
-in the Blob store is never touched by an upgrade.
+own plugins (usually `plugins/`), `server.ts`, `nitro.config.ts`, `vercel.json`, `Dockerfile`. Only the project's own
+files change here; the data (Blob store, or the Docker volume) is never touched by an upgrade.
+
+Package manager: the one whose lock file is in the repo (`package-lock.json`: npm, `pnpm-lock.yaml`: pnpm). Below,
+`npm install` / `npm run …` stand for either.
 
 ## 1. Versions
 
-- New version: `node -p "require('@focusreactive/content-engineer-core/package.json').version"` after `pnpm install` (cannot run
+- New version: `node -p "require('@focusreactive/content-engineer-core/package.json').version"` after `npm install` (cannot run
   it, e.g. offline: go on with what is installed and say so in the hand-over).
 - Old version: the one before the bump: the update pull request's or commit's title (Renovate / Dependabot write
-  "x.y.z → a.b.c"), the diff of `package.json` / `pnpm-lock.yaml` (`git diff origin/main -- package.json`; no remote:
+  "x.y.z → a.b.c"), the diff of `package.json` and the lock file (`git diff origin/main -- package.json`; no remote:
   `git log -p -- package.json`). None of these: ask; never guess a version.
 
 ## 2. What broke
@@ -56,12 +59,13 @@ the person's decision.
 
 ## 5. Check
 
-1. `pnpm install`, `pnpm typecheck` (or `npx tsc --noEmit`), the project's tests, `pnpm build`. All must pass. A
+1. `npm install`, `npm run typecheck` (or `npx tsc --noEmit`), the project's tests, `npm run build`. All must pass. A
    check that cannot run here (no network, no toolchain) is not a pass: list it as "not run" in the hand-over; a
    project without tests: say so.
 2. Each note's **Check** section.
-3. Deploy a preview and request `GET /api/v1` with the API key: the list must include the plugins' functions. Do not
-   start runs from a preview: it uses the same store as production.
+3. Vercel: deploy a preview and request `GET /api/v1` with the API key: the list must include the plugins'
+   functions. Do not start runs from a preview: it uses the same store as production. Docker: `docker compose build`
+   must pass; do not restart the running container (that is the deploy, the person's step).
 
 ## 6. Hand over
 

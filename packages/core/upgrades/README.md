@@ -36,7 +36,7 @@ The change and why, in a few lines.
 ## Steps
 
 Numbered, each with the code before and after. Only edits to the project's own files (`plugins.ts`, `plugins/`,
-`next.config.ts`, `vercel.json`, env); a plugin from a package is updated by bumping that package.
+`server.ts`, `nitro.config.ts`, `vercel.json`, `Dockerfile`, env); a plugin from a package is updated by bumping that package.
 
 ## Check
 
