@@ -5,6 +5,12 @@
 
 ## Unreleased
 
+`@focusreactive/content-engineer-core/theme.css`: the main dashboard's theme (palette in light and dark, shadcn/ui
+variables, the `dark:` variant), packed from the Python core with it (`ui/theme.css`; `core.json` lists its sha256).
+A project's own dashboards can be built: the template's `dashboards-src/<name>/` (Vite) are built into
+`dashboards/<name>/` by `npm run build` (`scripts/build-dashboards.mjs`); `dashboards-src/example-react` is React,
+Tailwind CSS v4 and shadcn/ui (cards, charts, table, toggle) with that theme. Plain HTML dashboards need nothing.
+
 A core plugin folder can list the keys its Python part reads in plugin.json (`"keys": ["PAYLOAD_API_KEY"]`):
 `workspacePlugin` reads them, and every run passes those variables from the project's environment into the run
 (masked in logs; with proxy-held core keys, plugin keys still go in as they are). Before, only the core's own keys
@@ -34,6 +40,9 @@ Python core v0.2.21: the dashboard loads its views and charts on first open (350
 Python core v0.2.22: the dashboard is built on Tailwind CSS v4 and shadcn/ui (buttons, switches, chips, checkboxes,
 drop-down lists, popovers, chart tooltips) in the dashboard's own colours; screens look as before. 503 KB of JavaScript
 up front (169 KB gzipped). The tables' CSS class `grid` is now `data-grid`.
+
+Python core v0.2.23: ⓘ explanations open by keyboard and with a tap on a phone; the page search has `/` and ⌘K and
+a fuzzy match; the dashboard's theme is one file, shipped as `theme.css` (above).
 
 Runs without Vercel: `CE_HOST=node` (Docker, any Node server) keeps the data in a folder (`CE_DATA_DIR`), runs the
 Python core as a child process in a temp folder (`processSandbox`, keys as env) and starts a run in the server

@@ -1,0 +1,12 @@
+/* Tailwind CSS v4 + shadcn/ui with the main dashboard's theme (palette, light/dark, shadcn variables), shipped by the
+   core package: a new core version brings its colours here too. Your own colours: override them below, e.g.
+   :root { --brand: #7c3aed; } */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@focusreactive/content-engineer-core/theme.css";
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+}

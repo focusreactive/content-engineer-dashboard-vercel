@@ -25,12 +25,14 @@
       "types": "./dist/fastify.d.ts",
       "default": "./dist/fastify.js"
     },
+    "./theme.css": "./ui/theme.css",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "python",
     "vendor",
+    "ui",
     "bin",
     "skills",
     "upgrades",

@@ -69,10 +69,18 @@ try {
 }
 const data = readFileSync(join(pkg, "vendor", "data.mjs"));
 
+// 3. the dashboard's theme (palette + shadcn/ui variables) for a project's own dashboards:
+//    `@import "@focusreactive/content-engineer-core/theme.css"` (older cores have no theme file: skipped)
+let theme = null;
+try { theme = git("show", `${commit}:dashboard/src/theme.css`); } catch { /* before v0.2.23 */ }
+mkdirSync(join(pkg, "ui"), { recursive: true });
+if (theme) writeFileSync(join(pkg, "ui", "theme.css"), Buffer.concat([Buffer.from(`/* content-engineer-dashboard ${describe} (${commit}): dashboard/src/theme.css. Do not edit. */\n`), theme]));
+
 const manifest = {
   version, ref, describe, commit,
   sha256: sha256(gz), bytes: gz.length, paths: PATHS,
   data: { file: "vendor/data.mjs", sha256: sha256(data), bytes: data.length },
+  ...(theme ? { theme: { file: "ui/theme.css", sha256: sha256(theme) } } : {}),
 };
 writeFileSync(join(pkg, "python", "core.json"), JSON.stringify(manifest, null, 2) + "\n");
 console.log(`core ${describe}: python ${(gz.length / 1024).toFixed(0)} KB, data functions ${(data.length / 1024).toFixed(0)} KB`);

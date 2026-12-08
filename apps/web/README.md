@@ -12,7 +12,8 @@ else comes from the npm package `@focusreactive/content-engineer-core`; updating
 | `.env.example` | The environment variables (set them in Vercel; `.env.local` for local work) |
 | `plugins.ts` | Server plugins (Slack, extra data functions, …) |
 | `plugins/` | Plugins of this project only |
-| `dashboards/<name>/` | Your own dashboards, served at `/d/<name>/`; `.access` narrows who sees one |
+| `dashboards/<name>/` | Your own dashboards, served at `/d/<name>/`; `.access` narrows who sees one. Plain HTML works as it is (`dashboards/example`) |
+| `dashboards-src/<name>/` | A dashboard with a build (React, Tailwind CSS, shadcn/ui and the main dashboard's theme: `dashboards-src/example-react`); `npm run build` builds it into `dashboards/<name>/` |
 | `server.ts` | The server: Fastify with every route from the package (API, MCP, plugins, dashboards, sign-in, runs); add your own routes here |
 | `nitro.config.ts` | Build for Vercel (Nitro builds the Fastify server and compiles the workflows); packages read at run time |
 | `vercel.json` | The weekly schedule (Monday 06:00 UTC) |
@@ -66,6 +67,11 @@ else comes from the npm package `@focusreactive/content-engineer-core`; updating
 - REST API: `GET /api/v1` lists the data functions (OpenAPI: `/api/v1/openapi.json`); `GET /api/v1/<path>?…` calls one
   (`?format=csv` for tables). Key: `Authorization: Bearer <CE_API_KEY>` or `x-api-key`.
 - MCP (Claude, Cursor, …): `https://<your app>/api/mcp` with the header `Authorization: Bearer <CE_API_KEY>`.
+- Your own dashboards: `/d/<name>/`, behind the same sign-in; they read the data functions with the viewer's session.
+  Copy `dashboards/example` (plain HTML, no build) or `dashboards-src/example-react` (React + shadcn/ui; its CSS
+  imports `@focusreactive/content-engineer-core/theme.css`, so it follows the main dashboard's colours and light/dark
+  theme, and a core update brings theme changes too). While writing one: `npm run dev` (the server, port 3000; sign in
+  at `/login`) and `npx vite --config dashboards-src/<name>/vite.config.ts` (proxies `/api` to it).
 - Health: `/api/health` (public: the latest week and the last run's status).
 - Runs: `GET /api/runs`, `GET /api/runs/<id>`. The schedule (`vercel.json`) runs the week every Monday 06:00 UTC.
 

@@ -1,0 +1,122 @@
+/* content-engineer-dashboard v0.2.23 (9264fce2ed0bcb887762d72d56b87f0ab3a2030c): dashboard/src/theme.css. Do not edit. */
+/* The dashboard's theme for Tailwind CSS v4 + shadcn/ui: its palette (light and dark), shadcn's variable names mapped
+   onto it, and the `dark:` variant that follows the dashboard's theme switch (system dark unless Light is picked, or
+   Dark picked: <html data-theme="light|dark">). The npm package @focusreactive/content-engineer-core ships this file
+   as `@focusreactive/content-engineer-core/theme.css`, so a project's own dashboards look like this one:
+
+     @import "tailwindcss";
+     @import "tw-animate-css";
+     @import "shadcn/tailwind.css";
+     @import "@focusreactive/content-engineer-core/theme.css";
+
+   A client's colours: override the palette variables below (--brand, --page, --surface, --series-1 …). */
+
+:root {
+  color-scheme: light;
+  --row-hover: color-mix(in srgb, var(--surface) 95%, var(--text));
+  --page: #f9f9f7; --surface: #fcfcfb; --surface-2: #f3f2ee; --hover: rgba(11, 11, 11, 0.04);
+  --text: #0b0b0b; --text-2: #52514e; --text-muted: #6f6d68;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11, 11, 11, 0.10);
+  --brand: #2a78d6; --brand-wash: rgba(42, 120, 214, 0.10);
+  --good: #006300; --bad: #d03b3b; --warn: #a15c00;
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100; --series-7: #6250d6;
+  --seq-1: #86b6ef; --seq-2: #5598e7; --seq-3: #2a78d6; --seq-4: #1c5cab; --seq-5: #104281;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --surface-2: #232321; --hover: rgba(255, 255, 255, 0.05);
+    --text: #f0efec; --text-2: #c3c2b7; --text-muted: #9a988f;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255, 255, 255, 0.10);
+    --brand: #3987e5; --brand-wash: rgba(57, 135, 229, 0.16);
+    --good: #0ca30c; --bad: #e66767; --warn: #fab219;
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500; --series-7: #9085e9;
+    --seq-1: #184f95; --seq-2: #256abf; --seq-3: #3987e5; --seq-4: #6da7ec; --seq-5: #9ec5f4;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --surface-2: #232321; --hover: rgba(255, 255, 255, 0.05);
+  --text: #f0efec; --text-2: #c3c2b7; --text-muted: #9a988f;
+  --grid: #2c2c2a; --axis: #383835; --border: rgba(255, 255, 255, 0.10);
+  --brand: #3987e5; --brand-wash: rgba(57, 135, 229, 0.16);
+  --good: #0ca30c; --bad: #e66767; --warn: #fab219;
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500; --series-7: #9085e9;
+  --seq-1: #184f95; --seq-2: #256abf; --seq-3: #3987e5; --seq-4: #6da7ec; --seq-5: #9ec5f4;
+}
+
+/* dark: = the dashboard's dark theme (system dark unless Light is picked, or Dark picked) */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+  &:where(:root[data-theme="dark"] *) {
+    @slot;
+  }
+}
+
+@theme inline {
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: var(--font-sans);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-brand: var(--brand);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-warn: var(--warn);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+/* shadcn's names -> the dashboard's palette (both themes; --border is shared) */
+:root {
+  --background: var(--page);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary: var(--brand);
+  --primary-foreground: #fff;
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--text);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--surface-2);
+  --accent-foreground: var(--text);
+  --destructive: var(--bad);
+  --input: var(--axis);
+  --ring: var(--brand);
+  --chart-1: var(--series-1);
+  --chart-2: var(--series-2);
+  --chart-3: var(--series-3);
+  --chart-4: var(--series-4);
+  --chart-5: var(--series-7);
+  --radius: 0.5rem;
+}

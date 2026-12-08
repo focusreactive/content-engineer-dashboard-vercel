@@ -33,7 +33,8 @@ export function templatePackage(pkg, version) {
   const out = structuredClone(pkg);
   out.name = "content-engineer-project";
   out.dependencies[CORE] = `^${version}`;
-  out.scripts = { dev: "nitro dev", build: "nitro build", typecheck: "tsc --noEmit" };
+  // dashboards-src/<name>/ (React, shadcn/ui) are built into dashboards/<name>/ before the server
+  out.scripts = { dev: "nitro dev", build: "node scripts/build-dashboards.mjs && nitro build", "build:dashboards": "node scripts/build-dashboards.mjs", typecheck: pkg.scripts.typecheck };
   out.engines = { node: "24.x" }; // the Vercel runtime the server is built for (see nitro.config.ts)
   // fixed versions of two libraries that Vercel's own packages still pin to vulnerable ones (zod in @vercel/blob's
   // OIDC client, minimatch in @vercel/queue and the workflow CLI); without them `npm install` reports 24 issues

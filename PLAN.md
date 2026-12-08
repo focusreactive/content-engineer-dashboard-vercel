@@ -271,7 +271,12 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       with Google) for everything, and `dashboards/<name>/.access` (not served) to narrow one dashboard. Checked on
       every request, so taking someone off a list ends their access at once; a signed-in account not on the list
       gets 403 with its address (no sign-in loop); the API key is the admin. Checked on ce-spike with sessions
-      minted for three addresses: all 9 answers as expected. To do: Google sign-in itself (2.5); shadcn UI.
+      minted for three addresses: all 9 answers as expected. To do: Google sign-in itself (2.5).
+      shadcn UI (2026-12-08): the main dashboard is on Tailwind CSS v4 + shadcn/ui (Python core v0.2.22); its theme
+      is one file (`dashboard/src/theme.css`) that the npm core ships as `…/theme.css`. Template: `dashboards-src/
+      <name>/` (Vite) is built into `dashboards/<name>/` before the server (`scripts/build-dashboards.mjs`; the output
+      ignores itself in git); `dashboards-src/example-react` (React, shadcn cards / charts / table / toggle, the theme)
+      checked on FR data in both themes and served by the built server behind the sign-in.
 
 ## Stage 4 — project template and updates
 
