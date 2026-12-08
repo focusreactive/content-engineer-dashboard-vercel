@@ -3,20 +3,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "pnpm --filter @focusreactive/content-engineer-core build && next build",
+    "dev": "nitro dev",
+    "build": "pnpm --filter @focusreactive/content-engineer-core build && nitro build",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@focusreactive/content-engineer-core": "workspace:*",
-    "next": "16.5.0",
-    "react": "19.2.0",
-    "react-dom": "19.2.0",
-    "workflow": "5.9.0"
+    "workflow": "5.9.0",
+    "fastify": "5.12.8",
+    "nitro": "3.0.261103-rc",
+    "rollup": "4.70.0"
   },
   "devDependencies": {
     "@types/node": "24.10.0",
-    "@types/react": "19.2.2",
     "typescript": "5.9.3"
   }
 }

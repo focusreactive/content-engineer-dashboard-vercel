@@ -1,0 +1,22 @@
+{
+  "/.well-known/workflow/v1/flow/route": "/.well-known/workflow/v1/flow",
+  "/.well-known/workflow/v1/webhook/[token]/route": "/.well-known/workflow/v1/webhook/[token]",
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/api/cron/week/route": "/api/cron/week",
+  "/api/health/route": "/api/health",
+  "/api/mcp/k/[key]/route": "/api/mcp/k/[key]",
+  "/api/mcp/route": "/api/mcp",
+  "/api/plugins/[...path]/route": "/api/plugins/[...path]",
+  "/api/proxy/bing/[[...path]]/route": "/api/proxy/bing/[[...path]]",
+  "/api/runs/[id]/route": "/api/runs/[id]",
+  "/api/runs/route": "/api/runs",
+  "/api/v1/[...path]/route": "/api/v1/[...path]",
+  "/api/v1/openapi.json/route": "/api/v1/openapi.json",
+  "/api/v1/route": "/api/v1",
+  "/d/[name]/[[...path]]/route": "/d/[name]/[[...path]]",
+  "/dashboard/[[...path]]/route": "/dashboard/[[...path]]",
+  "/login/route": "/login",
+  "/logout/route": "/logout",
+  "/page": "/"
+}

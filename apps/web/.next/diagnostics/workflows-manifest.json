@@ -1,0 +1,127 @@
+{
+  "version": "1.0.0",
+  "steps": {
+    "node_modules/.pnpm/@workflow+core@5.9.0_ws@8.23.1/node_modules/@workflow/core/dist/runtime/run.js": {
+      "Run#cancel": {
+        "stepId": "step//@workflow/core/runtime/run@5.9.0//Run#cancel"
+      },
+      "Run#completedAt": {
+        "stepId": "step//@workflow/core/runtime/run@5.9.0//Run#completedAt"
+      },
+      "Run#createdAt": {
+        "stepId": "step//@workflow/core/runtime/run@5.9.0//Run#createdAt"
+      },
+      "Run#delete": {
+        "stepId": "step//@workflow/core/runtime/run@5.9.0//Run#delete"
+      },
+      "Run#exists": {
+        "stepId": "step//@workflow/core/runtime/run@5.9.0//Run#exists"
+      },
+      "Run#getReadable": {
+        "stepId": "step//@workflow/core/runtime/run@5.9.0//Run#getReadable"
+      },
+      "Run#getWritable": {
+        "stepId": "step//@workflow/core/runtime/run@5.9.0//Run#getWritable"
+      },
+      "Run#readReturnValue": {
+        "stepId": "step//@workflow/core/runtime/run@5.9.0//Run#readReturnValue"
+      },
+      "Run#startedAt": {
+        "stepId": "step//@workflow/core/runtime/run@5.9.0//Run#startedAt"
+      },
+      "Run#status": {
+        "stepId": "step//@workflow/core/runtime/run@5.9.0//Run#status"
+      },
+      "Run#wakeUp": {
+        "stepId": "step//@workflow/core/runtime/run@5.9.0//Run#wakeUp"
+      },
+      "Run#workflowName": {
+        "stepId": "step//@workflow/core/runtime/run@5.9.0//Run#workflowName"
+      },
+      "Run.readFinishedRunIds": {
+        "stepId": "step//@workflow/core/runtime/run@5.9.0//Run.readFinishedRunIds"
+      }
+    },
+    "node_modules/.pnpm/@workflow+core@5.9.0_ws@8.23.1/node_modules/@workflow/core/dist/runtime/start.js": {
+      "start": {
+        "stepId": "step//@workflow/core/runtime/start@5.9.0//start"
+      }
+    },
+    "node_modules/.pnpm/workflow@5.9.0_@swc+core@1.15.3_@swc+helpers@0.5.24__@swc+helpers@0.5.24_dotenv@17.4.2__fde620b9f4b93e381b9c591d8f8d487e/node_modules/workflow/dist/internal/builtins.js": {
+      "__builtin_response_array_buffer": {
+        "stepId": "__builtin_response_array_buffer"
+      },
+      "__builtin_response_json": {
+        "stepId": "__builtin_response_json"
+      },
+      "__builtin_response_text": {
+        "stepId": "__builtin_response_text"
+      },
+      "__builtin_set_attributes": {
+        "stepId": "__builtin_set_attributes"
+      }
+    },
+    "workflows/run.ts": {
+      "runStep": {
+        "stepId": "step//./workflows/run//runStep"
+      }
+    }
+  },
+  "workflows": {
+    "workflows/run.ts": {
+      "coreRun": {
+        "workflowId": "workflow//./workflows/run//coreRun",
+        "graph": {
+          "nodes": [
+            {
+              "id": "start",
+              "type": "workflowStart",
+              "data": {
+                "label": "Start: coreRun",
+                "nodeKind": "workflow_start"
+              }
+            },
+            {
+              "id": "node_0",
+              "type": "step",
+              "data": {
+                "label": "runStep",
+                "nodeKind": "step",
+                "stepId": "step//./workflows/run//runStep"
+              }
+            },
+            {
+              "id": "end",
+              "type": "workflowEnd",
+              "data": {
+                "label": "Return",
+                "nodeKind": "workflow_end"
+              }
+            }
+          ],
+          "edges": [
+            {
+              "id": "e_start_node_0",
+              "source": "start",
+              "target": "node_0",
+              "type": "default"
+            },
+            {
+              "id": "e_node_0_end",
+              "source": "node_0",
+              "target": "end",
+              "type": "default"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "classes": {
+    "node_modules/.pnpm/@workflow+core@5.9.0_ws@8.23.1/node_modules/@workflow/core/dist/runtime/run.js": {
+      "Run": {
+        "classId": "class//@workflow/core/runtime/run@5.9.0//Run"
+      }
+    }
+  }
+}

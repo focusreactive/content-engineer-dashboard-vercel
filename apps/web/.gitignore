@@ -1,3 +1,4 @@
-/.swc
-next-env.d.ts
 /.local-plugins
+.output
+.nitro
+/.swc

@@ -1,9 +1,10 @@
 node_modules
 dist
-.next
 .vercel
 .env*
 *.tsbuildinfo
 spikes/**/node_modules
 spikes/
 !.env.example
+.output
+.nitro

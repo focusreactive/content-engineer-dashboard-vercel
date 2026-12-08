@@ -5,11 +5,9 @@
  * In a sandbox: `installPythonCore` writes the archive, installs a pinned uv and the locked dependencies
  * (`uv sync --frozen`); `runCore` runs a `content-engineer` command with an argument list (no shell).
  *
- * Next.js on Vercel: the archive is read at run time from the package folder in node_modules (found from the app's
- * folder, `packageDir`), so it must be in the function's files:
- * `outputFileTracingIncludes: { "/**": ["./node_modules/@focusreactive/content-engineer-core/python/**"] }`.
- * Let Next.js bundle the package itself (no `serverExternalPackages`): loaded unbundled, @vercel/sandbox's
- * dependency @vercel/drives require()s an ES module (@workflow/serde), which the function's Node refuses.
+ * On Vercel: the archive is read at run time from the package folder in node_modules (found from the server's
+ * folder, `packageDir`), so the whole package must be in the function's files: the template's nitro.config.ts lists
+ * it in `traceDeps` with a `*` (copy every file of the package).
  */
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -38,7 +36,7 @@ export interface PythonCoreManifest {
 export const UV_VERSION = "0.13.10";
 
 /**
- * The installed package's folder (with `python/` and `vendor/`). Bundlers (Next.js, the Workflow step builder) move
+ * The installed package's folder (with `python/` and `vendor/`). Bundlers (Nitro, the Workflow step builder) move
  * this module, so `import.meta.url` is not trusted first: `CE_PACKAGE_DIR`, then the installed package seen from the
  * working folder (a Vercel function runs in its own folder with the traced node_modules), then next to this module.
  */

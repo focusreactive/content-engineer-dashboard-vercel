@@ -5,6 +5,14 @@
 
 ## Unreleased
 
+The project's server is Fastify instead of Next.js (no pages were ever rendered; Next.js only held one-line routes).
+`@focusreactive/content-engineer-core/fastify`: `contentEngineerRoutes(ce)` mounts every route (API, MCP, plugins,
+dashboards, sign-in, runs; `/` opens the dashboard) as one Fastify plugin, `coreRoutes` lists them. The template
+builds with Nitro (`nitro.config.ts`, module `workflow/nitro`, as in Vercel Workflow's Fastify guide), which also
+copies the core package and the project's files (settings, `dashboards/`, `plugins/`) into the function.
+`contentEngineer({ after })` is optional (default: `waitUntil` of @vercel/functions); `projectDir` / `CE_PROJECT_DIR`
+says where the settings file and `dashboards/` are. The peer dependency on `next` is gone.
+
 `CE_DASHBOARD_PASSWORD` (optional, at least 8 characters): a simple shared password for the dashboards until
 Google sign-in; it opens the dashboards and their data, never runs, and changing it signs everyone out. The sign-in
 page asks for "Password or API key".

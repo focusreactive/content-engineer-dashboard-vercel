@@ -52,9 +52,9 @@ async function loadVendor(site: string | undefined): Promise<Vendor> {
     try { siteName = new URL(site).hostname.replace(/^www\./, ""); } catch { /* not a URL: keep it */ }
     (globalThis as { __CONTENT_ENGINEER__?: unknown }).__CONTENT_ENGINEER__ = { site, siteName };
   }
-  // A runtime import of a file next to the package. Bundlers (Turbopack in a monorepo, where the package is linked,
-  // not in node_modules) replace `import()` with their own loader, which cannot load a file it did not bundle; a
-  // function built at run time is out of their sight.
+  // A runtime import of a file next to the package. Bundlers (Rollup in Nitro, the Workflow builder) may replace
+  // `import()` with their own loader, which cannot load a file it did not bundle; a function built at run time is
+  // out of their sight.
   const url = pathToFileURL(join(packageDir(), "vendor", "data.mjs")).href;
   const nativeImport = new Function("u", "return import(u)") as (u: string) => Promise<unknown>;
   try {

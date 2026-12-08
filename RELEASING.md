@@ -12,7 +12,7 @@ Breaking (needs an upgrade note):
 - a data function (REST path, MCP tool, `DataApi`) changes its name, an input or the shape of its answer;
 - the packed Python core moves to a version that breaks core plugin folders (`plugin.json` `core` range,
   `register(api)` of the MCP plugin API);
-- an env variable, route, `config.json` setting or `next.config.ts` / `vercel.json` entry a project relies on is
+- an env variable, route, `config.json` setting or `nitro.config.ts` / `server.ts` / `vercel.json` entry a project relies on is
   renamed or removed.
 
 Not breaking: additions (a new function, an optional field, a new route), fixes, a Python core update within the

@@ -6,7 +6,7 @@ description: Update a content-engineer server project (Vercel) to a new @focusre
 # Upgrade @focusreactive/content-engineer-core in a server project
 
 The project is a small repo: `package.json` (core and plugin packages), `plugins.ts` (the plugin list), the project's
-own plugins (usually `plugins/`), `next.config.ts`, `vercel.json`. Only the project's own files change here; the data
+own plugins (usually `plugins/`), `server.ts`, `nitro.config.ts`, `vercel.json`. Only the project's own files change here; the data
 in the Blob store is never touched by an upgrade.
 
 ## 1. Versions

@@ -33,18 +33,18 @@ export function templatePackage(pkg, version) {
   const out = structuredClone(pkg);
   out.name = "content-engineer-project";
   out.dependencies[CORE] = `^${version}`;
-  out.scripts = { dev: "next dev", build: "next build", typecheck: "tsc --noEmit" };
+  out.scripts = { dev: "nitro dev", build: "nitro build", typecheck: "tsc --noEmit" };
   out.engines = { node: ">=20" };
   return out;
 }
 
 const GITIGNORE = `node_modules
-.next
+.output
+.nitro
 .vercel
 .env*
 !.env.example
 *.tsbuildinfo
-next-env.d.ts
 `;
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

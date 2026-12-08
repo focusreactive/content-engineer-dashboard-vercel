@@ -20,6 +20,7 @@ the project's own plugins in a folder, `.env.local` for local work. Updating = b
 | Collection + analysis | **The Python core, unchanged, runs in Vercel Sandbox** (no TypeScript rewrite) | meeting; checked 0.10 |
 | Storage | Vercel persistent storage instead of a git repo: **Vercel Blob** (functions read it directly). Sandbox Drives are an option for the Python working copy | meeting; 0.2, 0.3 |
 | Long runs | Vercel Workflow (`"use workflow"`/`"use step"`), as in focusreactive.com-front | 0.4 |
+| Server framework | **Fastify** (built by Nitro for Vercel, as in Workflow's Fastify guide), not Next.js: no pages, only routes. Next.js was dropped on 2026-12-08 (manager's review) | 2026-12-08 |
 | REST API | One set of data functions, served as REST API (key) and MCP; the dashboard uses the REST API | meeting |
 | Dashboard | Two versions: **static** (today's, stays) and **dynamic SPA** over the REST API; TanStack Router, all filters in the URL; per-user saved settings dropped | meeting |
 | Access | **Google sign-in with a domain allow-list**; empty list = nobody gets in; option "no sign-in" for those who protect it their own way | meeting |

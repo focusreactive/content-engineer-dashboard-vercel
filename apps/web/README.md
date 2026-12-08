@@ -13,8 +13,10 @@ else comes from the npm package `@focusreactive/content-engineer-core`; updating
 | `plugins.ts` | Server plugins (Slack, extra data functions, …) |
 | `plugins/` | Plugins of this project only |
 | `dashboards/<name>/` | Your own dashboards, served at `/d/<name>/`; `.access` narrows who sees one |
+| `server.ts` | The server: Fastify with every route from the package (API, MCP, plugins, dashboards, sign-in, runs); add your own routes here |
+| `nitro.config.ts` | Build for Vercel (Nitro builds the Fastify server and compiles the workflows); packages read at run time |
 | `vercel.json` | The weekly schedule (Monday 06:00 UTC) |
-| `app/`, `content-engineer.ts`, `workflows/` | One-line routes into the package. Do not change them; an update may replace them |
+| `content-engineer.ts`, `workflows/` | Wiring into the package. Do not change them; an update may replace them |
 
 ## Set up
 

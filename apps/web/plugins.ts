@@ -12,8 +12,8 @@
  *   workspacePlugin("@focusreactive/content-engineer-mcp-pro")   // a package
  *   workspacePlugin("./plugins/our-cms")                        // a folder of this repo
  *
- * Their files are read at run time, so a package's folder must be in `outputFileTracingIncludes` (next.config.ts);
- * `./plugins/**` is already there.
+ * Their files are read at run time, so a package must be in `PACKAGES` of nitro.config.ts (copied whole into the
+ * server); `./plugins` is already copied.
  */
 import type { ServerPlugin } from "@focusreactive/content-engineer-core";
 

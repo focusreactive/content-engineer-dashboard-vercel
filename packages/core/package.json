@@ -21,6 +21,10 @@
       "types": "./dist/server/index.d.ts",
       "default": "./dist/server/index.js"
     },
+    "./fastify": {
+      "types": "./dist/fastify.d.ts",
+      "default": "./dist/fastify.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -47,22 +51,29 @@
     "@vercel/blob": "2.9.0",
     "@vercel/sandbox": "5.2.0",
     "@modelcontextprotocol/server": "2.4.0",
-    "mcp-handler": "2.5.0"
+    "mcp-handler": "2.5.0",
+    "@vercel/functions": "3.12.2"
   },
   "devDependencies": {
     "typescript": "5.9.3",
     "vitest": "4.1.12",
-    "@types/node": "24.10.0"
+    "@types/node": "24.10.0",
+    "fastify": "5.12.8"
   },
   "bin": {
     "content-engineer-upgrade": "bin/content-engineer-upgrade.mjs",
     "content-engineer-push": "bin/content-engineer-push.mjs"
   },
   "peerDependencies": {
-    "next": ">=16"
+    "fastify": ">=5"
   },
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "peerDependenciesMeta": {
+    "fastify": {
+      "optional": true
+    }
   }
 }

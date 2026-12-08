@@ -1,11 +1,12 @@
 /**
- * The whole server of a content-engineer project, as route handlers. A project's Next.js app holds only one-line
- * routes that hand each request to these, so an update of this package updates every route:
+ * The whole server of a content-engineer project, as web-standard handlers (Request → Response). The project's
+ * server (Fastify, see `@focusreactive/content-engineer-core/fastify`) mounts them all at once, so an update of this
+ * package updates every route:
  *
  *   // content-engineer.ts
- *   export const ce = contentEngineer({ plugins, launch, after });
- *   // app/api/runs/route.ts
- *   export const GET = ce.runs.GET, POST = ce.runs.POST;
+ *   export const ce = contentEngineer({ plugins, launch });
+ *   // server.ts
+ *   await app.register(contentEngineerRoutes(ce));
  *
  * `launch` starts the run workflow: the workflow file stays in the project, because the workflow compiler only
  * transforms the app's own files (see the template's workflows/run.ts).
@@ -13,6 +14,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { waitUntil } from "@vercel/functions";
 import { dashboardFile, folderFile } from "../dashboard.js";
 import { DataApi, DataError, dataInstructions, imageOf, toCsv } from "../data/index.js";
 import { afterRun, checkPlugins, pluginFolders, pluginRoute, type DataCall, type PluginContext, type ServerPlugin } from "../plugins.js";
@@ -42,8 +44,16 @@ export interface ServerOptions {
   plugins: ServerPlugin[];
   /** Starts the run workflow for a queued run (the project's workflows/run.ts). */
   launch(job: Job, trigger: string, id: string): Promise<void>;
-  /** Next.js `after` (from next/server): work that goes on after the response (plugins such as Slack). */
-  after(task: () => unknown): void;
+  /**
+   * Work that goes on after the response (plugins such as Slack). Default: `waitUntil` of @vercel/functions, which
+   * keeps the function alive until it is done.
+   */
+  after?(task: () => unknown): void;
+  /**
+   * The project's folder at run time: its settings file and `dashboards/`. Default: CE_PROJECT_DIR, else the
+   * working directory.
+   */
+  projectDir?: string;
   env?: Env;
   /**
    * The project's settings, same format as the workspace's config.json. Default: the file
@@ -53,7 +63,7 @@ export interface ServerOptions {
   settings?: unknown;
   /** Where the data lives; default: the Vercel Blob store (storeFromEnv). */
   store?: Store;
-  /** The project's own dashboards (`dashboards/<name>/`); default: ./dashboards of the app. */
+  /** The project's own dashboards (`dashboards/<name>/`); default: `dashboards/` of the project folder. */
   dashboardsDir?: string;
 }
 
@@ -112,11 +122,11 @@ export function openapiDoc(tools: { name: string; title?: string; description?: 
 
 export const SETTINGS_FILE = "content-engineer.config.json";
 
-/** The app's settings file, if there is one (next.config.ts traces it: outputFileTracingIncludes). */
-async function settingsFile(): Promise<unknown> {
+/** The project's settings file, if there is one (the build copies it into the function: see the template). */
+async function settingsFile(dir: string): Promise<unknown> {
   let text: string;
   try {
-    text = await readFile(join(/* turbopackIgnore: true */ process.cwd(), SETTINGS_FILE), "utf8");
+    text = await readFile(join(dir, SETTINGS_FILE), "utf8");
   } catch {
     return undefined;
   }
@@ -129,6 +139,9 @@ async function settingsFile(): Promise<unknown> {
 
 export function contentEngineer(o: ServerOptions): ContentEngineerServer {
   const env = o.env ?? process.env;
+  const projectDir = o.projectDir ?? env.CE_PROJECT_DIR ?? process.cwd();
+  // after the response: on Vercel `waitUntil` keeps the function alive; the task starts once the handler is done
+  const after = o.after ?? ((task: () => unknown) => waitUntil(new Promise((r) => setImmediate(r)).then(task)));
   const pluginMap = checkPlugins(o.plugins);
   const store = (): Store => o.store ?? storeFromEnv(env);
   let api: DataApi | undefined;
@@ -146,7 +159,7 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
   process.env.CONTENT_ENGINEER_DASHBOARD_URL ??= env.CONTENT_ENGINEER_DASHBOARD_URL ?? `${originOf()}/dashboard/`
 
   async function startRun(job: Job, trigger: string): Promise<RunRecord> {
-    const settings = o.settings !== undefined ? o.settings : await settingsFile();
+    const settings = o.settings !== undefined ? o.settings : await settingsFile(projectDir);
     if (settings !== undefined) {
       const problems = await Workspace.saveConfig(store(), settings);
       if (problems.length) throw new SettingsError(problems);
@@ -160,7 +173,7 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
   type CallScope = Pick<DataCall, "surface" | "plugin" | "client" | "viewer"> & { waitUntil(p: Promise<unknown>): void; origin: string };
   const callScope = new AsyncLocalStorage<CallScope>();
   const watchers = [...pluginMap.values()].filter((p) => p.onDataCall);
-  const later = (p: Promise<unknown>) => o.after(() => p.catch((e) => console.error("plugin work failed", e)));
+  const later = (p: Promise<unknown>) => after(() => p.catch((e) => console.error("plugin work failed", e)));
   // (REST and MCP scopes start onDataCall themselves with `after`; `waitUntil` there is for the watchers' own work)
   const clientOf = (req: Request) => (req.headers.get("x-api-client")?.trim() || req.headers.get("user-agent")?.trim() || "unknown").slice(0, 120);
 
@@ -177,7 +190,7 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
         .catch((e) => console.error(`plugin ${p.id} onDataCall failed`, e))));
       // REST / MCP: once the response is sent; a plugin's call: with the plugin's own work (it may answer later)
       if (s.surface === "plugin") waitUntil(tell());
-      else o.after(tell);
+      else after(tell);
     };
     try {
       const out = await d.call(name, args);
@@ -462,9 +475,8 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
         if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(name)) return new Response("not found", { status: 404 });
         if (url.pathname === `/d/${name}`) return Response.redirect(new URL(`/d/${name}/${url.search}`, url), 308);
         const rel = path.join("/") + (url.pathname.endsWith("/") && path.length ? "/" : "");
-        // read at run time from the deployment's files (next.config.ts outputFileTracingIncludes: ./dashboards/**),
-        // not traced from here: a computed path would make the bundler trace the whole project
-        const dir = join(/* turbopackIgnore: true */ o.dashboardsDir ?? join(/* turbopackIgnore: true */ process.cwd(), "dashboards"), name);
+        // read at run time from the deployment's files (the build copies dashboards/ into the function)
+        const dir = join(o.dashboardsDir ?? join(projectDir, "dashboards"), name);
         const access = await readFile(join(dir, ".access"), "utf8").then(parseAccessList, () => null);
         if (!viewer(req, [access], env)) return signInFirst(req, rel, env);
         return folderFile(dir, rel, req);

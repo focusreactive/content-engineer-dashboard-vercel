@@ -1,0 +1,3 @@
+{
+  "/dashboard/[[...path]]/route": "app/dashboard/[[...path]]/route.js"
+}
