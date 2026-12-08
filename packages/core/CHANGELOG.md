@@ -13,6 +13,8 @@ copies the core package and the project's files (settings, `dashboards/`, `plugi
 `contentEngineer({ after })` is optional (default: `waitUntil` of @vercel/functions); `projectDir` / `CE_PROJECT_DIR`
 says where the settings file and `dashboards/` are. The peer dependency on `next` is gone.
 
+Python core v0.2.18: the dashboard routes with TanStack Router (same addresses; old and share links still open).
+
 `CE_DASHBOARD_PASSWORD` (optional, at least 8 characters): a simple shared password for the dashboards until
 Google sign-in; it opens the dashboards and their data, never runs, and changing it signs everyone out. The sign-in
 page asks for "Password or API key".
