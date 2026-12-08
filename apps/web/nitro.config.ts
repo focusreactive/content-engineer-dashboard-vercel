@@ -4,14 +4,20 @@
  */
 import { cp, lstat, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { defineNitroConfig } from "nitro/config";
 
-/** Packages whose files are read at run time, copied whole: the core (Python archive, data functions) and any
- * core plugin package listed with `workspacePlugin` in plugins.ts, e.g. "@focusreactive/content-engineer-mcp-pro*". */
-const PACKAGES = ["@focusreactive/content-engineer-core*"];
+/** Core plugin packages listed with `workspacePlugin` in plugins.ts (read at run time, copied whole), e.g.
+ * "@focusreactive/content-engineer-mcp-pro*". */
+const PLUGIN_PACKAGES: string[] = [];
 /** This project's files read at run time: copied next to the server, in every function of the build. */
 const PROJECT_FILES = ["content-engineer.config.json", "dashboards", "plugins"];
+/** The core's code is bundled (its Sandbox client must be: unbundled, a dependency require()s an ES module);
+ * only the files it reads at run time are copied: the Python archive and the data functions. */
+const CORE = "@focusreactive/content-engineer-core";
+const CORE_FILES = ["package.json", "python", "vendor"];
+const coreDir = dirname(createRequire(join(process.cwd(), "_.js")).resolve(`${CORE}/package.json`));
 
 /** The server's folder and, on Vercel, every other function folder (`*.func`, e.g. the workflow's own function,
  * which the Vercel preset copies from the server before this hook runs). Symlinked functions share the server's. */
@@ -34,13 +40,14 @@ export default defineNitroConfig({
   modules: ["workflow/nitro"],
   vercel: { entryFormat: "node", functions: { maxDuration: 800 } },
   routes: { "/**": { handler: "./server.ts", format: "node" } },
-  traceDeps: PACKAGES,
+  traceDeps: PLUGIN_PACKAGES,
   hooks: {
     // at the end of the build ("close"), after the Vercel preset has written every function folder
     compiled(nitro) {
       nitro.hooks.hookOnce("close", async () => {
         for (const dir of await functionDirs(nitro.options.output.serverDir)) {
           for (const f of PROJECT_FILES) if (existsSync(f)) await cp(f, join(dir, f), { recursive: true });
+          for (const f of CORE_FILES) await cp(join(coreDir, f), join(dir, "node_modules", CORE, f), { recursive: true });
         }
       });
     },

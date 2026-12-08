@@ -34,7 +34,7 @@ export function templatePackage(pkg, version) {
   out.name = "content-engineer-project";
   out.dependencies[CORE] = `^${version}`;
   out.scripts = { dev: "nitro dev", build: "nitro build", typecheck: "tsc --noEmit" };
-  out.engines = { node: ">=20" };
+  out.engines = { node: "24.x" }; // the Vercel runtime the server is built for (see nitro.config.ts)
   return out;
 }
 
