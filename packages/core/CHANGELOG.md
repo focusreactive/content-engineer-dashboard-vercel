@@ -48,6 +48,9 @@ Python core v0.2.22: the dashboard is built on Tailwind CSS v4 and shadcn/ui (bu
 drop-down lists, popovers, chart tooltips) in the dashboard's own colours; screens look as before. 503 KB of JavaScript
 up front (169 KB gzipped). The tables' CSS class `grid` is now `data-grid`.
 
+Python core v0.2.24: the dashboard footer shows the content-engineer version and when it was built; opened as a
+file, the static dashboard says to use a web server.
+
 Python core v0.2.23: ⓘ explanations open by keyboard and with a tap on a phone; the page search has `/` and ⌘K and
 a fuzzy match; the dashboard's theme is one file, shipped as `theme.css` (above).
 
