@@ -5,6 +5,10 @@
 
 ## Unreleased
 
+## 0.1.1
+
+README for the package page on GitHub Packages: what it is, the `.npmrc` and token to install it, updates, licence.
+
 ## 0.1.0
 
 First release, on GitHub Packages (`@focusreactive:registry=https://npm.pkg.github.com`; installing needs a GitHub
