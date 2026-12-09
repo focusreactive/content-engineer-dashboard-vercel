@@ -29,7 +29,7 @@ export interface PluginContext {
   data: DataApi;
   /** The host's env (keys of the plugin's own, e.g. SLACK_BOT_TOKEN). */
   env: Record<string, string | undefined>;
-  /** The Ahrefs / Otterly sign-ins (status, expiry), or null when CE_SECRET is not set. */
+  /** The Otterly sign-in (status, expiry), or null when CE_SECRET is not set. (Ahrefs: API key only.) */
   connections: Connections | null;
   /** `config.json` (the plugin's settings are in `plugins.<id>`). */
   config(): Promise<Record<string, unknown>>;

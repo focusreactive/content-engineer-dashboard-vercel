@@ -5,6 +5,15 @@
 
 ## Unreleased
 
+## 0.1.2
+
+Ahrefs on a server goes through the Ahrefs API with `AHREFS_API_KEY`, never through the Ahrefs MCP server. Ahrefs'
+terms allow its MCP only in supported AI tools and forbid it from scripts and servers
+(https://docs.ahrefs.com/mcp/docs/introduction, "Terms of use"). The server answers planned Ahrefs calls (a week in
+mode "agent", the recheck) with the API (`mcp/ahrefs.ts`: tool `site-explorer-organic-keywords` → GET
+`/v3/site-explorer/organic-keywords`, same parameters); `SERVICES` has no `ahrefs` any more, so an Ahrefs MCP
+sign-in in the store is no longer used. Without `AHREFS_API_KEY` Ahrefs calls stay open. Otterly is unchanged.
+
 ## 0.1.1
 
 README for the package page on GitHub Packages: what it is, the `.npmrc` and token to install it, updates, licence.

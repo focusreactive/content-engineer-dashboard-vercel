@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { McpClient, inboxPath, parseCalls, runAnsweringCalls, serviceOf } from "../src/index.js";
+import { McpClient, SERVICES, ahrefsApiAnswerer, ahrefsApiPath, inboxPath, isAhrefsCall, parseCalls, runAnsweringCalls, serviceOf } from "../src/index.js";
+import { hostAnswerer } from "../src/vercel.js";
 
 // A real line printed by the Python core (calls.print_pending).
 const OUT = `PENDING 3 calls. For each CALL line, call the MCP tool …
@@ -90,5 +91,36 @@ describe("MCP client", () => {
     expect(seen[0]!.auth).toBe("Bearer tok");
     const gone = new McpClient("https://mcp.example/mcp", "old", (async () => new Response("", { status: 401 })) as unknown as typeof fetch);
     await expect(gone.callTool("t", {})).rejects.toThrow(/connect the service again/);
+  });
+});
+
+describe("Ahrefs through the API (never its MCP on a server)", () => {
+  const call = parseCalls(OUT)[1]!; // server=ahrefs tool=site-explorer-organic-keywords
+  const otterly = parseCalls(OUT)[0]!;
+
+  it("maps the tool to the API path and sends the key; errors hide the key", async () => {
+    expect(ahrefsApiPath("rank-tracker-competitors-stats")).toBe("rank-tracker/competitors-stats");
+    expect(ahrefsApiPath("doc")).toBeNull();
+    const seen: { url: string; auth: string | null }[] = [];
+    const ok = (async (u: string, init: RequestInit) => {
+      seen.push({ url: u, auth: new Headers(init.headers).get("authorization") });
+      return new Response('{"keywords":[]}');
+    }) as unknown as typeof fetch;
+    expect(await ahrefsApiAnswerer("key-123", ok)(call)).toBe('{"keywords":[]}');
+    expect(seen[0]!.url).toBe("https://api.ahrefs.com/v3/site-explorer/organic-keywords?target=example.com&country=us&select=keyword%2Cvolume");
+    expect(seen[0]!.auth).toBe("Bearer key-123");
+    const bad = (async () => new Response("bad key key-123", { status: 403 })) as unknown as typeof fetch;
+    const err = await ahrefsApiAnswerer("key-123", bad)(call);
+    expect(err).toMatch(/^Error: Ahrefs API site-explorer\/organic-keywords: HTTP 403/);
+    expect(err).not.toContain("key-123");
+  });
+
+  it("the host sends Ahrefs calls to the API, never to an MCP sign-in", async () => {
+    expect(SERVICES).not.toHaveProperty("ahrefs");
+    expect(hostAnswerer(null, {})).toBeUndefined();
+    const noKey = hostAnswerer({ get: async () => ({ accessToken: "t" }) } as never, {})!;
+    expect(await noKey(call)).toBeNull(); // no AHREFS_API_KEY: stays open, even with sign-ins
+    expect(isAhrefsCall(call)).toBe(true);
+    expect(isAhrefsCall(otterly)).toBe(false);
   });
 });

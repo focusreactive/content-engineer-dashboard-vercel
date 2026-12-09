@@ -1,7 +1,7 @@
 /**
  * Where a run's sandbox may connect (`networkPolicy` of `@vercel/sandbox`): installing the core, the data sources the
- * core calls itself, and the client's site (pages, sitemap). Ahrefs MCP / Otterly calls are made by the host, not
- * the sandbox. Plugins that fetch elsewhere add their hosts (`extra`).
+ * core calls itself, and the client's site (pages, sitemap). Planned calls (Otterly MCP, Ahrefs API) are made by
+ * the host, not the sandbox. Plugins that fetch elsewhere add their hosts (`extra`).
  */
 export const INSTALL_HOSTS = ["astral.sh", "releases.astral.sh", "*.astral.sh", "github.com", "*.githubusercontent.com", "pypi.org", "files.pythonhosted.org"];
 export const SOURCE_HOSTS = ["*.googleapis.com", "ssl.bing.com", "api.ahrefs.com"];

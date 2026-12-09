@@ -1,10 +1,10 @@
 /**
- * The Vercel host: Blob for the store, Sandbox for runs, the MCP sign-ins for planned calls.
+ * The Vercel host: Blob for the store, Sandbox for runs, the Otterly MCP sign-in and the Ahrefs API key for planned calls.
  *
  * Env:
  * - `BLOB_READ_WRITE_TOKEN` or the project's OIDC (Deploy button: `BLOB_STORE_ID`): the Blob store.
  * - `CE_STORE_PREFIX` (optional): a folder inside the Blob store for this workspace.
- * - `CE_SECRET`: encrypts the Ahrefs/Otterly sign-ins in the store.
+ * - `CE_SECRET`: encrypts the Otterly sign-in in the store.
  * - `CE_NETWORK_ALLOW` (optional): extra hosts the run sandbox may reach (plugins), comma-separated.
  * - `CE_ORIGIN` (optional): the app's public address, for the Bing key proxy; default: the production domain.
  * - `GSC_SA_B64` / `BING_API_KEY` / `AHREFS_API_KEY`: data source keys; they stay here (runner/keys.ts).
@@ -13,6 +13,7 @@
  * - Sandbox auth: the deployment's OIDC on Vercel; elsewhere `VERCEL_TOKEN` + `VERCEL_TEAM_ID` + `VERCEL_PROJECT_ID`.
  */
 import { forwardBing, type AllowList } from "./runner/keys.js";
+import { ahrefsApiAnswerer, isAhrefsCall } from "./mcp/ahrefs.js";
 import { McpClient } from "./mcp/client.js";
 import { serviceOf, type PlannedCall } from "./mcp/calls.js";
 import { Connections, SERVICES } from "./mcp/oauth.js";
@@ -54,6 +55,20 @@ export function mcpAnswerer(conns: Connections) {
   };
 }
 
+/**
+ * Planned calls on a server: Ahrefs through the API with `AHREFS_API_KEY` (never its MCP: Ahrefs' terms, mcp/ahrefs.ts),
+ * the rest through the MCP sign-ins. Null: the call stays open.
+ */
+export function hostAnswerer(conns: Connections | null, env: Env = process.env) {
+  const mcp = conns ? mcpAnswerer(conns) : null;
+  const ahrefs = env.AHREFS_API_KEY ? ahrefsApiAnswerer(env.AHREFS_API_KEY) : null;
+  if (!mcp && !ahrefs) return undefined;
+  return async (call: PlannedCall): Promise<string | null> => {
+    if (isAhrefsCall(call)) return ahrefs ? ahrefs(call) : null;
+    return mcp ? mcp(call) : null;
+  };
+}
+
 export async function vercelSandbox(o: { allow: AllowList; timeoutMs: number; vcpus: number }, env: Env = process.env): Promise<RunnerSandbox> {
   const { Sandbox } = await import("@vercel/sandbox");
   const creds = env.VERCEL_TOKEN && env.VERCEL_TEAM_ID && env.VERCEL_PROJECT_ID
@@ -69,7 +84,7 @@ export function vercelRunnerDeps(env: Env = process.env, store: Store = storeFro
     store,
     env,
     createSandbox: (o) => vercelSandbox(o, env),
-    answer: conns ? mcpAnswerer(conns) : undefined,
+    answer: hostAnswerer(conns, env),
     keys: "proxy",
     origin: originFromEnv(env),
     network: (env.CE_NETWORK_ALLOW ?? "").split(",").map((s) => s.trim()).filter(Boolean),

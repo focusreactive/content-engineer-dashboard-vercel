@@ -1,7 +1,7 @@
 /**
  * One run of a core job on a server: lock the workspace, start a sandbox (network allow-list), copy the workspace in,
- * install the packed Python core, run the job (answering planned calls through the host's MCP connections), copy
- * the changes back, stop the sandbox. Every run leaves a record in the store (`runs/<id>.json`).
+ * install the packed Python core, run the job (answering planned calls through the host: Otterly MCP sign-in,
+ * Ahrefs API key), copy the changes back, stop the sandbox. Every run leaves a record in the store (`runs/<id>.json`).
  *
  * Keys: only the core's known key variables (`SECRET_ENV`) and the ones plugin folders declare (plugin.json `keys`)
  * are passed to the sandbox, from the host's env; their values are masked in the logs and records. With proxy keys

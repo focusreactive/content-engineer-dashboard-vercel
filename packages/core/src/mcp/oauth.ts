@@ -1,5 +1,5 @@
 /**
- * The server as an MCP client of a third-party service (Otterly, Ahrefs…), signed in with the person's own account,
+ * The server as an MCP client of a third-party service (Otterly), signed in with the person's own account,
  * the way Claude Code does it: OAuth 2.1 with PKCE and dynamic client registration. No API key or admin needed.
  * Sign-ins are kept encrypted in the store (`connections/<service>.json`), never shown or logged.
  */
@@ -11,7 +11,7 @@ export interface ServiceDef { id: string; mcpUrl: string; scope?: string }
 
 export const SERVICES: Record<string, ServiceDef> = {
   otterly: { id: "otterly", mcpUrl: "https://data.otterly.ai/mcp" },
-  ahrefs: { id: "ahrefs", mcpUrl: "https://api.ahrefs.com/mcp/mcp", scope: "apiv3-mcp" },
+  // No Ahrefs: its terms allow the Ahrefs MCP only in AI tools, not from servers; a server uses the API key (mcp/ahrefs.ts).
 };
 
 interface Client { client_id: string }

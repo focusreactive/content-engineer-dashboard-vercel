@@ -47,11 +47,10 @@ together with `ce-spike-template` (repo + project) and `@focusreactive/ce-spike-
 - [x] 0.4 Steps: a self-calling route stops after 5 hops (recursion guard) → **Vercel Workflow**: 30 steps < 90 s;
       3 × 400 s steps ran fine.
 - [x] 0.5 Slack over HTTP (Events API, signature check, reply from a Workflow step): works in the user's test Slack.
-- [~] 0.6 Ahrefs from the server: no API key available to us (needs an Ahrefs admin). Server as an MCP client
-      with the person's own sign-in (OAuth + PKCE + dynamic registration, like Claude Code): registration works,
-      but after "Allow" (workspace FocusReactive) Ahrefs's own page shows "Something went wrong" (Request id
-      H000000000005240), also without the `resource` parameter and with a fresh client. **Blocked (user: postpone)**:
-      ask Ahrefs support with that id, or an API key from an Ahrefs admin.
+- [x] 0.6 Ahrefs from the server: **API key only** (`AHREFS_API_KEY`; FR's key since 2026-12-09). Ahrefs' terms
+      forbid its MCP server from scripts and servers ("not a general-purpose programmatic API", docs.ahrefs.com/mcp,
+      Terms of use), so the server-side Ahrefs MCP sign-in was dropped (it never worked anyway: "Something went
+      wrong" after "Allow"). The server answers planned Ahrefs calls through the API (`mcp/ahrefs.ts`).
 - [x] 0.7 Otterly from the server via its MCP with the person's own sign-in: works (get_account_info from Vercel).
       Sign-in lasts **30 days, no refresh token** → reconnect monthly; warn in Slack before it expires.
       API keys (`data.otterly.ai/v1`) need an Otterly admin.
@@ -425,4 +424,4 @@ Vercel-only parts sit behind small interfaces, so another host needs an adapter,
 
 - AI Overviews / Bing reports need a signed-in Chrome: local version only for now.
 - Vercel Hobby is non-commercial: companies need Pro.
-- Otterly sign-in must be renewed every 30 days (0.7); Ahrefs server sign-in not working yet (0.6).
+- Otterly sign-in must be renewed every 30 days (0.7); Ahrefs on a server needs an API key (0.6).
