@@ -63,6 +63,9 @@ export const NPMRC = `@focusreactive:registry=https://npm.pkg.github.com
  * Dependabot: every day, new versions of the core and of @focusreactive plugins, in one pull request (so they never
  * go live out of step). It reads GitHub Packages with the Dependabot secret GH_PKG_TOKEN (Settings → Secrets and
  * variables → Dependabot).
+ * Cooldown (decided 2026-12-09, RELEASING.md "Cooldown"): a version reaches client projects only after it has been
+ * out for 1 day (patch), 3 days (minor: breaking while 0.x) or 7 days (major); FocusReactive's own project has none,
+ * so it gets every release first. Without a `cooldown` entry Dependabot waits 3 days for everything.
  */
 export const DEPENDABOT = `version: 2
 registries:
@@ -84,6 +87,11 @@ updates:
       content-engineer:
         patterns:
           - "@focusreactive/*"
+    cooldown:
+      default-days: 1
+      semver-patch-days: 1
+      semver-minor-days: 3
+      semver-major-days: 7
 `;
 
 /**

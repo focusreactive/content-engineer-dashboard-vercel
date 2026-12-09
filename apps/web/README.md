@@ -123,7 +123,8 @@ Updates come by themselves once, after setting up, you do two things in your Git
    repositories; without it a patch release merges at once instead of waiting for the build).
 
 Then every day Dependabot (`.github/dependabot.yml`) looks for new versions of the core and the `@focusreactive`
-plugins and opens one pull request for all of them; GitHub emails you about it. A patch release (0.4.1 → 0.4.2)
+plugins and opens one pull request for all of them; GitHub emails you about it. It offers a version once it has
+been out for 1 day (patch), 3 days (minor) or 7 days (major): `cooldown` in `.github/dependabot.yml`. A patch release (0.4.1 → 0.4.2)
 merges itself (`.github/workflows/dependabot-auto-merge.yml`) and Vercel deploys it. A release that may change
 something (0.4.x → 0.5.0) waits for you to merge it. To make auto-merge wait for Vercel's build, add a branch rule
 for `main` that requires the Vercel check. Without Dependabot: `npm update @focusreactive/content-engineer-core`,

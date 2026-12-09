@@ -19,6 +19,19 @@ Not breaking: additions (a new function, an optional field, a new route), fixes,
 same plugin API. While the version is 0.x, a breaking release raises the minor version (0.3.4 → 0.4.0), anything else
 the patch.
 
+## Cooldown: when projects get a release
+
+Decided 2026-12-09. Dependabot waits before it offers a new version (its default: 3 days for every version; set per
+repository in `.github/dependabot.yml`, key `cooldown`, 1–90 days; it never delays security updates).
+
+- **FocusReactive's project** (content-marketing-api): no wait for `@focusreactive/*` (`cooldown: exclude`). It gets
+  every release the next morning (Dependabot checks at 05:00 UTC) and is where a bad release shows first.
+- **Client projects** (the template, `scripts/export-template.mjs`): patch 1 day (merges itself, so a bad patch seen
+  on our project can be replaced before clients get it), minor 3 days (breaking while 0.x; waits for a person anyway;
+  time to try the upgrade note on our project), major 7 days. A client gets a patch one to two days after release.
+
+To change it: edit `cooldown` in the template export and in content-marketing-api, then this section.
+
 ## Steps
 
 1. **Python core**: tag the release in content-engineer-dashboard first, then
