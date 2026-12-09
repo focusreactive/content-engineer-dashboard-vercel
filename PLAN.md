@@ -313,9 +313,11 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       (`ci.yml`) and `release-core.yml` (tag `core-v*` → checks → npm publish). `scripts/export-template.mjs` writes
       the template repo (core from npm, Deploy button with a Blob store and the required variables); checked: the
       exported template installs a packed core and builds on its own, tracing the Python archive.
-      To do: first release 0.1.0; the repo focusreactive/content-engineer-template (private until the package is
-      public); FR's project from GitHub Packages instead of vendor/ files; check Dependabot opens a real PR (4.3).
-- [ ] 4.3 Renovate/Dependabot in the template; one real update via pull request → redeploy.
+      Done too: releases 0.1.0 and 0.1.1; repo focusreactive/content-engineer-template (private); FR's project
+      from GitHub Packages. To do: package and template public (a package admin; the org must allow public packages).
+- [x] 4.3 Dependabot in the template; one real update via pull request → redeploy. Done 2026-12-09: core 0.1.1 →
+      Dependabot PR #1 in content-marketing-api → merged by the workflow → Vercel deployed (next is connected to the
+      repo; commits must have a GitHub author, or Vercel blocks the deployment). Cooldown: RELEASING.md.
 - [ ] 4.4 Later (not from the meeting): paid plugins for clients — GitHub Packages works (0.9); a FR service
       account instead of a personal token; a licence-key proxy so clients need no GitHub access.
 
