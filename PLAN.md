@@ -375,7 +375,8 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       1-5, crawl dates later. Same numbers otherwise; the new app adds the data-collected line and the pages-with-
       problems note. Still to compare: Slack.
       Again on 2026-12-09 (core 0.1.2, Fastify, the new side pinned to 11-29): 13/51 identical. Nothing that matched
-      on 12-07 broke; the new differences are data: Bing off on FR next (no Bing per day after 2026-11-25), fresher
+      on 12-07 broke; the new differences are data: Bing numbers gone from the weeks 11-15, 11-22, 11-29 on FR next (they matched on 12-07; those
+      weeks were rebuilt since, with Bing off in FR's settings: to check before the switch), fresher
       Google AI impressions (filled through 11-29, the old to 11-22), new fields (`google_ai_*` per section), the
       week 12-06 in the history lists. Dashboard loads without errors; week 12-06 lacks Otterly and Google AI reports.
 
