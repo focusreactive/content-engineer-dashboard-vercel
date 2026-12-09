@@ -39,7 +39,9 @@ the patch.
    a tag, changelog section, the note of a breaking release).
 5. Deploy to the test project, run a week (or analyze) and call the REST API and the MCP once.
 6. Commit, push, tag `core-v<version>` and push the tag: CI (`.github/workflows/release-core.yml`) runs the same
-   checks and publishes to npmjs (public, secret `NPM_TOKEN`).
+   checks and publishes to GitHub Packages with the workflow's own `GITHUB_TOKEN` (no stored secret). The
+   package is linked to this repository and starts private: people and repositories with access to this repository
+   can install it. Making it public is a package setting (package admins; the organization must allow public packages).
 7. Plugin packages we own (Slack, mcp-pro): if the note affects them, release a version made for the new core at the
    same time and say so in the note's Steps ("bump @focusreactive/content-engineer-slack to ≥ 0.5.0").
 8. Template: `node scripts/export-template.mjs <clone of focusreactive/content-engineer-template> <version>` when

@@ -4,7 +4,8 @@ Weekly content analytics per page of your site (Search Console, GA4, Bing, Ahref
 monitor, a dashboard, a REST API and an MCP server, running on Vercel on its own.
 
 This repository holds only what is yours: settings, keys (in Vercel), plugins and your own dashboards. Everything
-else comes from the npm package `@focusreactive/content-engineer-core`; updating is bumping its version.
+else comes from the package `@focusreactive/content-engineer-core` on GitHub Packages; updating is bumping its
+version, and Dependabot does that for you.
 
 | File | What it is |
 |---|---|
@@ -30,6 +31,10 @@ else comes from the npm package `@focusreactive/content-engineer-core`; updating
   3. IAM & Admin → Service accounts → Create service account (no roles) → Keys → Add key → JSON. A file downloads.
   4. Search Console → Settings → Users and permissions → Add user: the account's email (`client_email` in the
      file), permission **Restricted**. GA4: Admin → Property access management → add it as **Viewer**.
+- **A GitHub token to install the package** (GitHub Packages asks for one on every install):
+  GitHub → Settings → Developer settings → Personal access tokens → **Tokens (classic)** → Generate new token
+  (classic), scope **read:packages** only. Fine-grained tokens do not work with GitHub Packages. Its account needs
+  access to `@focusreactive/content-engineer-core` (and to the plugins you use).
 - Optional: a Bing Webmaster Tools API key, an Ahrefs API key, an Otterly report.
 
 ## Set up
@@ -38,6 +43,7 @@ else comes from the npm package `@focusreactive/content-engineer-core`; updating
    or by hand: a Vercel project from your copy of this repository, then Storage → Blob → create a **private** store
    and connect it (that sets `BLOB_READ_WRITE_TOKEN`).
 2. **Variables** (Project → Settings → Environment Variables, Production). `.env.example` explains each one.
+   - `GH_PKG_TOKEN`: the GitHub token above (`.npmrc` reads it when Vercel installs the packages).
    - `CE_API_KEY`, `CE_SECRET`, `CRON_SECRET`: long random strings (`openssl rand -hex 32`). Keep `CE_API_KEY`; it
      is the admin key for the API, MCP and runs.
    - `CE_DASHBOARD_PASSWORD`: a shared password for the dashboard (at least 8 characters).
@@ -85,6 +91,7 @@ else comes from the npm package `@focusreactive/content-engineer-core`; updating
 | Run log: `has no access to sc-domain:…` | Add the service account in Search Console (step 4 above), or fix the property name (www, http, trailing slash) |
 | `/dashboard/`: "No dashboard yet" | No run has collected data yet: see the last run in `/api/health` and its error in `/api/runs` |
 | `/api/runs` answers 400 with `problems` | `content-engineer.config.json` has mistakes: fix them, commit, push |
+| Vercel build: `401 Unauthorized` or `404` from `npm.pkg.github.com` | `GH_PKG_TOKEN` is missing, expired or lacks `read:packages`, or its account has no access to the package; fix it and redeploy |
 | `npm install` reports vulnerabilities | `overrides` in `package.json` pin fixed versions; keep them when you edit the file |
 
 ## Run it with Docker (without Vercel)
@@ -109,6 +116,17 @@ What differs from Vercel:
 
 ## Update
 
-Bump `@focusreactive/content-engineer-core` (Renovate / Dependabot open the pull request). A release that changes something your
-own plugins use ships upgrade notes; an agent with the skill `content-engineer-upgrade` (in the package) applies
+Updates come by themselves once, after setting up, you do two things in your GitHub repository:
+
+1. Settings → Secrets and variables → **Dependabot** → New repository secret `GH_PKG_TOKEN`: the same GitHub token.
+2. Settings → General → Pull Requests → turn on **Allow auto-merge**.
+
+Then every day Dependabot (`.github/dependabot.yml`) looks for new versions of the core and the `@focusreactive`
+plugins and opens one pull request for all of them; GitHub emails you about it. A patch release (0.4.1 → 0.4.2)
+merges itself (`.github/workflows/dependabot-auto-merge.yml`) and Vercel deploys it. A release that may change
+something (0.4.x → 0.5.0) waits for you to merge it. To make auto-merge wait for Vercel's build, add a branch rule
+for `main` that requires the Vercel check. Without Dependabot: `npm update @focusreactive/content-engineer-core`,
+commit, push.
+
+A release that changes something your own plugins use ships upgrade notes; an agent with the skill `content-engineer-upgrade` (in the package) applies
 them (`npx content-engineer-upgrade --from <old version>` lists them).

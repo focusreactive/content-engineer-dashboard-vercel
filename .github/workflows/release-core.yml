@@ -1,5 +1,6 @@
-# Publishes @focusreactive/content-engineer-core to npmjs when a `core-v<version>` tag is pushed (RELEASING.md).
-# Needs the repository secret NPM_TOKEN: an npmjs automation (or granular) token that may publish @focusreactive.
+# Publishes @focusreactive/content-engineer-core to GitHub Packages (npm.pkg.github.com) when a `core-v<version>` tag
+# is pushed (RELEASING.md). The workflow's own GITHUB_TOKEN publishes it; no stored secret. The package is linked to
+# this repository (package.json `repository`), so it gets this repository's access; it starts private.
 name: release core
 
 on:
@@ -8,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
   publish:
@@ -19,7 +21,8 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-          registry-url: https://registry.npmjs.org
+          registry-url: https://npm.pkg.github.com
+          scope: "@focusreactive"
       - run: pnpm install --frozen-lockfile
       - name: Release checks (tag = version, core packed from a tag, changelog)
         run: pnpm --filter @focusreactive/content-engineer-core check:release "$GITHUB_REF_NAME"
@@ -30,4 +33,4 @@ jobs:
         working-directory: packages/core
         run: pnpm publish --no-git-checks
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

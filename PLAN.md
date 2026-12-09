@@ -9,8 +9,8 @@ Two tested scenarios:
 2. **Deployed** (this plan): a Vercel project that runs on its own: weekly collection and analysis on a schedule,
    REST API, MCP, Slack bot and the dashboard, all always on. FR uses this scenario itself.
 
-The deployed project is a nearly empty repository: `package.json` (core from npm + plugins), a settings file,
-the project's own plugins in a folder, `.env.local` for local work. Updating = bumping the npm version.
+The deployed project is a nearly empty repository: `package.json` (core and plugins from GitHub Packages), a settings file,
+the project's own plugins in a folder, `.env.local` for local work. Updating = bumping the package version (Dependabot).
 
 ## Decisions
 
@@ -298,17 +298,23 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       `content-engineer.config.json` (start from `.example`), checked and stored as config.json before every run
       (problems: 400 with the list; no file: the store's config.json, as on ce-spike). Checked on ce-spike: every
       route, an analyze run through the workflow, the dashboard in a browser.
-      To do: the template's own repo with `@focusreactive/content-engineer-core` from npm (after 4.2) and the Deploy button.
-- [~] 4.2 Publish `@focusreactive/content-engineer-core` to npm from CI on a tag (npmjs, public, scope `@focusreactive`).
+      To do: the template's own repo with `@focusreactive/content-engineer-core` from GitHub Packages (after 4.2) and the Deploy button.
+- [~] 4.2 Publish `@focusreactive/content-engineer-core` from CI on a tag to **GitHub Packages** (decided at the team
+      meeting 2026-12-09; npm dropped: everyone who installs it has GitHub anyway, and the plugins are there).
+      Done (2026-12-09): `release-core.yml` publishes to npm.pkg.github.com with `GITHUB_TOKEN` (`packages: write`),
+      package.json `repository` links it to this repo (it inherits the repo's access; starts private; public later,
+      by a package admin); the exported template has `.npmrc` (`${GH_PKG_TOKEN}`), the Deploy button asks for
+      GH_PKG_TOKEN, `.github/dependabot.yml` (core + @focusreactive plugins in one grouped PR, registry token from
+      the Dependabot secret GH_PKG_TOKEN) and auto-merge of patch releases (`dependabot/fetch-metadata`).
+      History (2026-12-07, npm plan):
       Done (2026-12-07): renamed from `@content-engineer/core` (user: scope @focusreactive, template public, so the core
       is on npmjs, not GitHub Packages, which always needs a token); LICENSE.md (FSL-1.1-ALv2, as the Python core) in
       the package; `check:release` (tag = version, Python core packed from a tag, changelog, breaking note); CI
       (`ci.yml`) and `release-core.yml` (tag `core-v*` → checks → npm publish). `scripts/export-template.mjs` writes
       the template repo (core from npm, Deploy button with a Blob store and the required variables); checked: the
       exported template installs a packed core and builds on its own, tracing the Python archive.
-      To do: npmjs org `focusreactive`; first publish by hand (a person with 2FA), then trusted publishing (OIDC)
-      for `release-core.yml` instead of `NPM_TOKEN` (npm ends direct publishing with tokens in January 2027); tag the Python core; first release 0.1.0; the
-      public repo focusreactive/content-engineer-template.
+      To do: first release 0.1.0; the repo focusreactive/content-engineer-template (private until the package is
+      public); FR's project from GitHub Packages instead of vendor/ files; check Dependabot opens a real PR (4.3).
 - [ ] 4.3 Renovate/Dependabot in the template; one real update via pull request → redeploy.
 - [ ] 4.4 Later (not from the meeting): paid plugins for clients — GitHub Packages works (0.9); a FR service
       account instead of a personal token; a licence-key proxy so clients need no GitHub access.

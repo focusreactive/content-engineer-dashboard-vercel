@@ -5,6 +5,11 @@
 
 ## Unreleased
 
+## 0.1.0
+
+First release, on GitHub Packages (`@focusreactive:registry=https://npm.pkg.github.com`; installing needs a GitHub
+token (classic) with `read:packages`). Python core v0.2.24.
+
 Google sign-in to the dashboards: set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (an OAuth client of type "Web
 application" with the redirect URI `<origin>/login/google/callback`) and the sign-in page shows "Sign in with
 Google". `CE_ACCESS` decides who gets in: an address on it, that account (email verified by Google); a domain on it,
