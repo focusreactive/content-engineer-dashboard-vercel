@@ -178,8 +178,13 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       - Not yet: the plugin's changes are not committed (waiting for consent) nor published to GitHub Packages; the
         test deploy used a packed copy that is not in this repo. `site_context` lines come from the mcp-pro plugin,
         not ported yet.
-- [ ] 2.5 Google sign-in with a domain allow-list (empty = nobody), or none. Ask Artur for the Google OAuth client
+- [~] 2.5 Google sign-in with a domain allow-list (empty = nobody), or none. Ask Artur for the Google OAuth client
       used for the FR CMS sign-in.
+      Code done (2026-12-09): `/login/google` → Google (state + nonce in a signed 10-minute cookie) →
+      `/login/google/callback` trades the code with the client secret, checks iss/aud/exp/nonce/email_verified and
+      `CE_ACCESS` (address, or domain + the Workspace `hd` claim), then the usual session. FR next: the client ID,
+      secret and `CE_ACCESS=fr.team, gitnation.org, focusreactive.com` are set; waiting for the redirect URI
+      https://content-marketing-api-next.vercel.app/login/google/callback in the client's settings.
 - [x] 2.6 Keys from Vercel env vars. Sign-ins to Ahrefs/Otterly (tokens that change) stored encrypted in Blob.
       Done (2026-12-07): keys never enter the run sandbox (`packages/core/src/runner/keys.ts`); its network proxy
       adds them. Google: the host makes a 1-hour access token from the service-account key (`google.ts`, a run takes

@@ -5,6 +5,13 @@
 
 ## Unreleased
 
+Google sign-in to the dashboards: set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (an OAuth client of type "Web
+application" with the redirect URI `<origin>/login/google/callback`) and the sign-in page shows "Sign in with
+Google". `CE_ACCESS` decides who gets in: an address on it, that account (email verified by Google); a domain on it,
+accounts of that domain's Google Workspace organization (the ID token's `hd`, not the address alone: anyone can
+open a Google account with an address they receive mail at). New routes `/login/google` and
+`/login/google/callback` (Fastify plugin included). The password and API key sign-in stay.
+
 `@focusreactive/content-engineer-core/theme.css`: the main dashboard's theme (palette in light and dark, shadcn/ui
 variables, the `dark:` variant), packed from the Python core with it (`ui/theme.css`; `core.json` lists its sha256).
 A project's own dashboards can be built: the template's `dashboards-src/<name>/` (Vite) are built into

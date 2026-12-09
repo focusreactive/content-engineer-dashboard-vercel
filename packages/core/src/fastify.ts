@@ -52,6 +52,8 @@ export function coreRoutes(ce: ContentEngineerServer): CoreRoute[] {
     { path: "/d/:name/*", methods: ["GET"], handler: h(ce.projectDashboard.GET), catchAll: true },
     { path: "/login", methods: ["GET"], handler: s(ce.login.GET) },
     { path: "/login", methods: ["POST"], handler: s(ce.login.POST) },
+    { path: "/login/google", methods: ["GET"], handler: s(ce.loginGoogle.GET) },
+    { path: "/login/google/callback", methods: ["GET"], handler: s(ce.loginGoogle.callback) },
     { path: "/logout", methods: ["GET"], handler: s(ce.logout.GET) },
   ];
 }

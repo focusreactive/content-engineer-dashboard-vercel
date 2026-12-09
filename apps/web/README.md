@@ -41,6 +41,9 @@ else comes from the npm package `@focusreactive/content-engineer-core`; updating
    - `CE_API_KEY`, `CE_SECRET`, `CRON_SECRET`: long random strings (`openssl rand -hex 32`). Keep `CE_API_KEY`; it
      is the admin key for the API, MCP and runs.
    - `CE_DASHBOARD_PASSWORD`: a shared password for the dashboard (at least 8 characters).
+   - Optional, Google sign-in: `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (Google Cloud → APIs & Services →
+     Credentials → OAuth client, type "Web application", authorized redirect URI
+     `https://<your app>/login/google/callback`) and `CE_ACCESS`, who may sign in (see `.env.example`).
    - `GSC_SA_B64`: the Google key file as base64 (`base64 -i key.json`, one line).
    - The keys of the other sources you turn on (`BING_API_KEY`, `AHREFS_API_KEY`).
    - While testing: `CE_SCHEDULE=off`, so the weekly schedule starts nothing.
@@ -62,8 +65,7 @@ else comes from the npm package `@focusreactive/content-engineer-core`; updating
 
 ## Use
 
-- Dashboard: `/dashboard/`. Sign in with `CE_DASHBOARD_PASSWORD` or the API key (Google sign-in with an allow-list,
-  `CE_ACCESS`, comes later). Every view is a link: the address holds the week, filters, columns and sort.
+- Dashboard: `/dashboard/`. Sign in with Google (accounts on `CE_ACCESS`), `CE_DASHBOARD_PASSWORD` or the API key. Every view is a link: the address holds the week, filters, columns and sort.
 - REST API: `GET /api/v1` lists the data functions (OpenAPI: `/api/v1/openapi.json`); `GET /api/v1/<path>?…` calls one
   (`?format=csv` for tables). Key: `Authorization: Bearer <CE_API_KEY>` or `x-api-key`.
 - MCP (Claude, Cursor, …): `https://<your app>/api/mcp` with the header `Authorization: Bearer <CE_API_KEY>`.

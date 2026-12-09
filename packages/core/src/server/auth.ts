@@ -98,16 +98,19 @@ export function signInFirst(req: Request, path: string, env: Env = process.env):
 }
 
 /** The sign-in page. Today: the dashboard password or the API key; Google sign-in (plan 2.5) will issue the same session. */
-export function loginPage(next: string, error = ""): Response {
+export function loginPage(next: string, error = "", google = false): Response {
+  const g = google ? `<a class="google" href="/login/google?next=${encodeURIComponent(next)}">Sign in with Google</a>
+<p class="or">or with the password</p>` : "";
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in</title><meta name="robots" content="noindex">
 <style>body{font:15px/1.5 system-ui,sans-serif;background:#fafafa;color:#1d1d1f;display:grid;place-items:center;min-height:100vh;margin:0}
 form{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:28px;width:min(360px,90vw)}h1{font-size:18px;margin:0 0 16px}
 label{display:block;font-size:13px;color:#555;margin-bottom:6px}input{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #ccc;border-radius:8px;font:inherit}
-button{margin-top:14px;width:100%;padding:9px;border:0;border-radius:8px;background:#1d1d1f;color:#fff;font:inherit;cursor:pointer}
+button,.google{display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-top:14px;width:100%;padding:9px;border:0;border-radius:8px;background:#1d1d1f;color:#fff;font:inherit;cursor:pointer}
+.google{margin-top:0}.or{text-align:center;color:#777;font-size:13px;margin:16px 0 8px}
 .err{color:#b42318;font-size:13px;margin:10px 0 0}</style></head><body>
-<form method="post"><h1>Content dashboard</h1><label for="key">Password or API key</label>
-<input id="key" name="key" type="password" autocomplete="current-password" required autofocus>
+<form method="post"><h1>Content dashboard</h1>${g}<label for="key">Password or API key</label>
+<input id="key" name="key" type="password" autocomplete="current-password" required${google ? "" : " autofocus"}>
 <input type="hidden" name="next" value="${esc(next)}"><button>Sign in</button>${error ? `<p class="err">${esc(error)}</p>` : ""}</form></body></html>`,
     { status: error ? 401 : 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }

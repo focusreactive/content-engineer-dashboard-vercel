@@ -25,6 +25,7 @@ import { readJson, type Store } from "../store/index.js";
 import { Workspace } from "../workspace.js";
 import { bingKeyProxy, connectionsFromEnv, storeFromEnv, vercelRunnerDeps } from "../vercel.js";
 import { isNodeHost, nodeRunnerDeps, nodeStoreFromEnv, weeklyTimer } from "../node.js";
+import { clearGoogleState, googleCallback, googleConfigured, googleStart } from "./google-signin.js";
 import { apiKeyOk, cronOk, dataViewer, keyOk, loginPage, passwordOk, passwordSub, signInFirst, unauthorized, viewer } from "./auth.js";
 
 export { apiKeyOk, cronOk, dataViewer, keyOk, notAllowed, unauthorized, viewer } from "./auth.js";
@@ -95,6 +96,8 @@ export interface ContentEngineerServer {
   dashboard: { GET: Handler };
   projectDashboard: { GET: Handler };
   login: { GET: Simple; POST: Simple };
+  /** /login/google and /login/google/callback (needs GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET) */
+  loginGoogle: { GET: Simple; callback: Simple };
   logout: { GET: Simple };
 }
 
@@ -496,19 +499,45 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
       }) as Handler,
     },
 
-    /** /login: the dashboard password or the API key for now; Google sign-in (plan 2.5) will issue the same session. */
+    /** /login: Google (when set up), the dashboard password or the API key; all issue the same session. */
     login: {
-      GET: async (req: Request) => loginPage(safeNext(new URL(req.url).searchParams.get("next"))),
+      GET: async (req: Request) => loginPage(safeNext(new URL(req.url).searchParams.get("next")), "", googleConfigured(env)),
       POST: async (req: Request) => {
         const form = await req.formData();
         const next = safeNext(String(form.get("next") ?? ""));
         const key = sessionKey(env);
-        if (!key) return loginPage(next, "Sign-in is not set up on this server (CE_SECRET).");
+        if (!key) return loginPage(next, "Sign-in is not set up on this server (CE_SECRET).", googleConfigured(env));
         const got = String(form.get("key") ?? "");
         const who: Omit<Session, "exp"> | null = keyOk(got, env) ? { sub: "api-key", via: "key" }
           : passwordOk(got, env) ? { sub: passwordSub(env), via: "password" } : null;
-        if (!who) return loginPage(next, "That password is not valid.");
+        if (!who) return loginPage(next, "That password is not valid.", googleConfigured(env));
         return new Response(null, { status: 303, headers: { location: next, "set-cookie": sessionCookie(signSession(who, key)) } });
+      },
+    },
+    loginGoogle: {
+      /** To Google, from the public origin (the redirect URI registered there; the state cookie must be on that host). */
+      GET: async (req: Request) => {
+        const next = safeNext(new URL(req.url).searchParams.get("next"));
+        const key = sessionKey(env);
+        if (!googleConfigured(env) || !key) return loginPage(next, "Google sign-in is not set up on this server.");
+        const origin = originOf(req), here = new URL(req.url);
+        if (here.origin !== origin) return Response.redirect(`${origin}${here.pathname}${here.search}`, 303);
+        return googleStart(next, origin, env, key);
+      },
+      /** Back from Google: the session, or the sign-in page with the reason. */
+      callback: async (req: Request) => {
+        const key = sessionKey(env);
+        if (!googleConfigured(env) || !key) return loginPage("/dashboard/", "Google sign-in is not set up on this server.");
+        const r = await googleCallback(req, originOf(req), env, key);
+        if ("error" in r) {
+          const page = loginPage(r.next, r.error, true);
+          page.headers.append("set-cookie", clearGoogleState(key));
+          return page;
+        }
+        const headers = new Headers({ location: r.next });
+        headers.append("set-cookie", sessionCookie(signSession({ sub: r.email, via: "google" }, key)));
+        headers.append("set-cookie", clearGoogleState(key));
+        return new Response(null, { status: 303, headers });
       },
     },
     /** /logout */
