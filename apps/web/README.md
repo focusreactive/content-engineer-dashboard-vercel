@@ -119,7 +119,8 @@ What differs from Vercel:
 Updates come by themselves once, after setting up, you do two things in your GitHub repository:
 
 1. Settings → Secrets and variables → **Dependabot** → New repository secret `GH_PKG_TOKEN`: the same GitHub token.
-2. Settings → General → Pull Requests → turn on **Allow auto-merge**.
+2. Settings → General → Pull Requests → turn on **Allow auto-merge** (on GitHub Free it exists only for public
+   repositories; without it a patch release merges at once instead of waiting for the build).
 
 Then every day Dependabot (`.github/dependabot.yml`) looks for new versions of the core and the `@focusreactive`
 plugins and opens one pull request for all of them; GitHub emails you about it. A patch release (0.4.1 → 0.4.2)

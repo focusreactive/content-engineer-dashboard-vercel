@@ -87,7 +87,9 @@ updates:
 
 /**
  * Patch releases merge themselves; a minor release of 0.x (breaking, RELEASING.md) or a major one waits for a person.
- * Needs Settings → General → "Allow auto-merge"; with a required status check (Vercel) the merge waits for the build.
+ * With "Allow auto-merge" (public repositories, or private ones on a paid GitHub plan) and a required status check
+ * (Vercel), the merge waits for the build; otherwise (a private repository on GitHub Free) it merges at once, and a
+ * failing Vercel build leaves the previous deployment live.
  */
 export const AUTO_MERGE = `name: Dependabot auto-merge
 on: pull_request
@@ -106,7 +108,7 @@ jobs:
           github-token: \${{ secrets.GITHUB_TOKEN }}
       - name: Auto-merge patch releases
         if: steps.metadata.outputs.update-type == 'version-update:semver-patch'
-        run: gh pr merge --auto --squash "$PR_URL"
+        run: gh pr merge --auto --squash "$PR_URL" || gh pr merge --squash "$PR_URL"
         env:
           PR_URL: \${{ github.event.pull_request.html_url }}
           GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
