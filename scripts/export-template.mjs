@@ -75,6 +75,7 @@ updates:
     directory: /
     schedule:
       interval: daily
+      time: "05:00" # UTC: before the working day and the Monday 06:00 run
     registries:
       - github-packages
     allow:
