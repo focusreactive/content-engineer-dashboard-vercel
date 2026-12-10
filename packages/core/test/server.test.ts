@@ -37,6 +37,10 @@ describe("the project server", () => {
     expect(bad.status).toBe(400);
     const run = await ce.run.GET(new Request(`https://app/api/runs/${id}`, { headers: { authorization: `Bearer ${KEY}` } }), params({ id }));
     expect(((await run.json()) as { status: string }).status).toBe("queued");
+    // the owner's browser (signed in with the key) reads runs; a Google viewer does not
+    const owner = `${SESSION_COOKIE}=${signSession({ sub: "api-key", via: "key" }, sessionKey(env)!)}`;
+    expect((await ce.runs.GET(new Request("https://app/api/runs", { headers: { cookie: owner } }))).status).toBe(200);
+    expect((await ce.runs.GET(new Request("https://app/api/runs", { headers: { cookie: cookie("bob@example.com") } }))).status).toBe(401);
   });
 
   it("cron: the secret, and CE_SCHEDULE=off", async () => {
@@ -64,6 +68,30 @@ describe("the project server", () => {
     expect(await (await get("anna@example.com")).text()).toBe("<h1>team</h1>");
     expect((await get("bob@example.com")).status).toBe(403);
     expect((await ce.projectDashboard.GET(new Request("https://app/d/../x/"), params({ name: "..", path: [] }))).status).toBe(404);
+  });
+
+  it("connect: owner only (API key session); status, disconnect, a callback without a code", async () => {
+    const { Connections } = await import("../src/mcp/oauth.js");
+    const { ce, store } = await server();
+    const owner = `${SESSION_COOKIE}=${signSession({ sub: "api-key", via: "key" }, sessionKey(env)!)}`;
+    const get = (c?: string, svc = "otterly") => ce.connect.GET(new Request(`https://app/connect/${svc}`, c ? { headers: { cookie: c } } : {}), params({ service: svc }));
+    expect((await get()).headers.get("location")).toBe("https://app/login?next=%2Fconnect%2Fotterly");
+    expect((await get(cookie("bob@example.com"))).status).toBe(403);
+    expect((await get(owner, "nope")).status).toBe(404);
+    expect(await (await get(owner)).text()).toContain("Not connected");
+    await new Connections(store, env.CE_SECRET).save({ service: "otterly", accessToken: "t", tokenEndpoint: "https://x/token", clientId: "c",
+      resource: "https://x", connectedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 10 * 864e5 + 6e4).toISOString() });
+    const html = await (await get(owner)).text();
+    expect(html).toContain("Connected, for 10 more days");
+    expect(html).not.toContain(">t<");
+    const other = await ce.connect.POST(new Request("https://app/connect/otterly", { method: "POST", headers: { cookie: owner, origin: "https://evil.example" }, body: new URLSearchParams({ do: "disconnect" }) }), params({ service: "otterly" }));
+    expect(other.status).toBe(403);
+    const off = await ce.connect.POST(new Request("https://app/connect/otterly", { method: "POST", headers: { cookie: owner, origin: "https://app" }, body: new URLSearchParams({ do: "disconnect" }) }), params({ service: "otterly" }));
+    expect(off.headers.get("location")).toBe("https://app/connect/otterly");
+    expect(await (await get(owner)).text()).toContain("Not connected");
+    const cb = await ce.connect.callback(new Request("https://app/connect/otterly/callback?error=access_denied", { headers: { cookie: owner } }), params({ service: "otterly" }));
+    expect(cb.status).toBe(400);
+    expect(await cb.text()).toContain("access_denied");
   });
 
   it("login: the key gives a session cookie; a wrong key does not", async () => {

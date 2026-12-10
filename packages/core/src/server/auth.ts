@@ -48,6 +48,11 @@ export function cronOk(req: Request, env: Env = process.env): boolean {
   return !!s && same(bearer(req), s);
 }
 
+/** The project's owner: the API key in the request, or a browser signed in with it on /login. */
+export function ownerOk(req: Request, env: Env = process.env): boolean {
+  return apiKeyOk(req, env) || sessionOf(req, env)?.via === "key";
+}
+
 export const unauthorized = (): Response => Response.json({ error: "unauthorized" }, { status: 401 });
 
 const KEY_SESSION: Session = { sub: "api-key", via: "key", exp: 0 };

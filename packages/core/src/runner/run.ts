@@ -113,7 +113,7 @@ export async function listRuns(store: Store, limit = 20): Promise<RunRecord[]> {
 
 /** The core speaks to a person at a computer ("the workspace .env"); on the server the fix is a Vercel variable. */
 const HINTS: [RegExp, string][] = [
-  [/No Google credentials/, "No Google key: set GSC_SA_B64 (base64 of the service account's JSON key: `base64 -i key.json`) in the project's environment (Vercel: Project → Settings → Environment Variables, then redeploy; Docker: .env, then restart)."],
+  [/No Google credentials/, "No Google key: set GOOGLE_SERVICE_ACCOUNT_JSON (the service account's JSON key file, pasted whole) or GSC_SA_B64 (the same as base64) in the project's environment (Vercel: Project → Settings → Environment Variables, then redeploy; Docker: .env, then restart)."],
 ];
 export function serverHint(log: string): string | undefined {
   return HINTS.find(([re]) => re.test(log))?.[1];
@@ -128,6 +128,8 @@ export async function runJob(deps: RunnerDeps, job: Job, opts: { trigger: string
   const { store } = deps;
   const env = deps.env ?? process.env;
   const envKeys = Object.fromEntries(SECRET_ENV.filter((k) => env[k]).map((k) => [k, env[k]!]));
+  // the Google key pasted as JSON reaches the Python core as its base64 form (without the proxy, e.g. Docker)
+  if (!envKeys.GSC_SA_B64 && env.GOOGLE_SERVICE_ACCOUNT_JSON?.trim()) envKeys.GSC_SA_B64 = Buffer.from(env.GOOGLE_SERVICE_ACCOUNT_JSON.trim()).toString("base64");
   const pluginKeyNames = [...new Set((deps.plugins ?? []).flatMap((p) => p.keys ?? []))].filter((k) => !SECRET_ENV.includes(k));
   const pluginKeys = Object.fromEntries(pluginKeyNames.filter((k) => env[k]).map((k) => [k, env[k]!]));
   let keys: Record<string, string> = { ...envKeys, ...pluginKeys };

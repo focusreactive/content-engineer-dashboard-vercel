@@ -7,7 +7,7 @@
     "gsc": { "enabled": true, "property": "sc-domain:example.com" },
     "ga4": { "enabled": false, "property": "", "hostnames": [] },
     "bing": { "enabled": false, "site": "" },
-    "ahrefs": { "enabled": false, "target": "" },
+    "ahrefs": { "enabled": false, "mode": "api", "target": "" },
     "otterly": { "enabled": false, "report_id": "" }
   },
   "plugins": {}

@@ -3,7 +3,7 @@
  * Writes the project template (the repo focusreactive/content-engineer-template) from apps/web: the same files, with
  * @focusreactive/content-engineer-core from GitHub Packages instead of the workspace, its own .gitignore, the .npmrc
  * that points @focusreactive to GitHub Packages, Dependabot (core and plugins in one pull request) with auto-merge of
- * patch releases, and the Deploy button. Run after a core release, then commit the output in the template repo.
+ * patch releases. Run after a core release, then commit the output in the template repo.
  *
  *   node scripts/export-template.mjs <out dir> <core version, e.g. 0.1.0>
  */
@@ -16,19 +16,6 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const APP = join(ROOT, "apps/web");
 export const TEMPLATE_REPO = "https://github.com/focusreactive/content-engineer-template";
 const CORE = "@focusreactive/content-engineer-core";
-
-/** The Deploy button: clone, a Blob store, and the required variables. */
-export function deployUrl() {
-  const q = new URLSearchParams({
-    "repository-url": TEMPLATE_REPO,
-    "project-name": "content-engineer",
-    env: "GH_PKG_TOKEN,CE_API_KEY,CE_SECRET,CRON_SECRET,CE_DASHBOARD_PASSWORD,GSC_SA_B64",
-    envDescription: "GH_PKG_TOKEN: a GitHub personal access token (classic) with read:packages, to install the package. API key, secret and cron secret: long random strings (openssl rand -hex 32). Dashboard password: at least 8 characters. GSC_SA_B64: your Google service account key file as base64 (base64 -i key.json); see the README",
-    envLink: `${TEMPLATE_REPO}/blob/main/.env.example`,
-    stores: JSON.stringify([{ type: "blob" }]),
-  });
-  return `https://vercel.com/new/clone?${q}`;
-}
 
 export function templatePackage(pkg, version) {
   const out = structuredClone(pkg);
@@ -137,11 +124,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const f of files) {
     if (f === "package.json" || f === ".gitignore") continue;
     mkdirSync(dirname(join(out, f)), { recursive: true });
-    let text = readFileSync(join(APP, f));
-    if (f === "README.md") {
-      text = readFileSync(join(APP, f), "utf8").replace(/^(# .+\n)/, `$1\n[![Deploy with Vercel](https://vercel.com/button)](${deployUrl()})\n`);
-    }
-    writeFileSync(join(out, f), text);
+    // README: the setup guide; one way in ("Use this template", then import in Vercel), so no Deploy button
+    writeFileSync(join(out, f), readFileSync(join(APP, f)));
   }
   writeFileSync(join(out, "package.json"), JSON.stringify(templatePackage(JSON.parse(readFileSync(join(APP, "package.json"), "utf8")), version), null, 2) + "\n");
   writeFileSync(join(out, ".gitignore"), GITIGNORE);

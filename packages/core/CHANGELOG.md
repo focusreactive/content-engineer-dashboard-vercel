@@ -5,6 +5,19 @@
 
 ## Unreleased
 
+## 0.1.6
+
+- **Connect Otterly from the browser:** `/connect/otterly` (the owner, signed in with the API key) signs the server in
+  to Otterly with the person's own account; weekly runs then collect Otterly by themselves. The page shows whether a
+  sign-in is there and for how long, and can disconnect it. Before, the sign-in code existed but no page started it.
+- `GET /api/runs` and `/api/runs/<id>` also answer the owner's browser (signed in with the API key on `/login`), so a
+  run's error can be read without a terminal.
+- The Google key can be set as `GOOGLE_SERVICE_ACCOUNT_JSON` (the JSON file pasted whole) instead of `GSC_SA_B64`,
+  also for runs without the network proxy (Docker).
+- Template: the README is a step-by-step setup guide for people new to Vercel and API keys (technical reference in
+  `docs/REFERENCE.md`); one way in ("Use this template", then import in Vercel), so the Deploy button is gone; the
+  example settings turn Ahrefs on in `"mode": "api"`.
+
 ## 0.1.5
 
 Python core v0.2.27. A new job `{"kind":"skip","weeks":["2026-12-06"],"source":"otterly","reason":"…"}` gives up on a

@@ -26,7 +26,8 @@ import { Workspace } from "../workspace.js";
 import { bingKeyProxy, connectionsFromEnv, storeFromEnv, vercelRunnerDeps } from "../vercel.js";
 import { isNodeHost, nodeRunnerDeps, nodeStoreFromEnv, weeklyTimer } from "../node.js";
 import { clearGoogleState, googleCallback, googleConfigured, googleStart } from "./google-signin.js";
-import { apiKeyOk, cronOk, dataViewer, keyOk, loginPage, passwordOk, passwordSub, signInFirst, unauthorized, viewer } from "./auth.js";
+import { apiKeyOk, cronOk, dataViewer, keyOk, loginPage, ownerOk, passwordOk, passwordSub, signInFirst, unauthorized, viewer } from "./auth.js";
+import { connectHandlers, page } from "./connect.js";
 
 export { apiKeyOk, cronOk, dataViewer, keyOk, notAllowed, unauthorized, viewer } from "./auth.js";
 
@@ -99,6 +100,8 @@ export interface ContentEngineerServer {
   /** /login/google and /login/google/callback (needs GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET) */
   loginGoogle: { GET: Simple; callback: Simple };
   logout: { GET: Simple };
+  /** /connect/:service (GET status, POST sign in / disconnect) and /connect/:service/callback: the owner signs the server in to Otterly */
+  connect: { GET: Handler; POST: Handler; callback: Handler };
 }
 
 /** OpenAPI 3.1 for the data functions: GET with the arguments in the query, POST with a JSON body. */
@@ -327,9 +330,9 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
   };
 
   const runs: ContentEngineerServer["runs"] = {
-    /** The latest runs (without their logs). */
+    /** The latest runs (without their logs). Also for the owner's browser (signed in with the key), to read errors. */
     GET: async (req: Request) => {
-      if (!apiKeyOk(req, env)) return unauthorized();
+      if (!ownerOk(req, env)) return unauthorized();
       const limit = Math.min(Number(new URL(req.url).searchParams.get("limit")) || 20, 100);
       const list = await listRuns(store(), limit);
       return Response.json({ runs: list.map(({ log: _log, ...r }) => r) });
@@ -373,7 +376,7 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
     /** /api/runs/[id] */
     run: {
       GET: (async (req, ctx) => {
-        if (!apiKeyOk(req, env)) return unauthorized();
+        if (!ownerOk(req, env)) return unauthorized();
         const rec = await getRun(store(), (await ctx.params).id);
         return rec ? Response.json(rec) : Response.json({ error: "no such run" }, { status: 404 });
       }) as Handler,
@@ -540,6 +543,15 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
         return new Response(null, { status: 303, headers });
       },
     },
+    connect: connectHandlers({
+      connections: () => connectionsFromEnv(store(), env),
+      origin: (req) => originOf(req),
+      ownerOnly: (req, next) => {
+        if (ownerOk(req, env)) return null;
+        if (viewer(req, [], env)) return page("Owner only", `<p>Connecting a service needs the project's API key. <a href="/logout">Sign out</a>, then sign in with the API key (CE_API_KEY) instead of the password or Google.</p>`, 403);
+        return Response.redirect(new URL(`/login?next=${encodeURIComponent(next)}`, originOf(req)), 303);
+      },
+    }) as ContentEngineerServer["connect"],
     /** /logout */
     logout: { GET: async () => new Response(null, { status: 303, headers: { location: "/login", "set-cookie": sessionCookie(null) } }) },
   };
