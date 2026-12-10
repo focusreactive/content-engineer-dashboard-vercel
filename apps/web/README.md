@@ -5,9 +5,13 @@ assistants (Claude, Cursor) and, if you want it, a Slack bot. Data comes from Go
 Overviews), Google Analytics 4 and, optionally, Ahrefs, Otterly.AI and Bing. A content decay monitor shows which pages
 are losing traffic and why.
 
-**This page takes you from nothing to a working project, step by step.** You don't need to know Vercel, GitHub or
-API keys: each step says what a thing is, where to get it and where to put it. Plan about an hour. The steps that
-are marked *optional* can wait.
+**This page takes you from nothing to a working project.** You don't need to know Vercel, GitHub or API keys. There
+are two ways:
+
+- **[With an AI agent](#set-it-up-with-an-ai-agent-recommended)** (recommended): you paste one message into an AI app
+  on your computer, and it does the work with you; you only sign in and click a few things. About 30–60 minutes.
+- **[By hand](#or-set-it-up-by-hand)**: each step says what a thing is, where to get it and where to put it. About an
+  hour.
 
 Already set up? The technical reference is in [docs/REFERENCE.md](docs/REFERENCE.md). How the parts fit together:
 [the map](https://claude.ai/artifact/2LG7ZtVM8BcPkRkT8EEe6R) (FocusReactive team).
@@ -27,16 +31,91 @@ it where you made it and make a new one.
 
 ---
 
+## Set it up with an AI agent (recommended)
+
+An *AI agent* is an AI app that can work on your computer: run programs, create files, open web pages for you. You
+give it one message; it sets everything up, explains each step and asks you only for what needs you.
+
+### 1. Get an AI app
+
+Any one of these:
+
+| App | Download | Plan |
+|---|---|---|
+| **Claude** (desktop app, *Code* tab) | [macOS](https://claude.ai/claude-code/desktop-download?platform=mac) · [Windows](https://claude.ai/claude-code/desktop-download?platform=win) | A paid Claude plan (Pro or higher) |
+| **Cursor** | [cursor.com/download](https://cursor.com/download) | Free plan works, with limits |
+| **Codex** in the ChatGPT desktop app | [chatgpt.com/download](https://chatgpt.com/download/) | Free plan works, with limits |
+
+Install it and sign in. Already use Claude Code, Cursor or Codex in a terminal or in VS Code? That works too.
+
+### 2. Open an empty folder in it
+
+Make a new empty folder, for example `content-engineer` in your Documents. Then:
+
+- **Claude:** the **Code** tab → under the message box, environment **Local** → **Project folder** → that folder.
+- **Cursor:** **File** → **Open Folder…** → that folder; then press `Cmd+I` (macOS) or `Ctrl+I` (Windows) for the
+  agent.
+- **Codex:** open the folder (or create a project with it) → **Codex** → **New chat**.
+
+### 3. Paste this message and send it
+
+```text
+Set up content-engineer for my website on Vercel. I'm new to this: explain each step simply, in my language, and
+wait for me whenever you need me.
+
+Your instructions are the file docs/AGENT-SETUP.md in the private GitHub repository
+focusreactive/content-engineer-template. Read it with GitHub CLI:
+gh api repos/focusreactive/content-engineer-template/contents/docs/AGENT-SETUP.md -H "Accept: application/vnd.github.raw"
+If GitHub CLI is not installed or I'm not signed in to it, help me install it (https://cli.github.com; on Windows
+I may need to restart this app afterwards) and sign in with "gh auth login --web" first. Then follow the
+instructions step by step. Never ask me to paste a key or password into this chat.
+```
+
+### 4. Work through it together
+
+- **The app asks before it runs a program.** Read what it wants to do and allow it. In Claude you can switch the mode
+  under the message box to **Auto** so it asks less. In Codex, choose **Full access** in the permissions menu for this
+  setup: the default mode blocks the internet access the setup needs.
+- **You sign in** to GitHub, Vercel and Google in your browser when the agent shows you a link (sometimes with a
+  short code to enter).
+- **Keys never go into the chat.** When the agent needs a key from you, it opens an empty file in a text editor: you
+  paste the key there, save, close the file and write "done". The agent puts it where it belongs.
+- **Some clicks are yours:** in Google Cloud, Search Console and Google Analytics (to give the project read access),
+  and in Slack if you add the bot. The agent tells you exactly where.
+- **Save your admin key** in your password manager when the agent asks: you sign in to the dashboard with it.
+
+It costs nothing extra beyond the Vercel Pro plan (see [What you need](#what-you-need)); the agent asks before
+anything that costs money. Stopped in the middle? Open the same folder again, paste the same message and add: *We
+started already; continue from where we stopped.* Stuck? Tell the agent what you see, or do that step by hand with the guide
+below.
+
+Later, to change something (a setting, a new data source, the Slack bot), open your project's folder in the AI app
+and ask in your own words.
+
+---
+
+## Or set it up by hand
+
+The same setup, every step done by you in the browser. The steps marked *optional* can wait.
+
 ## Step 1. Your copy of the project (GitHub)
 
-1. Open [focusreactive/content-engineer-template](https://github.com/focusreactive/content-engineer-template).
+A *repository* is a folder of files on GitHub. FocusReactive keeps a ready-made one, a *template*; you make your own
+copy of it with one button. Vercel will then build your project from your copy.
+
+1. Sign in to [github.com](https://github.com) and open
+   [github.com/focusreactive/content-engineer-template](https://github.com/focusreactive/content-engineer-template).
    (A 404 page means your account has no access yet: ask FocusReactive.)
-2. Click **Use this template** → **Create a new repository**.
-3. Owner: you (or your company's organization). Name: for example `content-engineer`. Choose **Private**.
-4. Click **Create repository**.
+2. Above the list of files, on the right, there is a green button **Use this template**. Click it → **Create a new
+   repository**. (No such button? Check that you are signed in at the top right.)
+3. On the page that opens: **Owner**: you (or your company's organization). **Repository name**: for example
+   `content-engineer`. Choose **Private**.
+4. Click **Create repository**. After a few seconds you are in your own repository: its address is
+   `github.com/<you>/content-engineer`.
 
 This repository is yours. It holds only your settings; the program itself comes as packages and updates itself (see
-[Updates](#updates)).
+[Updates](#updates)). There is no one-click "Deploy to Vercel" button: Vercel's button works only with public
+templates, and this one is private. Step 3 connects your copy to Vercel instead.
 
 ## Step 2. A GitHub token, so Vercel can install the packages
 
@@ -80,8 +159,8 @@ account has no access to the packages yet.
 The project keeps its weeks of data in Vercel Blob (file storage).
 
 1. In your Vercel project: **Storage** → **Create** → **Blob** → name it (e.g. `content-engineer`) → access
-   **Private** → **Create**, and connect it to this project (all environments). Vercel adds the variable
-   `BLOB_READ_WRITE_TOKEN` itself.
+   **Private** → **Create**, and connect it to this project (all environments). Vercel adds the variables it needs
+   (such as `BLOB_STORE_ID`) itself.
 2. Redeploy, so the project sees it: **Deployments** → the newest one → **⋯** → **Redeploy**.
 
 **Every time you add or change a variable, redeploy like this.** Variables reach only new deployments.
