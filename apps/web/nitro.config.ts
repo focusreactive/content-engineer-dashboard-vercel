@@ -9,13 +9,13 @@ import { dirname, join, resolve } from "node:path";
 import { defineNitroConfig } from "nitro/config";
 
 /** Core plugin packages listed with `workspacePlugin` in plugins.ts (read at run time, copied whole), e.g.
- * "@focusreactive/content-engineer-mcp-pro*". */
+ * "@focusreactive/content-engineer-dashboard-mcp-pro*". */
 const PLUGIN_PACKAGES: string[] = [];
 /** This project's files read at run time: copied next to the server, in every function of the build. */
 const PROJECT_FILES = ["content-engineer.config.json", "dashboards", "plugins"];
 /** The core's code is bundled (its Sandbox client must be: unbundled, a dependency require()s an ES module);
  * only the files it reads at run time are copied: the Python archive and the data functions. */
-const CORE = "@focusreactive/content-engineer-core";
+const CORE = "@focusreactive/content-engineer-dashboard-core";
 const CORE_FILES = ["package.json", "python", "vendor"];
 const coreDir = dirname(createRequire(join(process.cwd(), "_.js")).resolve(`${CORE}/package.json`));
 

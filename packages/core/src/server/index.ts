@@ -1,6 +1,6 @@
 /**
  * The whole server of a content-engineer project, as web-standard handlers (Request → Response). The project's
- * server (Fastify, see `@focusreactive/content-engineer-core/fastify`) mounts them all at once, so an update of this
+ * server (Fastify, see `@focusreactive/content-engineer-dashboard-core/fastify`) mounts them all at once, so an update of this
  * package updates every route:
  *
  *   // content-engineer.ts

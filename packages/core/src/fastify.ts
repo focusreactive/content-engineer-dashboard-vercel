@@ -3,7 +3,7 @@
  * Response); this file turns Fastify's request into a Request and the Response back into Fastify's reply.
  *
  *   import Fastify from "fastify";
- *   import { contentEngineerRoutes } from "@focusreactive/content-engineer-core/fastify";
+ *   import { contentEngineerRoutes } from "@focusreactive/content-engineer-dashboard-core/fastify";
  *   const app = Fastify();
  *   await app.register(contentEngineerRoutes(ce));
  *

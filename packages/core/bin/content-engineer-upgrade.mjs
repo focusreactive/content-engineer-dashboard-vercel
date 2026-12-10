@@ -101,7 +101,7 @@ function main(argv) {
   const all = readNotes();
   const notes = notesBetween(all, from, to);
   const api = installedPluginApi();
-  console.log(`@focusreactive/content-engineer-core ${from} → ${to}${api === null ? "" : `, PLUGIN_API ${api}`}`);
+  console.log(`@focusreactive/content-engineer-dashboard-core ${from} → ${to}${api === null ? "" : `, PLUGIN_API ${api}`}`);
   const bad = to === installed ? apiMismatch(all, to, api) : null;
   if (bad) {
     console.log(`MISMATCH: ${bad}. This core release does not match its own upgrade notes: change nothing, report it.`);

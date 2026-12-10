@@ -74,7 +74,7 @@ Sign-ins:
 
 ## 1. Access, team and names
 
-1. **Access to FocusReactive's template.** `gh api repos/focusreactive/content-engineer-template --jq .full_name`.
+1. **Access to FocusReactive's template.** `gh api repos/focusreactive/content-engineer-dashboard-template --jq .full_name`.
    A 404: their GitHub account has no access yet. Stop here: they ask FocusReactive to give access to their GitHub
    username (`gh api user --jq .login`). Continue when FocusReactive confirms. (Access to the packages is checked in
    step 3, with the token made for it.)
@@ -93,7 +93,7 @@ Sign-ins:
 The project goes into the folder the session was opened in, so that the person finds it there later.
 
 ```sh
-gh repo create <owner>/<name> --private --template focusreactive/content-engineer-template
+gh repo create <owner>/<name> --private --template focusreactive/content-engineer-dashboard-template
 git clone https://github.com/<owner>/<name>.git .
 node scripts/agent-setup.mjs git-author
 ```
@@ -320,8 +320,8 @@ redeploy (step 8). `ask`, `env`, `open` below are `node scripts/agent-setup.mjs 
 - **Bing.** https://www.bing.com/webmasters → **Settings** → **API access** → **Generate API Key** → `ask bing-key` →
   `env BING_API_KEY bing-key`; settings `"bing": {"enabled": true, "site": "<site>/"}`.
 - **Slack bot** (questions about the data in Slack; uses Vercel AI Gateway, billed to the Vercel team, which needs a
-  payment method). Add `"@focusreactive/content-engineer-slack": "^0.5.2"` to `dependencies` in `package.json`; in
-  `plugins.ts`, `import slack from "@focusreactive/content-engineer-slack/server";` and add `slack()` to the list;
+  payment method). Add `"@focusreactive/content-engineer-dashboard-slack": "^0.5.2"` to `dependencies` in `package.json`; in
+  `plugins.ts`, `import slack from "@focusreactive/content-engineer-dashboard-slack/server";` and add `slack()` to the list;
   push, wait for the deployment. Write the manifest from the README ("the Slack bot") with
   `request_url: <app>/api/plugins/slack/events` to `~/.content-engineer-setup/slack-manifest.yml` and copy it to the
   clipboard (macOS `pbcopy < <file>`; Windows `Get-Content <file> -Raw | Set-Clipboard`). The person:

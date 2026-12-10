@@ -1,4 +1,4 @@
-# Publishes @focusreactive/content-engineer-core to GitHub Packages (npm.pkg.github.com) when a `core-v<version>` tag
+# Publishes @focusreactive/content-engineer-dashboard-core to GitHub Packages (npm.pkg.github.com) when a `core-v<version>` tag
 # is pushed (RELEASING.md). The workflow's own GITHUB_TOKEN publishes it; no stored secret. The package is linked to
 # this repository (package.json `repository`), so it gets this repository's access; it starts private.
 name: release core
@@ -25,7 +25,7 @@ jobs:
           scope: "@focusreactive"
       - run: pnpm install --frozen-lockfile
       - name: Release checks (tag = version, core packed from a tag, changelog)
-        run: pnpm --filter @focusreactive/content-engineer-core check:release "$GITHUB_REF_NAME"
+        run: pnpm --filter @focusreactive/content-engineer-dashboard-core check:release "$GITHUB_REF_NAME"
       - run: pnpm build # first: a test reads the built package (dist/plugins.js)
       - run: pnpm test
       - run: pnpm typecheck

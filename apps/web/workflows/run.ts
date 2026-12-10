@@ -1,4 +1,4 @@
-import type { Job } from "@focusreactive/content-engineer-core";
+import type { Job } from "@focusreactive/content-engineer-dashboard-core";
 
 /** One core job in a sandbox, then the plugins' afterRun. Not retried: a failed run is recorded; a new run is a new decision. */
 async function runStep(job: Job, trigger: string, id: string) {

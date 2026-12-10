@@ -1,9 +1,18 @@
 # Changelog
 
-`@focusreactive/content-engineer-core`. A breaking release says **Breaking** and has an upgrade note (`upgrades/<version>.md`);
+`@focusreactive/content-engineer-dashboard-core`. A breaking release says **Breaking** and has an upgrade note (`upgrades/<version>.md`);
 `npx content-engineer-upgrade --from <old>` prints the notes, the skill `content-engineer-upgrade` applies them.
 
 ## Unreleased
+
+## 0.1.7
+
+- **Breaking: new names.** The package is now `@focusreactive/content-engineer-dashboard-core` (was
+  `@focusreactive/content-engineer-core`); the plugins are `@focusreactive/content-engineer-dashboard-slack` and
+  `@focusreactive/content-engineer-dashboard-mcp-pro`, the template `focusreactive/content-engineer-dashboard-template`.
+  A project changes its dependency and imports once (upgrades/0.1.7.md); nothing else changed.
+- Python core v0.2.28 (the same code, new names in its docs).
+- The template: set-up with an AI agent (`docs/AGENT-SETUP.md`, `scripts/agent-setup.mjs`, `AGENTS.md`).
 
 ## 0.1.6
 
@@ -68,7 +77,7 @@ accounts of that domain's Google Workspace organization (the ID token's `hd`, no
 open a Google account with an address they receive mail at). New routes `/login/google` and
 `/login/google/callback` (Fastify plugin included). The password and API key sign-in stay.
 
-`@focusreactive/content-engineer-core/theme.css`: the main dashboard's theme (palette in light and dark, shadcn/ui
+`@focusreactive/content-engineer-dashboard-core/theme.css`: the main dashboard's theme (palette in light and dark, shadcn/ui
 variables, the `dark:` variant), packed from the Python core with it (`ui/theme.css`; `core.json` lists its sha256).
 A project's own dashboards can be built: the template's `dashboards-src/<name>/` (Vite) are built into
 `dashboards/<name>/` by `npm run build` (`scripts/build-dashboards.mjs`); `dashboards-src/example-react` is React,
@@ -81,7 +90,7 @@ A core plugin folder can list the keys its Python part reads in plugin.json (`"k
 written by hand.
 
 The project's server is Fastify instead of Next.js (no pages were ever rendered; Next.js only held one-line routes).
-`@focusreactive/content-engineer-core/fastify`: `contentEngineerRoutes(ce)` mounts every route (API, MCP, plugins,
+`@focusreactive/content-engineer-dashboard-core/fastify`: `contentEngineerRoutes(ce)` mounts every route (API, MCP, plugins,
 dashboards, sign-in, runs; `/` opens the dashboard) as one Fastify plugin, `coreRoutes` lists them. The template
 builds with Nitro (`nitro.config.ts`, module `workflow/nitro`, as in Vercel Workflow's Fastify guide), which also
 copies the core package and the project's files (settings, `dashboards/`, `plugins/`) into the function.
@@ -134,7 +143,7 @@ page asks for "Password or API key".
 
 First release: the Python core in Vercel Sandbox (runs, Workflow), Blob storage, the data functions as REST API and
 MCP, server plugins (`PLUGIN_API` 1) and core plugin folders (`workspacePlugin`), keys held by the sandbox proxy.
-The whole server as route handlers (`@focusreactive/content-engineer-core/server`, `contentEngineer({ plugins, launch, after })`):
+The whole server as route handlers (`@focusreactive/content-engineer-dashboard-core/server`, `contentEngineer({ plugins, launch, after })`):
 a project's routes are one line each, so an update of this package updates them. A project's settings file
 (`content-engineer.config.json`) is checked and stored before every run.
 `/api/health` (public: latest week, last run), `/api/v1/openapi.json` (OpenAPI 3.1 of the data functions), and the

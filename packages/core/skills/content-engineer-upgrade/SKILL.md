@@ -1,9 +1,9 @@
 ---
 name: content-engineer-upgrade
-description: Update a content-engineer server project (Vercel or Docker) to a new @focusreactive/content-engineer-core version and fix the project's own plugins for its breaking changes. Use for a Renovate/Dependabot pull request that bumps @focusreactive/content-engineer-core, "update the core", "the build broke after the update", or a start error "plugin … is written for plugin API …".
+description: Update a content-engineer server project (Vercel or Docker) to a new @focusreactive/content-engineer-dashboard-core version and fix the project's own plugins for its breaking changes. Use for a Renovate/Dependabot pull request that bumps @focusreactive/content-engineer-dashboard-core, "update the core", "the build broke after the update", or a start error "plugin … is written for plugin API …".
 ---
 
-# Upgrade @focusreactive/content-engineer-core in a server project
+# Upgrade @focusreactive/content-engineer-dashboard-core in a server project
 
 The project is a small repo: `package.json` (core and plugin packages), `plugins.ts` (the plugin list), the project's
 own plugins (usually `plugins/`), `server.ts`, `nitro.config.ts`, `vercel.json`, `Dockerfile`. Only the project's own
@@ -14,13 +14,13 @@ Package manager: the one whose lock file is in the repo (`package-lock.json`: np
 
 ## 1. Versions
 
-- New version: `node -p "require('@focusreactive/content-engineer-core/package.json').version"` after `npm install` (cannot run
+- New version: `node -p "require('@focusreactive/content-engineer-dashboard-core/package.json').version"` after `npm install` (cannot run
   it, e.g. offline: go on with what is installed and say so in the hand-over).
 - Old version: the one before the bump: the update pull request's or commit's title (Renovate / Dependabot write
   "x.y.z → a.b.c"), the diff of `package.json` and the lock file (`git diff origin/main -- package.json`; no remote,
   or the bump already on the main branch: `git log -p -- package.json`). None of these: ask; never guess a version.
 - `npm install` can also fail because a plugin **package** declares the old core in its `peerDependencies` (npm then
-  looks for that version and prints `ERESOLVE` or `E404 … content-engineer-core@^<old>`). That is not a problem of
+  looks for that version and prints `ERESOLVE` or `E404 … content-engineer-dashboard-core@^<old>`). That is not a problem of
   this project's code: it is the package blocker of step 4. Go on with what is installed; on a fresh clone with no
   `node_modules`, install with `npm install --legacy-peer-deps` (for checking only: do not commit a lock file
   changed by it).
@@ -28,7 +28,7 @@ Package manager: the one whose lock file is in the repo (`package-lock.json`: np
 ## 2. What broke
 
 `npx content-engineer-upgrade --from <old>` (offline or no `node_modules/.bin`:
-`node node_modules/@focusreactive/content-engineer-core/bin/content-engineer-upgrade.mjs --from <old>`) prints every breaking
+`node node_modules/@focusreactive/content-engineer-dashboard-core/bin/content-engineer-upgrade.mjs --from <old>`) prints every breaking
 release's note between the two versions, oldest first, and the installed core's PLUGIN_API.
 
 - `NO BREAKING CHANGES`: go to step 5.
@@ -39,14 +39,14 @@ release's note between the two versions, oldest first, and the installed core's 
 - `plugins.ts`: every entry. An import from a **package** (`@acme/…`, `@focusreactive/…`) is not yours. A note's
   checks cover only the project's own files, so read the package's code in `node_modules/<package>/` too (its `api`
   and what the note changes) to know whether it is affected. If a note affects it, bump that package to a version made for the new core; never edit `node_modules`. Which version fits:
-  its `peerDependencies` on `@focusreactive/content-engineer-core` and its `api` (read
+  its `peerDependencies` on `@focusreactive/content-engineer-dashboard-core` and its `api` (read
   `node_modules/<package>/`), its changelog / README, and the registry (`npm view <package> versions` and
   `npm view <package>@<version> peerDependencies`; offline: say so).
 - Imports from a folder of this repo (`./plugins/<id>`) are the project's own **server plugins**: these are what you
   fix, and they carry `api`.
 - `workspacePlugin("./plugins/<id>")` folders (with `plugin.json`) are **core plugins** for the Python core: they have
   no `api`. Their `core` range is a range of **Python core** versions (not of this npm package): the Python core in
-  the package is `node -p "require('./node_modules/@focusreactive/content-engineer-core/python/core.json').version"`. A note with
+  the package is `node -p "require('./node_modules/@focusreactive/content-engineer-dashboard-core/python/core.json').version"`. A note with
   `python_core:` says when that range must change; otherwise leave them alone.
 
 ## 4. Apply the notes, one release at a time
@@ -59,7 +59,7 @@ When a note sets `plugin_api: N`: set `api: N` on **every** own server plugin, a
 
 **Stop** when what you find does not fit the notes: a plugin does something a note did not foresee, or the
 installed core contradicts a note. Check the latter before editing: what a note's Steps rely on must be in the
-installed core's types (`node_modules/@focusreactive/content-engineer-core/dist/**/*.d.ts`, following the re-exports from
+installed core's types (`node_modules/@focusreactive/content-engineer-dashboard-core/dist/**/*.d.ts`, following the re-exports from
 `index.d.ts`: the signatures and exports the Steps use). Stopping means: no edits, no branch, no commit; go to step 6 and hand over what you found, what you would
 ask, and a recommendation (hold the update, or revert the bump if it already landed on the main branch). Reverting
 is the person's decision.

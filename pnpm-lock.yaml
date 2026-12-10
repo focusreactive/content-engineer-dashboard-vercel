@@ -10,7 +10,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@focusreactive/content-engineer-core':
+      '@focusreactive/content-engineer-dashboard-core':
         specifier: workspace:*
         version: link:../../packages/core
       fastify:

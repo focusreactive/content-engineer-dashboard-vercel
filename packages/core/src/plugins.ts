@@ -3,13 +3,13 @@
  * routes, react to finished runs, and use the same data and store as the host. The project lists them in one file
  * (`plugins.ts` of the app), so an update of the core never touches them.
  *
- *   import slack from "@focusreactive/content-engineer-slack/server";
+ *   import slack from "@focusreactive/content-engineer-dashboard-slack/server";
  *   export const plugins = [slack()];
  *
  * The core's own plugins (a folder with plugin.json: Python collection and analysis, `mcp` data functions) are listed
  * the same way, from a package or a folder of the project's repo:
  *
- *   workspacePlugin("@focusreactive/content-engineer-mcp-pro"), workspacePlugin("./plugins/our-cms")
+ *   workspacePlugin("@focusreactive/content-engineer-dashboard-mcp-pro"), workspacePlugin("./plugins/our-cms")
  *
  * The runner copies the folder into each run's workspace (`plugins/<id>/`), so the Python part runs as it does on a
  * computer, and the data functions load its `mcp` module (REST, MCP, Slack get its functions).
@@ -141,7 +141,7 @@ export function checkPlugins(plugins: ServerPlugin[]): Map<string, ServerPlugin>
     if (out.has(p.id)) throw new Error(`plugin id "${p.id}" is listed twice`);
     if (p.api !== undefined && p.api !== PLUGIN_API) {
       throw new Error(`plugin ${p.id} is written for plugin API ${p.api}, this core has ${PLUGIN_API}: update the plugin `
-        + `(its own: skill content-engineer-upgrade, node_modules/@focusreactive/content-engineer-core/skills/; a package: a newer version of it)`);
+        + `(its own: skill content-engineer-upgrade, node_modules/@focusreactive/content-engineer-dashboard-core/skills/; a package: a newer version of it)`);
     }
     out.set(p.id, p);
   }

@@ -14,13 +14,13 @@ FROM node:24-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends bash ca-certificates curl \
   && rm -rf /var/lib/apt/lists/* && mkdir /data && chown node:node /data
 USER node
-# uv, pinned as in the package (UV_VERSION in @focusreactive/content-engineer-core), where the core looks for it
+# uv, pinned as in the package (UV_VERSION in @focusreactive/content-engineer-dashboard-core), where the core looks for it
 ARG UV_VERSION=0.13.10
 RUN curl -LsSf https://astral.sh/uv/${UV_VERSION}/install.sh | UV_NO_MODIFY_PATH=1 sh -s -- -q
 WORKDIR /app
 COPY --from=build --chown=node:node /src/.output ./.output
 # install the Python core once now, so each run finds Python and its packages in uv's cache (seconds, no download)
-RUN mkdir /tmp/core && tar -xzf .output/server/node_modules/@focusreactive/content-engineer-core/python/core.tar.gz -C /tmp/core \
+RUN mkdir /tmp/core && tar -xzf .output/server/node_modules/@focusreactive/content-engineer-dashboard-core/python/core.tar.gz -C /tmp/core \
   && cd /tmp/core && ~/.local/bin/uv sync --quiet --frozen --no-dev && rm -rf /tmp/core
 WORKDIR /app/.output/server
 ENV NODE_ENV=production CE_HOST=node CE_DATA_DIR=/data PORT=3000

@@ -1,4 +1,4 @@
-# Releasing @focusreactive/content-engineer-core
+# Releasing @focusreactive/content-engineer-dashboard-core
 
 Projects update the core by bumping one npm version (Renovate/Dependabot opens the pull request). Their own plugins
 live in their repos and must keep working, or be fixed by their agent with the skill `content-engineer-upgrade`,
@@ -35,7 +35,7 @@ To change it: edit `cooldown` in the template export and in content-marketing-ap
 ## Steps
 
 1. **Python core**: tag the release in content-engineer-dashboard first, then
-   `pnpm --filter @focusreactive/content-engineer-core pack:core ../content-engineer-dashboard <tag>`; a release never ships a core
+   `pnpm --filter @focusreactive/content-engineer-dashboard-core pack:core ../content-engineer-dashboard <tag>`; a release never ships a core
    packed from an untagged commit.
 2. **Breaking only**:
    - write `packages/core/upgrades/<version>.md` (format: `packages/core/upgrades/README.md`): who is affected as
@@ -48,7 +48,7 @@ To change it: edit `cooldown` in the template export and in content-marketing-ap
 3. `packages/core/CHANGELOG.md`: move "Unreleased" under the version; a breaking release starts with **Breaking** and
    names its note.
 4. Version in `packages/core/package.json`; `pnpm test`, `pnpm typecheck`, `pnpm build`,
-   `pnpm --filter @focusreactive/content-engineer-core check:release core-v<version>` (tag = version, core packed from
+   `pnpm --filter @focusreactive/content-engineer-dashboard-core check:release core-v<version>` (tag = version, core packed from
    a tag, changelog section, the note of a breaking release).
 5. Deploy to the test project, run a week (or analyze) and call the REST API and the MCP once.
 6. Commit, push, tag `core-v<version>` and push the tag: CI (`.github/workflows/release-core.yml`) runs the same
@@ -56,6 +56,6 @@ To change it: edit `cooldown` in the template export and in content-marketing-ap
    package is linked to this repository and starts private: people and repositories with access to this repository
    can install it. Making it public is a package setting (package admins; the organization must allow public packages).
 7. Plugin packages we own (Slack, mcp-pro): if the note affects them, release a version made for the new core at the
-   same time and say so in the note's Steps ("bump @focusreactive/content-engineer-slack to ≥ 0.5.0").
-8. Template: `node scripts/export-template.mjs <clone of focusreactive/content-engineer-template> <version>` when
+   same time and say so in the note's Steps ("bump @focusreactive/content-engineer-dashboard-slack to ≥ 0.5.0").
+8. Template: `node scripts/export-template.mjs <clone of focusreactive/content-engineer-dashboard-template> <version>` when
    `apps/web` changed (or for a minor release); commit there. Projects made from it get later versions from Renovate.

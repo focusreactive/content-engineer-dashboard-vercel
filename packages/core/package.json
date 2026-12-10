@@ -1,11 +1,11 @@
 {
-  "name": "@focusreactive/content-engineer-core",
-  "version": "0.1.6",
+  "name": "@focusreactive/content-engineer-dashboard-core",
+  "version": "0.1.7",
   "description": "Weekly content analytics per page: collection, analysis and storage for content-engineer.",
   "license": "SEE LICENSE IN LICENSE.md",
   "repository": {
     "type": "git",
-    "url": "https://github.com/focusreactive/content-engineer-vercel.git",
+    "url": "https://github.com/focusreactive/content-engineer-dashboard-vercel.git",
     "directory": "packages/core"
   },
   "type": "module",

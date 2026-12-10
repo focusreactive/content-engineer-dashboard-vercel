@@ -118,12 +118,12 @@ together with `ce-spike-template` (repo + project) and `@focusreactive/ce-spike-
       - `installPythonCore(sandbox)`: writes the archive (checked against the sha256), installs uv 0.13.10 (pinned),
         `uv sync --frozen --no-dev`. `runCore(sandbox, ws, args)`: `content-engineer --workspace ws …` as an argument
         list (no shell); exit codes are returned, a failed install throws. Tests with a fake sandbox.
-      - Next.js needs `outputFileTracingIncludes: { "/api/**": ["./node_modules/@focusreactive/content-engineer-core/python/**"] }`.
+      - Next.js needs `outputFileTracingIncludes: { "/api/**": ["./node_modules/@focusreactive/content-engineer-dashboard-core/python/**"] }`.
       - Checked on Vercel (spike py2, FR data): install 1.8 s, analyze 27 s, exit code checked.
       - Packed now: core `v0.2.15-3-g523d7bc` (3 unreleased commits). Before the first npm publish: tag a core
         release (needs the user's consent: the core repo is separate) and pack that tag.
 
-## Stage 2 — server package `@focusreactive/content-engineer-core` (npm, TypeScript host)
+## Stage 2 — server package `@focusreactive/content-engineer-dashboard-core` (npm, TypeScript host)
 
 `packages/core` already has the Store (Blob / folder / memory, tested on real Blob). The TS ports of config and
 secrets (1.3 of the old plan) are not needed for collection any more; keep only what the host uses.
@@ -136,7 +136,7 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
         answering planned calls through the MCP sign-ins (three ref kinds: week, `recheck:…`, AI search) → pull
         (also after a failure) → stop. Only the core's key variables reach the sandbox; their values are masked in
         logs. Record `runs/<id>.json`: queued / running / done / waiting (calls open) / failed / busy / lost.
-      - `@focusreactive/content-engineer-core/vercel`: Blob store, Sandbox, MCP answerer from env. `ai_search/` is now synced.
+      - `@focusreactive/content-engineer-dashboard-core/vercel`: Blob store, Sandbox, MCP answerer from env. `ai_search/` is now synced.
       - App `apps/web` (becomes the template in stage 4): Workflow `coreRun` (one step, no retries, 800 s),
         `POST/GET /api/runs`, `GET /api/runs/:id` (key `CE_API_KEY`), weekly cron `/api/cron/week` (`CRON_SECRET`;
         `CE_SCHEDULE=off` on test copies). Deployed into the `ce-spike` project (root `apps/web`; the spike routes are
@@ -166,7 +166,7 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       no key → 401. Not added to this computer's Claude Code (asks first). Sign-in for MCP clients that need OAuth
       (Claude.ai connectors) comes with 2.5.
 - [x] 2.4 Slack bot over the Events API (2026-12-07), in the slack plugin's own repo (proprietary; user's decision):
-      `src/server.ts` → `@focusreactive/content-engineer-slack/server`, a server plugin. Signed Events API requests
+      `src/server.ts` → `@focusreactive/content-engineer-dashboard-slack/server`, a server plugin. Signed Events API requests
       (`SLACK_SIGNING_SECRET`), mentions / DMs / followed threads, one answer per event across instances
       (`putNew`), the same agent as the local bot over the host's data functions; Claude through the Vercel AI
       Gateway with the deployment's OIDC token (no key), or ANTHROPIC_API_KEY / AI_GATEWAY_API_KEY. `afterRun`:
@@ -210,11 +210,11 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       Fixed on the way: the data functions' reader never dropped its cache, so a warm function kept serving the
       data of before a run. Checked live on ce-spike with a local copy of mcp-pro 0.6.0 (not committed): 33
       functions (23 + 10), `site_context` in answers, `make_chart` as PNG over REST and MCP (2.8 s), analyze with the
-      plugin in the sandbox (30 s). Published (2026-12-07, private, GitHub Packages): `@focusreactive/content-engineer-slack`
+      plugin in the sandbox (30 s). Published (2026-12-07, private, GitHub Packages): `@focusreactive/content-engineer-dashboard-slack`
       0.4.0 (charts go to the thread as pictures, Claude gets their title and numbers) and
-      `@focusreactive/content-engineer-mcp-pro` 0.6.0 (the plugin folder, built). Checked from the registry's own
+      `@focusreactive/content-engineer-dashboard-mcp-pro` 0.6.0 (the plugin folder, built). Checked from the registry's own
       tarballs on ce-spike: 33 functions, `make_chart` over MCP. A project lists them in `plugins.ts`
-      (`slack()`, `workspacePlugin("@focusreactive/content-engineer-mcp-pro")`) and the package's folder in
+      (`slack()`, `workspacePlugin("@focusreactive/content-engineer-dashboard-mcp-pro")`) and the package's folder in
       `outputFileTracingIncludes`; installing from GitHub Packages on Vercel needs an `.npmrc` with a token (0.9).
       Not in this repo (it stays generic).
       Breaking releases (2026-12-07): the package ships `upgrades/<version>.md` (one note per breaking release:
@@ -289,7 +289,7 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
 
 - [~] 4.1 Template repo: `package.json` (core + plugins), settings file, `plugins/`, `vercel.json` (cron),
       `.env.example`; Deploy button (Blob store + env vars).
-      Done (2026-12-07): `apps/web` is the template. The server moved into the package (`@focusreactive/content-engineer-core/server`:
+      Done (2026-12-07): `apps/web` is the template. The server moved into the package (`@focusreactive/content-engineer-dashboard-core/server`:
       auth, sessions, runs, cron, data functions, MCP, plugins, dashboards, sign-in); every route is one line
       (`export const GET = ce.runs.GET`), so a version bump updates them. The project keeps `content-engineer.ts`
       (plugins + `after` + `launch`), `workflows/run.ts` (the workflow compiler transforms only the app's own files),
@@ -297,8 +297,8 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       `content-engineer.config.json` (start from `.example`), checked and stored as config.json before every run
       (problems: 400 with the list; no file: the store's config.json, as on ce-spike). Checked on ce-spike: every
       route, an analyze run through the workflow, the dashboard in a browser.
-      To do: the template's own repo with `@focusreactive/content-engineer-core` from GitHub Packages (after 4.2) and the Deploy button.
-- [~] 4.2 Publish `@focusreactive/content-engineer-core` from CI on a tag to **GitHub Packages** (decided at the team
+      To do: the template's own repo with `@focusreactive/content-engineer-dashboard-core` from GitHub Packages (after 4.2) and the Deploy button.
+- [~] 4.2 Publish `@focusreactive/content-engineer-dashboard-core` from CI on a tag to **GitHub Packages** (decided at the team
       meeting 2026-12-09; npm dropped: everyone who installs it has GitHub anyway, and the plugins are there).
       Done (2026-12-09): `release-core.yml` publishes to npm.pkg.github.com with `GITHUB_TOKEN` (`packages: write`),
       package.json `repository` links it to this repo (it inherits the repo's access; starts private; public later,
@@ -312,7 +312,7 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       (`ci.yml`) and `release-core.yml` (tag `core-v*` → checks → npm publish). `scripts/export-template.mjs` writes
       the template repo (core from npm, Deploy button with a Blob store and the required variables); checked: the
       exported template installs a packed core and builds on its own, tracing the Python archive.
-      Done too: releases 0.1.0 and 0.1.1; repo focusreactive/content-engineer-template (private); FR's project
+      Done too: releases 0.1.0 and 0.1.1; repo focusreactive/content-engineer-dashboard-template (private); FR's project
       from GitHub Packages. To do: package and template public (a package admin; the org must allow public packages).
 - [x] 4.3 Dependabot in the template; one real update via pull request → redeploy. Done 2026-12-09: core 0.1.1 →
       Dependabot PR #1 in content-marketing-api → merged by the workflow → Vercel deployed (next is connected to the
@@ -381,7 +381,7 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
       week 12-06 in the history lists. Dashboard loads without errors; week 12-06 lacks Otterly and Google AI reports.
 
 - [x] 5.4 Server on Fastify instead of Next.js (2026-12-08, the manager's review: no pages, so no Next.js). The core's
-      handlers stay web-standard; `@focusreactive/content-engineer-core/fastify` mounts them (`contentEngineerRoutes`),
+      handlers stay web-standard; `@focusreactive/content-engineer-dashboard-core/fastify` mounts them (`contentEngineerRoutes`),
       `after` defaults to `waitUntil` (@vercel/functions). The template is Fastify (`server.ts`) built by Nitro
       (`nitro.config.ts`, module `workflow/nitro`: https://workflow-sdk.dev/docs/getting-started/fastify). Found on the
       way: (1) on Vercel the workflow gets its own function (`.well-known/workflow/v1/flow.func`), so the project's files

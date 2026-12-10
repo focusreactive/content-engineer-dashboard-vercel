@@ -1,13 +1,13 @@
-/* content-engineer-dashboard v0.2.27 (f6a9dbd7f2b44f5f54afe92b13b2086db43fb3f7): dashboard/src/theme.css. Do not edit. */
+/* content-engineer-dashboard v0.2.28 (007679ba4507384c74da62d27afc38f4124dcffb): dashboard/src/theme.css. Do not edit. */
 /* The dashboard's theme for Tailwind CSS v4 + shadcn/ui: its palette (light and dark), shadcn's variable names mapped
    onto it, and the `dark:` variant that follows the dashboard's theme switch (system dark unless Light is picked, or
-   Dark picked: <html data-theme="light|dark">). The npm package @focusreactive/content-engineer-core ships this file
-   as `@focusreactive/content-engineer-core/theme.css`, so a project's own dashboards look like this one:
+   Dark picked: <html data-theme="light|dark">). The npm package @focusreactive/content-engineer-dashboard-core ships this file
+   as `@focusreactive/content-engineer-dashboard-core/theme.css`, so a project's own dashboards look like this one:
 
      @import "tailwindcss";
      @import "tw-animate-css";
      @import "shadcn/tailwind.css";
-     @import "@focusreactive/content-engineer-core/theme.css";
+     @import "@focusreactive/content-engineer-dashboard-core/theme.css";
 
    A client's colours: override the palette variables below (--brand, --page, --surface, --series-1 …). */
 

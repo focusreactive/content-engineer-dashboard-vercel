@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Writes the project template (the repo focusreactive/content-engineer-template) from apps/web: the same files, with
- * @focusreactive/content-engineer-core from GitHub Packages instead of the workspace, its own .gitignore, the .npmrc
+ * Writes the project template (the repo focusreactive/content-engineer-dashboard-template) from apps/web: the same files, with
+ * @focusreactive/content-engineer-dashboard-core from GitHub Packages instead of the workspace, its own .gitignore, the .npmrc
  * that points @focusreactive to GitHub Packages, Dependabot (core and plugins in one pull request) with auto-merge of
  * patch releases. Run after a core release, then commit the output in the template repo.
  *
@@ -14,8 +14,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const APP = join(ROOT, "apps/web");
-export const TEMPLATE_REPO = "https://github.com/focusreactive/content-engineer-template";
-const CORE = "@focusreactive/content-engineer-core";
+export const TEMPLATE_REPO = "https://github.com/focusreactive/content-engineer-dashboard-template";
+const CORE = "@focusreactive/content-engineer-dashboard-core";
 
 export function templatePackage(pkg, version) {
   const out = structuredClone(pkg);

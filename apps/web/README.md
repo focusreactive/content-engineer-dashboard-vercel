@@ -64,8 +64,8 @@ Set up content-engineer for my website on Vercel. I'm new to this: explain each 
 wait for me whenever you need me.
 
 Your instructions are the file docs/AGENT-SETUP.md in the private GitHub repository
-focusreactive/content-engineer-template. Read it with GitHub CLI:
-gh api repos/focusreactive/content-engineer-template/contents/docs/AGENT-SETUP.md -H "Accept: application/vnd.github.raw"
+focusreactive/content-engineer-dashboard-template. Read it with GitHub CLI:
+gh api repos/focusreactive/content-engineer-dashboard-template/contents/docs/AGENT-SETUP.md -H "Accept: application/vnd.github.raw"
 If GitHub CLI is not installed or I'm not signed in to it, help me install it (https://cli.github.com; on Windows
 I may need to restart this app afterwards) and sign in with "gh auth login --web" first. Then follow the
 instructions step by step. Never ask me to paste a key or password into this chat.
@@ -104,7 +104,7 @@ A *repository* is a folder of files on GitHub. FocusReactive keeps a ready-made 
 copy of it with one button. Vercel will then build your project from your copy.
 
 1. Sign in to [github.com](https://github.com) and open
-   [github.com/focusreactive/content-engineer-template](https://github.com/focusreactive/content-engineer-template).
+   [github.com/focusreactive/content-engineer-dashboard-template](https://github.com/focusreactive/content-engineer-dashboard-template).
    (A 404 page means your account has no access yet: ask FocusReactive.)
 2. Above the list of files, on the right, there is a green button **Use this template**. Click it → **Create a new
    repository**. (No such button? Check that you are signed in at the top right.)
@@ -295,12 +295,12 @@ to set (your Vercel team needs a payment method).
 **Add the plugin** (in your GitHub repository, in the browser):
 
 1. `package.json` → ✏️ edit → in `"dependencies"` add the line
-   `"@focusreactive/content-engineer-slack": "^0.5.2",` → **Commit changes**.
+   `"@focusreactive/content-engineer-dashboard-slack": "^0.5.2",` → **Commit changes**.
 2. `plugins.ts` → ✏️ edit → replace its content with:
 
    ```ts
-   import type { ServerPlugin } from "@focusreactive/content-engineer-core";
-   import slack from "@focusreactive/content-engineer-slack/server";
+   import type { ServerPlugin } from "@focusreactive/content-engineer-dashboard-core";
+   import slack from "@focusreactive/content-engineer-dashboard-slack/server";
 
    export const plugins: ServerPlugin[] = [slack()];
    ```
@@ -357,17 +357,17 @@ Notifications when a week is in: in the settings file add `"plugins": { "slack":
 
 Paid plugin with ready conclusions: what to fix first, why pages dropped, AI citation dips.
 
-1. `package.json`: add `"@focusreactive/content-engineer-mcp-pro": "^0.7.0",` to `"dependencies"`.
+1. `package.json`: add `"@focusreactive/content-engineer-dashboard-mcp-pro": "^0.7.0",` to `"dependencies"`.
 2. `nitro.config.ts`: change `const PLUGIN_PACKAGES: string[] = [];` to
-   `const PLUGIN_PACKAGES: string[] = ["@focusreactive/content-engineer-mcp-pro*"];`
+   `const PLUGIN_PACKAGES: string[] = ["@focusreactive/content-engineer-dashboard-mcp-pro*"];`
 3. `plugins.ts`: import `workspacePlugin` and list it:
 
    ```ts
-   import { workspacePlugin, type ServerPlugin } from "@focusreactive/content-engineer-core";
-   export const plugins: ServerPlugin[] = [workspacePlugin("@focusreactive/content-engineer-mcp-pro")];
+   import { workspacePlugin, type ServerPlugin } from "@focusreactive/content-engineer-dashboard-core";
+   export const plugins: ServerPlugin[] = [workspacePlugin("@focusreactive/content-engineer-dashboard-mcp-pro")];
    ```
 
-   (With the Slack bot as well: `[workspacePlugin("@focusreactive/content-engineer-mcp-pro"), slack()]`, keeping the
+   (With the Slack bot as well: `[workspacePlugin("@focusreactive/content-engineer-dashboard-mcp-pro"), slack()]`, keeping the
    Slack import.)
 
 ## Optional: your data in Claude, Cursor and other AI assistants

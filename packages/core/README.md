@@ -1,10 +1,10 @@
-# @focusreactive/content-engineer-core
+# @focusreactive/content-engineer-dashboard-core
 
 The core of a content-engineer project: weekly content analytics per page of a site (Search Console, GA4, Bing,
 Ahrefs, Otterly), a content decay monitor, a dashboard, a REST API and an MCP server, running on Vercel (or Docker).
 The Python core (collection and analysis) is packed inside; on Vercel it runs in a Vercel Sandbox every week.
 
-Start from the project template, not from this package: `focusreactive/content-engineer-template` (Deploy with
+Start from the project template, not from this package: `focusreactive/content-engineer-dashboard-template` (Deploy with
 Vercel). The template installs this package and keeps it up to date with Dependabot.
 
 ## Install

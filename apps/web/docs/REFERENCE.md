@@ -26,7 +26,7 @@ For people who already have a project running. Setting one up: [the README](../R
 - MCP (Claude, Cursor, …): `https://<your app>/api/mcp` with the header `Authorization: Bearer <CE_API_KEY>`.
 - Your own dashboards: `/d/<name>/`, behind the same sign-in; they read the data functions with the viewer's session.
   Copy `dashboards/example` (plain HTML, no build) or `dashboards-src/example-react` (React + shadcn/ui; its CSS
-  imports `@focusreactive/content-engineer-core/theme.css`, so it follows the main dashboard's colours and light/dark
+  imports `@focusreactive/content-engineer-dashboard-core/theme.css`, so it follows the main dashboard's colours and light/dark
   theme, and a core update brings theme changes too). While writing one: `npm run dev` (the server, port 3000; sign in
   at `/login`) and `npx vite --config dashboards-src/<name>/vite.config.ts` (proxies `/api` to it).
 - Health: `/api/health` (public: the latest week and the last run's status).
@@ -76,7 +76,7 @@ plugins and opens one pull request for all of them; GitHub emails you about it. 
 been out for 1 day (patch), 3 days (minor) or 7 days (major): `cooldown` in `.github/dependabot.yml`. A patch release (0.4.1 → 0.4.2)
 merges itself (`.github/workflows/dependabot-auto-merge.yml`) and Vercel deploys it. A release that may change
 something (0.4.x → 0.5.0) waits for you to merge it. To make auto-merge wait for Vercel's build, add a branch rule
-for `main` that requires the Vercel check. Without Dependabot: `npm update @focusreactive/content-engineer-core`,
+for `main` that requires the Vercel check. Without Dependabot: `npm update @focusreactive/content-engineer-dashboard-core`,
 commit, push.
 
 A release that changes something your own plugins use ships upgrade notes; an agent with the skill `content-engineer-upgrade` (in the package) applies

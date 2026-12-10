@@ -44,7 +44,7 @@ export function packageDir(env: Record<string, string | undefined> = process.env
   const ok = (d: string) => existsSync(join(d, "python", "core.json")) && existsSync(join(d, "python", "core.tar.gz"));
   const tries: (() => string)[] = [
     () => env.CE_PACKAGE_DIR ?? "",
-    () => dirname(createRequire(join(process.cwd(), "_.js")).resolve("@focusreactive/content-engineer-core/package.json")),
+    () => dirname(createRequire(join(process.cwd(), "_.js")).resolve("@focusreactive/content-engineer-dashboard-core/package.json")),
     () => join(dirname(fileURLToPath(import.meta.url)), "..", ".."),
   ];
   for (const t of tries) {
@@ -55,7 +55,7 @@ export function packageDir(env: Record<string, string | undefined> = process.env
       // not there: next place
     }
   }
-  throw new Error("The packed core is missing (python/core.tar.gz of @focusreactive/content-engineer-core): see `packageDir`.");
+  throw new Error("The packed core is missing (python/core.tar.gz of @focusreactive/content-engineer-dashboard-core): see `packageDir`.");
 }
 
 const file = (name: string) => join(packageDir(), "python", name);

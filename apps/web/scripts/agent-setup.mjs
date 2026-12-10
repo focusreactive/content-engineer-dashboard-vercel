@@ -149,7 +149,7 @@ switch (cmd) {
     process.exit(exec("gh", ["secret", "set", name, "--app", "dependabot"], { input: read(src) }).status ?? 1);
   }
   case "github-gate": {
-    const res = await fetch("https://api.github.com/orgs/focusreactive/packages/npm/content-engineer-core", {
+    const res = await fetch("https://api.github.com/orgs/focusreactive/packages/npm/content-engineer-dashboard-core", {
       headers: { authorization: `Bearer ${read(args[0] || "github-token")}`, accept: "application/vnd.github+json" },
     });
     const scopes = res.headers.get("x-oauth-scopes") ?? "";

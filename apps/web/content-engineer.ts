@@ -2,7 +2,7 @@
  * This project's content-engineer server, mounted by server.ts. Project settings live in plugins.ts,
  * nitro.config.ts, vercel.json and the env (.env.example).
  */
-import { contentEngineer } from "@focusreactive/content-engineer-core/server";
+import { contentEngineer } from "@focusreactive/content-engineer-dashboard-core/server";
 import { plugins } from "./plugins";
 
 export const ce = contentEngineer({

@@ -70,7 +70,7 @@ try {
 const data = readFileSync(join(pkg, "vendor", "data.mjs"));
 
 // 3. the dashboard's theme (palette + shadcn/ui variables) for a project's own dashboards:
-//    `@import "@focusreactive/content-engineer-core/theme.css"` (older cores have no theme file: skipped)
+//    `@import "@focusreactive/content-engineer-dashboard-core/theme.css"` (older cores have no theme file: skipped)
 let theme = null;
 try { theme = git("show", `${commit}:dashboard/src/theme.css`); } catch { /* before v0.2.23 */ }
 mkdirSync(join(pkg, "ui"), { recursive: true });
