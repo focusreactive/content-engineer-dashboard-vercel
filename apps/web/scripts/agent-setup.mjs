@@ -157,7 +157,7 @@ switch (cmd) {
     else if (res.status === 401) fail("401: the token is wrong or expired (copied whole?).");
     else if (res.headers.get("x-github-sso")) fail("403, single sign-on: on github.com/settings/tokens, next to the token, Configure SSO -> Authorize for focusreactive.");
     else if (!/\bread:packages\b|\bwrite:packages\b/.test(scopes)) fail(`${res.status}: the token lacks read:packages (it has: ${scopes || "none"}). Make a new one with read:packages ticked.`);
-    else fail(`${res.status}: the token is fine, but this GitHub account has no access to FocusReactive's packages. Ask FocusReactive.`);
+    else fail(`${res.status}: the token works but GitHub did not find the package (check read:packages and try again; if it persists, ask FocusReactive).`);
     break;
   }
   case "git-author": {

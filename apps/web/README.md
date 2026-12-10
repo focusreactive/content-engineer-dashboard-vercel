@@ -20,7 +20,7 @@ Already set up? The technical reference is in [docs/REFERENCE.md](docs/REFERENCE
 
 | | What it is | Why |
 |---|---|---|
-| **GitHub account** | Where code lives. | Your project is a small repository in your account. FocusReactive must give your account access to its packages (ask your contact). |
+| **GitHub account** | Where code lives. | Your project is a small repository in your account. Any GitHub account works; only the paid plugins (Slack bot, mcp-pro) need access from FocusReactive. |
 | **Vercel account, Pro plan** | The hosting: runs the server, stores the data, starts the weekly run. | A weekly run takes up to 13 minutes; the free plan stops functions after 5 minutes, so the project does not deploy there. |
 | **Google account** | The one that owns (or can manage) your site in Search Console and Google Analytics. | To give the project read access to your site's data. |
 | *Optional:* Ahrefs, Otterly.AI, Bing Webmaster Tools, Slack | Your accounts there. | More data (keywords, AI visibility, Bing), and the Slack bot. |
@@ -63,12 +63,9 @@ Make a new empty folder, for example `content-engineer` in your Documents. Then:
 Set up content-engineer for my website on Vercel. I'm new to this: explain each step simply, in my language, and
 wait for me whenever you need me.
 
-Your instructions are the file docs/AGENT-SETUP.md in the private GitHub repository
-focusreactive/content-engineer-dashboard-template. Read it with GitHub CLI:
-gh api repos/focusreactive/content-engineer-dashboard-template/contents/docs/AGENT-SETUP.md -H "Accept: application/vnd.github.raw"
-If GitHub CLI is not installed or I'm not signed in to it, help me install it (https://cli.github.com; on Windows
-I may need to restart this app afterwards) and sign in with "gh auth login --web" first. Then follow the
-instructions step by step. Never ask me to paste a key or password into this chat.
+Your instructions are here; read them first and follow them step by step:
+https://raw.githubusercontent.com/focusreactive/content-engineer-dashboard-template/main/docs/AGENT-SETUP.md
+Never ask me to paste a key or password into this chat.
 ```
 
 ### 4. Work through it together
@@ -105,7 +102,6 @@ copy of it with one button. Vercel will then build your project from your copy.
 
 1. Sign in to [github.com](https://github.com) and open
    [github.com/focusreactive/content-engineer-dashboard-template](https://github.com/focusreactive/content-engineer-dashboard-template).
-   (A 404 page means your account has no access yet: ask FocusReactive.)
 2. Above the list of files, on the right, there is a green button **Use this template**. Click it → **Create a new
    repository**. (No such button? Check that you are signed in at the top right.)
 3. On the page that opens: **Owner**: you (or your company's organization). **Repository name**: for example
@@ -115,11 +111,11 @@ copy of it with one button. Vercel will then build your project from your copy.
 
 This repository is yours. It holds only your settings; the program itself comes as packages and updates itself (see
 [Updates](#updates)). There is no one-click "Deploy to Vercel" button: Vercel's button works only with public
-templates, and this one is private. Step 3 connects your copy to Vercel instead.
+templates, and FocusReactive's packages need a GitHub token first (step 2). Step 3 connects your copy to Vercel instead.
 
 ## Step 2. A GitHub token, so Vercel can install the packages
 
-The packages are private, so Vercel needs a token that proves you may read them.
+Vercel installs the program from GitHub Packages, and GitHub asks for a token there even for public packages. Any GitHub account's token works.
 
 1. On GitHub: your picture (top right) → **Settings** → **Developer settings** (at the bottom of the left menu) →
    **Personal access tokens** → **Tokens (classic)** → **Generate new token** → **Generate new token (classic)**.
@@ -151,8 +147,8 @@ Fine-grained tokens do not work with GitHub Packages; it must be a classic token
 4. Click **Deploy** and wait for it to finish (a few minutes). Your project's address is shown on the project page,
    for example `https://content-engineer-yourname.vercel.app`. This page calls it **your app**.
 
-The build fails with `401` or `404` from `npm.pkg.github.com`? The token is wrong, lacks `read:packages`, or your
-account has no access to the packages yet.
+The build fails with `401` or `404` from `npm.pkg.github.com`? The token is wrong, expired or lacks `read:packages`
+(with the Slack bot or mcp-pro: or your account has no access to those yet; ask FocusReactive).
 
 ## Step 4. Storage for the data
 
@@ -290,12 +286,13 @@ Otterly counts each request against your plan's monthly limit.
 
 A bot that answers questions about your data in Slack ("how is /blog/x/ doing?", "which pages lost traffic?"), with
 charts, and posts when a week is in. It uses Claude through Vercel AI Gateway, billed to your Vercel team; no AI key
-to set (your Vercel team needs a payment method).
+to set (your Vercel team needs a payment method). The plugin is a paid FocusReactive package: ask FocusReactive to
+give your GitHub account access first (the token from step 2 must belong to that account).
 
 **Add the plugin** (in your GitHub repository, in the browser):
 
 1. `package.json` → ✏️ edit → in `"dependencies"` add the line
-   `"@focusreactive/content-engineer-dashboard-slack": "^0.5.2",` → **Commit changes**.
+   `"@focusreactive/content-engineer-dashboard-slack": "^0.5.3",` → **Commit changes**.
 2. `plugins.ts` → ✏️ edit → replace its content with:
 
    ```ts
@@ -355,9 +352,10 @@ Notifications when a week is in: in the settings file add `"plugins": { "slack":
 
 ## Optional: mcp-pro (more answers for AI assistants and the bot)
 
-Paid plugin with ready conclusions: what to fix first, why pages dropped, AI citation dips.
+Paid plugin with ready conclusions: what to fix first, why pages dropped, AI citation dips. Ask FocusReactive to
+give your GitHub account access first (the token from step 2 must belong to that account).
 
-1. `package.json`: add `"@focusreactive/content-engineer-dashboard-mcp-pro": "^0.7.0",` to `"dependencies"`.
+1. `package.json`: add `"@focusreactive/content-engineer-dashboard-mcp-pro": "^0.7.1",` to `"dependencies"`.
 2. `nitro.config.ts`: change `const PLUGIN_PACKAGES: string[] = [];` to
    `const PLUGIN_PACKAGES: string[] = ["@focusreactive/content-engineer-dashboard-mcp-pro*"];`
 3. `plugins.ts`: import `workspacePlugin` and list it:
@@ -405,7 +403,7 @@ Small fixes then install themselves; bigger changes wait for you to merge them. 
 
 | You see | Fix |
 |---|---|
-| Vercel build: `401` / `404` from `npm.pkg.github.com` | Step 2: the token, its `read:packages`, SSO, or your access to the packages |
+| Vercel build: `401` / `404` from `npm.pkg.github.com` | Step 2: the token, its `read:packages`, SSO; for the Slack bot or mcp-pro, your access to them |
 | `/api/health`: last run `failed`, "No Google key" | Step 5.3, then redeploy |
 | Run error `has no access to sc-domain:…` | Step 5.2 (Search Console access), or the property name in step 6 (www, http, trailing `/`) |
 | `/dashboard/`: "No dashboard yet" | No run has finished yet: step 7 |

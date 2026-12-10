@@ -74,10 +74,9 @@ Sign-ins:
 
 ## 1. Access, team and names
 
-1. **Access to FocusReactive's template.** `gh api repos/focusreactive/content-engineer-dashboard-template --jq .full_name`.
-   A 404: their GitHub account has no access yet. Stop here: they ask FocusReactive to give access to their GitHub
-   username (`gh api user --jq .login`). Continue when FocusReactive confirms. (Access to the packages is checked in
-   step 3, with the token made for it.)
+1. **The template** is public: `gh api repos/focusreactive/content-engineer-dashboard-template --jq .full_name`
+   prints its name (if not, check the internet connection and `gh auth status`). The core package is public too; only
+   the paid plugins (Slack bot, mcp-pro, step 11) need access from FocusReactive.
 2. **The Vercel team.** `npx -y vercel teams ls --json` lists their teams with the plan. Ask which team the project
    belongs to (its `slug` is `<team>` below). It must be **pro** (or enterprise): a weekly run takes up to 13
    minutes, the free Hobby plan stops functions after 5, and Hobby is for non-commercial use only. No Pro team: they
@@ -109,7 +108,8 @@ it can't match to a GitHub account.
 
 ## 3. A GitHub token for the packages
 
-Vercel needs a token to install FocusReactive's private packages when it builds the project.
+Vercel installs the program from GitHub Packages when it builds the project, and GitHub asks for a token there even
+for public packages; any GitHub account's token works.
 
 1. `node scripts/agent-setup.mjs ask github-token`.
 2. Send the person to
@@ -320,7 +320,8 @@ redeploy (step 8). `ask`, `env`, `open` below are `node scripts/agent-setup.mjs 
 - **Bing.** https://www.bing.com/webmasters → **Settings** → **API access** → **Generate API Key** → `ask bing-key` →
   `env BING_API_KEY bing-key`; settings `"bing": {"enabled": true, "site": "<site>/"}`.
 - **Slack bot** (questions about the data in Slack; uses Vercel AI Gateway, billed to the Vercel team, which needs a
-  payment method). Add `"@focusreactive/content-engineer-dashboard-slack": "^0.5.2"` to `dependencies` in `package.json`; in
+  payment method). A paid FocusReactive plugin: the GitHub account of the token in step 3 needs access from
+  FocusReactive first (check: the build of the next push finds the package). Add `"@focusreactive/content-engineer-dashboard-slack": "^0.5.3"` to `dependencies` in `package.json`; in
   `plugins.ts`, `import slack from "@focusreactive/content-engineer-dashboard-slack/server";` and add `slack()` to the list;
   push, wait for the deployment. Write the manifest from the README ("the Slack bot") with
   `request_url: <app>/api/plugins/slack/events` to `~/.content-engineer-setup/slack-manifest.yml` and copy it to the
@@ -333,7 +334,8 @@ redeploy (step 8). `ask`, `env`, `open` below are `node scripts/agent-setup.mjs 
   **Verified** → **Save Changes** if shown. In a Slack channel: `/invite @content-stats`, then ask it something.
   Weekly notes in a channel: the channel's ID (channel name → bottom of the details window) in
   `"plugins": {"slack": {"notify_channel": "<id>"}}`.
-- **mcp-pro** (paid FocusReactive plugin): as in the README section "mcp-pro".
+- **mcp-pro** (paid FocusReactive plugin; needs access from FocusReactive, like the Slack bot): as in the README
+  section "mcp-pro".
 - **The data in the person's AI app** (changes the app's settings: ask). Claude Code:
   `node scripts/agent-setup.mjs mcp-claude <app>` (needs the `claude` command; without it, show the person the
   README section "your data in Claude, Cursor and other AI assistants" and help them follow it). Cursor (`~/.cursor/mcp.json`) and Codex (`~/.codex/config.toml`):

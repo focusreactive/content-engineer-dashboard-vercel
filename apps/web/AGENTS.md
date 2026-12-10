@@ -1,7 +1,7 @@
 # Notes for AI agents
 
 This repository is one website's content-engineer project: weekly analytics for the site's pages, deployed on Vercel.
-The program itself comes from private npm packages (`@focusreactive/content-engineer-*` on GitHub Packages); this
+The program itself comes from npm packages (`@focusreactive/content-engineer-dashboard-*` on GitHub Packages); this
 repository holds only the site's settings and the thin server entry.
 
 - **First-time setup** (the person asked you to set the project up, or `content-engineer.config.json` does not exist
