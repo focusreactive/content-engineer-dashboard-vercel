@@ -14,10 +14,15 @@ export type Job =
   /** Rebuild given weeks from their stored raw data, then the read model and the dashboard (after `content-engineer-push`). */
   | { kind: "build"; weeks: string[] }
   /** AI search visibility from Otterly; `budget` caps the calls, `backfill` goes back to each prompt's creation. */
-  | { kind: "ai-search"; budget?: number; backfill?: boolean };
+  | { kind: "ai-search"; budget?: number; backfill?: boolean }
+  /**
+   * Google AI Overviews / AI Mode impressions and clicks (Search Console API, free) for stored weeks, then their
+   * rebuild: the given weeks, or every stored week that lacks them (data since 2026-05-18).
+   */
+  | { kind: "gsc-ai"; weeks?: string[] };
 
 export type JobKind = Job["kind"];
-export const JOB_KINDS: JobKind[] = ["week", "backfill", "analyze", "recheck", "ai-search", "build"];
+export const JOB_KINDS: JobKind[] = ["week", "backfill", "analyze", "recheck", "ai-search", "build", "gsc-ai"];
 export const MAX_BACKFILL_WEEKS = 26;
 
 export interface JobPlan {
@@ -57,6 +62,14 @@ export function parseJob(input: unknown): Job {
       for (const w of weeks) if (typeof w !== "string" || !isSunday(w)) throw new BadJob(`weeks: ${String(w)} is not a Sunday (YYYY-MM-DD)`);
       return { kind: "build", weeks: [...new Set(weeks as string[])].sort() };
     }
+    case "gsc-ai": {
+      if (o.weeks === undefined) return { kind: "gsc-ai" };
+      const weeks = o.weeks;
+      if (!Array.isArray(weeks) || !weeks.length || weeks.length > MAX_BACKFILL_WEEKS)
+        throw new BadJob(`weeks: 1 to ${MAX_BACKFILL_WEEKS} dates, or none for every week that lacks the data`);
+      for (const w of weeks) if (typeof w !== "string" || !isSunday(w)) throw new BadJob(`weeks: ${String(w)} is not a Sunday (YYYY-MM-DD)`);
+      return { kind: "gsc-ai", weeks: [...new Set(weeks as string[])].sort() };
+    }
     case "analyze":
       if (o.asOf !== undefined && !(typeof o.asOf === "string" && isSunday(o.asOf))) throw new BadJob("asOf: a Sunday (YYYY-MM-DD)");
       return { kind: "analyze", asOf: o.asOf as string | undefined };
@@ -84,6 +97,9 @@ export function planJob(job: Job): JobPlan {
       return { first: ["analyze", ...(job.asOf ? ["--as-of", job.asOf] : [])], collect: null };
     case "build":
       return { first: ["build", ...job.weeks], collect: null };
+    case "gsc-ai":
+      // fetches through the API and rebuilds the weeks it filled
+      return { first: ["ai-reports", "fetch", "gsc", ...(job.weeks ? ["--as-of", ...job.weeks] : [])], collect: null };
     case "recheck":
       // `recheck` again stores the answers and writes the result
       return { first: ["recheck", ...(job.monthly ? ["--monthly", "--yes"] : [])], collect: ["recheck"] };

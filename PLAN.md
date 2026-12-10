@@ -130,7 +130,7 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
 
 - [x] 2.1 Runner (2026-12-07). `packages/core/src/runner/`:
       - Jobs registry (`parseJob`/`planJob`): `week`, `backfill` (≤ 26 Sundays, `noCalls`, `force`), `analyze`,
-        `recheck`, `ai-search`; options checked, argument lists only (no shell, no free-form commands).
+        `recheck`, `ai-search`, `gsc-ai` (0.1.3); options checked, argument lists only (no shell, no free-form commands).
       - `runJob`: workspace lock → sandbox with a network allow-list (install hosts, Google/Bing/Ahrefs APIs, the
         site's hosts from config.json, `CE_NETWORK_ALLOW` for plugins) → push → install the packed core → run,
         answering planned calls through the MCP sign-ins (three ref kinds: week, `recheck:…`, AI search) → pull

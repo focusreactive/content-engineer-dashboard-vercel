@@ -43,5 +43,11 @@ describe("content-engineer-push", () => {
     expect(planJob(parseJob({ kind: "build", weeks: ["2026-11-29", "2026-11-22"] }))).toEqual({ first: ["build", "2026-11-22", "2026-11-29"], collect: null });
     expect(() => parseJob({ kind: "build", weeks: ["2026-11-30"] })).toThrow(/Sunday/);
     expect(() => parseJob({ kind: "build" })).toThrow(/weeks/);
+    // Google AI Overviews data for stored weeks (Search Console API): every week that lacks it, or the given ones
+    expect(planJob(parseJob({ kind: "gsc-ai" }))).toEqual({ first: ["ai-reports", "fetch", "gsc"], collect: null });
+    expect(planJob(parseJob({ kind: "gsc-ai", weeks: ["2026-11-29", "2026-11-22"] })))
+      .toEqual({ first: ["ai-reports", "fetch", "gsc", "--as-of", "2026-11-22", "2026-11-29"], collect: null });
+    expect(() => parseJob({ kind: "gsc-ai", weeks: ["2026-11-30"] })).toThrow(/Sunday/);
+    expect(() => parseJob({ kind: "gsc-ai", weeks: [] })).toThrow(/weeks/);
   });
 });

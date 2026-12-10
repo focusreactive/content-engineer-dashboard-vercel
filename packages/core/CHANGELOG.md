@@ -5,6 +5,16 @@
 
 ## Unreleased
 
+## 0.1.3
+
+Python core v0.2.25: Google AI Overviews / AI Mode impressions and clicks per page come from the Search Console API
+(its new `scope: "generativeAi"`), so a server gets them in every weekly run with `GSC_SA_B64`; before, only a
+computer with a signed-in Chrome could read that report. Same numbers as the report page. `ai_reports.gsc` is on by
+default.
+
+New job `{"kind":"gsc-ai"}` (`POST /api/runs`): fills stored weeks that lack these numbers (data since 2026-05-18),
+or `{"kind":"gsc-ai","weeks":[…]}` the given weeks, then rebuilds them. Free (Search Console API).
+
 ## 0.1.2
 
 Ahrefs on a server goes through the Ahrefs API with `AHREFS_API_KEY`, never through the Ahrefs MCP server. Ahrefs'
