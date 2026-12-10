@@ -400,7 +400,7 @@ secrets (1.3 of the old plan) are not needed for collection any more; keep only 
 - [~] 6.1 README: local install (try it) and deploy (use it). Deploy README rewritten (2026-12-08) from a fresh
       install: prerequisites (Pro, Google service account), variables, first week, a problems table.
 - [~] 6.2 Fresh deploy on a clean account, start to finish; fresh local install.
-      2026-12-08, in our team (project `ce-fresh-1`, not a clean account yet): template exported, installed and built
+      2026-12-08, in our team (project `ce-fresh-1`, deleted 2026-12-10; its Blob store `ce-fresh-1-blob` is left for a person; not a clean account yet): template exported, installed and built
       as a client would (core from a packed file: not on npm yet), deployed, routes and password sign-in work.
       Found and fixed: a Next.js build output committed in `apps/web/.next`; `npm install` reported 24
       vulnerabilities (template `overrides`); the core's "no Google credentials" message pointed to local commands
