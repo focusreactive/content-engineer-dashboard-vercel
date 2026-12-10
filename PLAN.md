@@ -36,8 +36,10 @@ Status marks: `[ ]` to do, `[~]` in progress, `[x]` done, `[!]` blocked (reason 
 ## Stage 0 — risk checks (done)
 
 Spike app: `spikes/s0` → project `ce-spike` on team `focusreactive` (Pro), https://ce-spike.vercel.app, private Blob
-store `ce-spike-store`. Every route needs the test key (scratchpad `spike.key`, not in git). Delete after stage 0
-together with `ce-spike-template` (repo + project) and `@focusreactive/ce-spike-pkg`.
+store `ce-spike-store`. Every route needs the test key (scratchpad `spike.key`, not in git). Deleted 2026-12-10:
+both Vercel projects (`ce-spike`, `ce-spike-template`), `@focusreactive/ce-spike-pkg`, the key. Left for a person: the
+Blob stores `ce-spike-store` and `ce-spike-template-blob` (Vercel lets no agent delete a store) and the repo
+`ce-spike-template` (only an org owner may delete repos).
 
 - [x] 0.1 Vercel CLI (`npx vercel`) signed in by the user; team `focusreactive` is on Pro.
 - [x] 0.2 Deploy button: `stores=[{"type":"blob","access":"private"}]` creates and connects a Blob store; it sets
