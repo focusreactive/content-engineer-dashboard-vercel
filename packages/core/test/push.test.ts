@@ -49,5 +49,11 @@ describe("content-engineer-push", () => {
       .toEqual({ first: ["ai-reports", "fetch", "gsc", "--as-of", "2026-11-22", "2026-11-29"], collect: null });
     expect(() => parseJob({ kind: "gsc-ai", weeks: ["2026-11-30"] })).toThrow(/Sunday/);
     expect(() => parseJob({ kind: "gsc-ai", weeks: [] })).toThrow(/weeks/);
+    expect(planJob(parseJob({ kind: "skip", weeks: ["2026-12-06"], source: "otterly", reason: "quota used up" })))
+      .toEqual({ first: ["skip", "2026-12-06", "--source", "otterly", "--reason", "quota used up"], collect: null });
+    expect(planJob(parseJob({ kind: "skip", weeks: ["2026-12-06"] }))).toEqual({ first: ["skip", "2026-12-06"], collect: null });
+    expect(() => parseJob({ kind: "skip", weeks: ["2026-12-07"] })).toThrow(/Sunday/);
+    expect(() => parseJob({ kind: "skip", weeks: ["2026-12-06"], source: "--all" })).toThrow(/source/);
+    expect(() => parseJob({ kind: "skip", weeks: ["2026-12-06"], reason: "a\nb" })).toThrow(/reason/);
   });
 });

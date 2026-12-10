@@ -164,7 +164,8 @@ export async function runJob(deps: RunnerDeps, job: Job, opts: { trigger: string
         lap("install_ms");
         const plan = planJob(job);
         const exec = async (args: string[]) => {
-          const r = await runCore(sb, "ws", args, { env: keys });
+          // CONTENT_ENGINEER_SERVER: no agent answers calls here (the week's data health says so)
+          const r = await runCore(sb, "ws", args, { env: { ...keys, CONTENT_ENGINEER_SERVER: "1" } });
           logs.push(`$ content-engineer ${args.join(" ")}  (exit ${r.exitCode})\n${r.stdout}${r.stderr ? `\n${r.stderr}` : ""}`);
           return r;
         };

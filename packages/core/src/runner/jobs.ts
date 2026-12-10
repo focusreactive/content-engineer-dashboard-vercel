@@ -19,10 +19,15 @@ export type Job =
    * Google AI Overviews / AI Mode impressions and clicks (Search Console API, free) for stored weeks, then their
    * rebuild: the given weeks, or every stored week that lacks them (data since 2026-05-18).
    */
-  | { kind: "gsc-ai"; weeks?: string[] };
+  | { kind: "gsc-ai"; weeks?: string[] }
+  /**
+   * Give up on given weeks' open calls (e.g. a connector's quota is used up): they stay blank, the week's data
+   * health says "not collected" with `reason`; then the weeks are rebuilt. `source`: only that source's calls.
+   */
+  | { kind: "skip"; weeks: string[]; source?: string; reason?: string };
 
 export type JobKind = Job["kind"];
-export const JOB_KINDS: JobKind[] = ["week", "backfill", "analyze", "recheck", "ai-search", "build", "gsc-ai"];
+export const JOB_KINDS: JobKind[] = ["week", "backfill", "analyze", "recheck", "ai-search", "build", "gsc-ai", "skip"];
 export const MAX_BACKFILL_WEEKS = 26;
 
 export interface JobPlan {
@@ -62,6 +67,20 @@ export function parseJob(input: unknown): Job {
       for (const w of weeks) if (typeof w !== "string" || !isSunday(w)) throw new BadJob(`weeks: ${String(w)} is not a Sunday (YYYY-MM-DD)`);
       return { kind: "build", weeks: [...new Set(weeks as string[])].sort() };
     }
+    case "skip": {
+      const weeks = o.weeks;
+      if (!Array.isArray(weeks) || !weeks.length || weeks.length > MAX_BACKFILL_WEEKS)
+        throw new BadJob(`weeks: 1 to ${MAX_BACKFILL_WEEKS} dates`);
+      for (const w of weeks) if (typeof w !== "string" || !isSunday(w)) throw new BadJob(`weeks: ${String(w)} is not a Sunday (YYYY-MM-DD)`);
+      if (o.source !== undefined && (typeof o.source !== "string" || !/^[a-z][a-z0-9_-]{0,40}$/.test(o.source)))
+        throw new BadJob("source: a source id such as otterly");
+      if (o.reason !== undefined && (typeof o.reason !== "string" || !o.reason.trim() || o.reason.length > 200 || /[\x00-\x1f]/.test(o.reason)))
+        throw new BadJob("reason: one line of text, up to 200 characters");
+      return {
+        kind: "skip", weeks: [...new Set(weeks as string[])].sort(),
+        ...(o.source ? { source: o.source as string } : {}), ...(o.reason ? { reason: (o.reason as string).trim() } : {}),
+      };
+    }
     case "gsc-ai": {
       if (o.weeks === undefined) return { kind: "gsc-ai" };
       const weeks = o.weeks;
@@ -97,6 +116,8 @@ export function planJob(job: Job): JobPlan {
       return { first: ["analyze", ...(job.asOf ? ["--as-of", job.asOf] : [])], collect: null };
     case "build":
       return { first: ["build", ...job.weeks], collect: null };
+    case "skip":
+      return { first: ["skip", ...job.weeks, ...(job.source ? ["--source", job.source] : []), ...(job.reason ? ["--reason", job.reason] : [])], collect: null };
     case "gsc-ai":
       // fetches through the API and rebuilds the weeks it filled
       return { first: ["ai-reports", "fetch", "gsc", ...(job.weeks ? ["--as-of", ...job.weeks] : [])], collect: null };

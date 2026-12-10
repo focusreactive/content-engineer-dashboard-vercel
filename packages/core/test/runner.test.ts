@@ -96,7 +96,7 @@ describe("runJob", () => {
     expect(sb.stopped).toBe(true);
     expect(created[0]!.allow).toEqual(expect.arrayContaining(["www.example.com", "example.com", "blog.example.com"]));
     // keys: only the core's own variables reach the sandbox, and never the record
-    expect(sb.env).toEqual({ GSC_SA_B64: KEY });
+    expect(sb.env).toEqual({ GSC_SA_B64: KEY, CONTENT_ENGINEER_SERVER: "1" });
     expect(rec.log).toContain("fetched with key ***");
     expect(JSON.stringify(await getRun(store, rec.id))).not.toContain(KEY);
     expect((await listRuns(store)).map((r) => r.id)).toEqual([rec.id]);
@@ -107,7 +107,7 @@ describe("runJob", () => {
     const { sb, created, deps } = await setup();
     const env = { AHREFS_API_KEY: "ahrefs-key-123456", BING_API_KEY: "bing-key-123456" };
     const rec = await runJob({ ...deps, env, keys: "proxy", origin: "https://app.example.com" }, { kind: "week" }, { trigger: "api" });
-    expect(sb.env).toEqual({ AHREFS_API_KEY: "set-by-proxy", BING_API_KEY: "set-by-proxy" });
+    expect(sb.env).toEqual({ AHREFS_API_KEY: "set-by-proxy", BING_API_KEY: "set-by-proxy", CONTENT_ENGINEER_SERVER: "1" });
     const allow = created[0]!.allow as Record<string, unknown[]>;
     expect(allow["api.ahrefs.com"]).toEqual([{ transform: [{ headers: { authorization: "Bearer ahrefs-key-123456" } }] }]);
     expect(allow["ssl.bing.com"]).toEqual([{ forwardURL: "https://app.example.com/api/proxy/bing" }]);
@@ -121,10 +121,10 @@ describe("runJob", () => {
     const env = { ...deps.env, PAYLOAD_API_KEY: "payload-key-123456", AHREFS_API_KEY: "ahrefs-key-123456" };
     const plugins = [{ id: "demo-extra", dir, keys: ["PAYLOAD_API_KEY", "UNSET_KEY"] }];
     await runJob({ ...deps, env, plugins }, { kind: "week" }, { trigger: "api" });
-    expect(sb.env).toEqual({ GSC_SA_B64: KEY, AHREFS_API_KEY: "ahrefs-key-123456", PAYLOAD_API_KEY: "payload-key-123456" });
+    expect(sb.env).toEqual({ GSC_SA_B64: KEY, AHREFS_API_KEY: "ahrefs-key-123456", PAYLOAD_API_KEY: "payload-key-123456", CONTENT_ENGINEER_SERVER: "1" });
     const proxyEnv = { PAYLOAD_API_KEY: "payload-key-123456", AHREFS_API_KEY: "ahrefs-key-123456" }; // no Google: no token call
     const rec = await runJob({ ...deps, env: proxyEnv, plugins, keys: "proxy", origin: "https://app.example.com" }, { kind: "week" }, { trigger: "api" });
-    expect(sb.env).toEqual({ AHREFS_API_KEY: "set-by-proxy", PAYLOAD_API_KEY: "payload-key-123456" });
+    expect(sb.env).toEqual({ AHREFS_API_KEY: "set-by-proxy", PAYLOAD_API_KEY: "payload-key-123456", CONTENT_ENGINEER_SERVER: "1" });
     expect(JSON.stringify(rec)).not.toContain("payload-key");
   });
 

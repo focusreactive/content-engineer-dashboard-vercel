@@ -1,10 +1,10 @@
 {
-  "version": "0.2.26",
-  "ref": "v0.2.26",
-  "describe": "v0.2.26",
-  "commit": "631aa2019a276713ee4d8a37d6c70fd3ef8047d2",
-  "sha256": "7ec8def6871c6a5a3169db09151687b10c72c85cb21bc4c97d570b7eed99b5b0",
-  "bytes": 638208,
+  "version": "0.2.27",
+  "ref": "v0.2.27",
+  "describe": "v0.2.27",
+  "commit": "f6a9dbd7f2b44f5f54afe92b13b2086db43fb3f7",
+  "sha256": "dde5c197b91e658c1849de685621501994f360a3b08b969e1e080d50f5d12c22",
+  "bytes": 639044,
   "paths": [
     "pyproject.toml",
     "uv.lock",
@@ -16,7 +16,7 @@
   ],
   "data": {
     "file": "vendor/data.mjs",
-    "sha256": "80baa6cc42d5372cc10cf138bcf4fde9aa0e92f4cd35737235875340a00152cc",
+    "sha256": "a2a13d96be468d15e6546a172979cd946b974476285c25196961137b326a437c",
     "bytes": 905416
   },
   "theme": {

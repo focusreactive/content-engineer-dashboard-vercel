@@ -5,6 +5,14 @@
 
 ## Unreleased
 
+## 0.1.5
+
+Python core v0.2.27. A new job `{"kind":"skip","weeks":["2026-12-06"],"source":"otterly","reason":"…"}` gives up on a
+week's open calls (for example when the Otterly quota is used up) and rebuilds the week: the source is shown as not
+collected that week, with the reason. The server runs the core with `CONTENT_ENGINEER_SERVER=1`, so open calls read
+"not collected this week" instead of "waiting for your agent" (no agent answers them on a server). The dashboard's
+data health note is yellow only when someone must act.
+
 ## 0.1.4
 
 Python core v0.2.26: Ahrefs through `AHREFS_API_KEY` no longer asks for the same keywords twice. A range was split
