@@ -5,6 +5,13 @@
 
 ## Unreleased
 
+## 0.1.4
+
+Python core v0.2.26: Ahrefs through `AHREFS_API_KEY` no longer asks for the same keywords twice. A range was split
+and asked again at 250 rows (the MCP connector's page size) though the API had already returned all of them (up to
+1,000); now it is split only when the API page is full. A `backfill` with `force` keeps the stored parts of a split
+range instead of asking for the whole range again, and the unit estimate counts those parts.
+
 ## 0.1.3
 
 Python core v0.2.25: Google AI Overviews / AI Mode impressions and clicks per page come from the Search Console API
