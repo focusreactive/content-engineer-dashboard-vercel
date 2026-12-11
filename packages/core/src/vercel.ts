@@ -88,8 +88,14 @@ export function vercelRunnerDeps(env: Env = process.env, store: Store = storeFro
     keys: "proxy",
     origin: originFromEnv(env),
     network: (env.CE_NETWORK_ALLOW ?? "").split(",").map((s) => s.trim()).filter(Boolean),
+    // the run's function may last 300 s (maxDuration, every Vercel plan): the sandbox stops before it, so the run
+    // ends with a record that says why instead of being cut off
+    timeoutMs: VERCEL_RUN_MS,
   };
 }
+
+/** How long one run's sandbox may live on Vercel, inside the 300-second function limit. */
+export const VERCEL_RUN_MS = 270_000;
 
 /** The app's public address: CE_ORIGIN, else Vercel's production domain. */
 export function originFromEnv(env: Env = process.env): string | undefined {

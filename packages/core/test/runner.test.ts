@@ -172,6 +172,14 @@ describe("runJob", () => {
     expect(fin.history).toBeUndefined();
   });
 
+  it("says when a run was stopped at its time limit", async () => {
+    const { deps } = await setup();
+    const slow = { ...deps, timeoutMs: 1, createSandbox: async () => { throw new Error("sandbox stopped"); } };
+    const rec = await runJob(slow, { kind: "week" }, { trigger: "api" });
+    expect(rec.status).toBe("failed");
+    expect(rec.error).toMatch(/longer than its time limit.*sandbox stopped/);
+  });
+
   it("records a failing command as failed, with its output", async () => {
     const { deps } = await setup();
     const rec = await runJob(deps, { kind: "analyze" }, { trigger: "api" });

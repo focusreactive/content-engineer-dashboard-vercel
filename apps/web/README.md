@@ -21,7 +21,7 @@ Already set up? The technical reference is in [docs/REFERENCE.md](docs/REFERENCE
 | | What it is | Why |
 |---|---|---|
 | **GitHub account** | Where code lives. | Your project is a small repository in your account. Any GitHub account works; only the paid plugins (Slack bot, mcp-pro) need access from FocusReactive. |
-| **Vercel account, Pro plan** | The hosting: runs the server, stores the data, starts the weekly run. | Runs need more than the free plan's 5-minute function limit, and the free plan is for non-commercial use only. |
+| **Vercel account** | The hosting: runs the server, stores the data, starts the weekly run. | Your project runs in your own Vercel account. |
 | **Google account** | The one that owns (or can manage) your site in Search Console and Google Analytics. | To give the project read access to your site's data. |
 | *Optional:* Ahrefs, Otterly.AI, Bing Webmaster Tools, Slack | Your accounts there. | More data (keywords, AI visibility, Bing), and the Slack bot. |
 
@@ -81,8 +81,7 @@ Never ask me to paste a key or password into this chat.
   and in Slack if you add the bot. The agent tells you exactly where.
 - **Save your admin key** in your password manager when the agent asks: you sign in to the dashboard with it.
 
-It costs nothing extra beyond the Vercel Pro plan (see [What you need](#what-you-need)); the agent asks before
-anything that costs money. Stopped in the middle? Open the same folder again, paste the same message and add: *We
+The agent asks before anything that costs money. Stopped in the middle? Open the same folder again, paste the same message and add: *We
 started already; continue from where we stopped.* Stuck? Tell the agent what you see, or do that step by hand with the guide
 below.
 

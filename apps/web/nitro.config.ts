@@ -40,7 +40,7 @@ export default defineNitroConfig({
   modules: ["workflow/nitro"],
   // Nitro's production bundler, named and installed (package.json) so a build never installs one by itself
   builder: "rolldown",
-  vercel: { entryFormat: "node", functions: { maxDuration: 800 } },
+  vercel: { entryFormat: "node", functions: { maxDuration: 300 } },
   routes: { "/**": { handler: "./server.ts", format: "node" } },
   traceDeps: PLUGIN_PACKAGES,
   hooks: {

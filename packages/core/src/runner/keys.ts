@@ -1,7 +1,7 @@
 /**
  * Keys stay on the host: the sandbox's network proxy adds them to the requests that need them, and the core gets
  * placeholders. Google: the host turns the service account key into a 1-hour access token (a run takes at most
- * 13 minutes) and the proxy sets `Authorization` on *.googleapis.com; the core runs with GOOGLE_AUTH=proxy (no key,
+ * a few minutes) and the proxy sets `Authorization` on *.googleapis.com; the core runs with GOOGLE_AUTH=proxy (no key,
  * GA4 over REST, the system CA bundle that trusts the proxy). Ahrefs: the proxy sets `Authorization` on
  * api.ahrefs.com. Bing wants its key in the query string, which a header rule cannot set: its requests go to this
  * app (`forwardURL`, BING_PROXY_PATH), which puts the key in and passes them on.

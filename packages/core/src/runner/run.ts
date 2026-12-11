@@ -156,7 +156,8 @@ export async function runJob(deps: RunnerDeps, job: Job, opts: { trigger: string
     id: opts.id ?? newRunId(job.kind), job, trigger: opts.trigger, status: "running", started: new Date().toISOString(), timings: {}, log: "",
   };
   const save = () => writeJson(store, runPath(rec.id), rec);
-  let t = Date.now();
+  const t0 = Date.now();
+  let t = t0;
   const lap = (k: string) => { rec.timings[k] = Date.now() - t; t = Date.now(); };
   const logs: string[] = [];
   await save();
@@ -230,6 +231,8 @@ export async function runJob(deps: RunnerDeps, job: Job, opts: { trigger: string
       rec.error = mask((e as Error).message ?? String(e)).slice(0, 2_000);
     }
   }
+  if (rec.status === "failed" && Date.now() - t0 >= timeoutMs - 5_000)
+    rec.error = `The run took longer than its time limit (${Math.round(timeoutMs / 1000)} s) and was stopped. ${rec.error ?? ""}`.trim();
   const log = mask(logs.join("\n\n"));
   rec.log = log.length > LOG_CHARS ? `…${log.slice(-LOG_CHARS)}` : log;
   rec.finished = new Date().toISOString();

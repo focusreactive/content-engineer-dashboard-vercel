@@ -24,7 +24,7 @@ The same steps for a human are in the README ("Or set it up by hand"); use its w
   they must do now, with the exact link and the names of the buttons. Wait for them; don't rush past a step they
   have not confirmed.
 - **Ask before** installing a program, changing a setting of this computer outside the project folder (git's global
-  settings, an AI app's MCP settings), or anything that costs money (Vercel Pro, Ahrefs units, AI Gateway). Say what
+  settings, an AI app's MCP settings), or anything that costs money (a paid Vercel plan, Ahrefs units, AI Gateway). Say what
   it costs.
 - **Check, don't assume.** After each step run its check. When something fails, read the error, fix what you can,
   explain what the person must fix. Never skip a step silently; at the end say what is left undone.
@@ -45,8 +45,7 @@ The same steps for a human are in the README ("Or set it up by hand"); use its w
 ## 0. Programs and sign-ins
 
 First tell the person in three lines what will happen: they sign in to GitHub, Vercel and Google
-in the browser and click a few things there; you do the rest. Mention the cost: the project needs a Vercel **Pro**
-team (paid per member per month; a 14-day free trial exists).
+in the browser and click a few things there; you do the rest.
 
 Check each program; install what is missing (ask first):
 
@@ -78,11 +77,7 @@ Sign-ins:
    prints its name (if not, check the internet connection and `gh auth status`). The core package is public too; only
    the paid plugins (Slack bot, mcp-pro, step 11) need access from FocusReactive.
 2. **The Vercel team.** `npx -y vercel teams ls --json` lists their teams with the plan. Ask which team the project
-   belongs to (its `slug` is `<team>` below). It must be **pro** (or enterprise): Hobby is for non-commercial
-   use only, and it stops functions after 5 minutes, which a run on a large site can pass. No Pro team: they
-   can start a 14-day Pro trial (https://vercel.com/dashboard → the team menu at the top left → **Create Team** →
-   **Pro Trial**; without a payment method the team falls back to Hobby after the trial and the weekly run stops), or
-   upgrade a team in its **Settings → Billing**.
+   belongs to (its `slug` is `<team>` below); with one team, use it.
 3. **Names.** Ask for the website's address (`https://…`) and a name for the project (suggest `content-engineer`, or
    `content-engineer-<site>` when there will be several sites; lowercase letters, digits, dashes). It is `<name>`
    below; the app's address will be about `https://<name>.vercel.app`.
@@ -255,7 +250,6 @@ Failed: `npx -y vercel inspect <deployment url> --logs --scope <team>`; look for
   GitHub account, or their Vercel account is not connected to GitHub (step 0). Fix that, run `git-author` again,
   then `git commit --amend --reset-author --no-edit` and `git push --force-with-lease`. (`vercel redeploy
   <deployment url> --approve-commit-author` also unblocks it, but may add a paid team seat: ask first.)
-- `maxDuration` or a plan limit: the team is not on Pro (step 1.2).
 
 The app's address `<app>`: `https://<name>.vercel.app`, or the one `npx -y vercel project inspect <name> --scope
 <team>` shows. Check: `curl -s <app>/api/health` (Windows: `curl.exe -s …`) answers with `"ok":true`.

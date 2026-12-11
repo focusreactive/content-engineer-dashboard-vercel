@@ -5,6 +5,14 @@
 
 ## Unreleased
 
+## 0.1.9
+
+- **Runs fit Vercel's free (Hobby) plan:** the template's functions last up to 300 seconds (was 800, which only Pro
+  allows), and a run's sandbox stops at 270 seconds, so a run that does not fit ends as `failed` with "The run took
+  longer than its time limit" instead of being cut off. A weekly run on a 370-page site takes 2–3 minutes; history
+  runs about 2. Projects made from the template: set `maxDuration: 300` in `nitro.config.ts` to deploy on Hobby.
+- The guides ask for a Vercel account, not the Pro plan, and give no setup time.
+
 ## 0.1.8
 
 - **History in short runs:** `POST /api/runs {"kind":"history","weeks":52}` collects the past weeks (up to 69),
