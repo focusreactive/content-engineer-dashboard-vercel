@@ -9,7 +9,7 @@ are losing traffic and why.
 are two ways:
 
 - **[With an AI agent](#set-it-up-with-an-ai-agent-recommended)** (recommended): you paste one message into an AI app
-  on your computer, and it does the work with you; you only sign in and click a few things. About 30–60 minutes.
+  on your computer, and it does the work with you; you only sign in and click a few things.
 - **[By hand](#or-set-it-up-by-hand)**: each step says what a thing is, where to get it and where to put it. About an
   hour.
 

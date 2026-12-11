@@ -44,7 +44,7 @@ The same steps for a human are in the README ("Or set it up by hand"); use its w
 
 ## 0. Programs and sign-ins
 
-First tell the person in three lines what will happen: about 30–60 minutes; they sign in to GitHub, Vercel and Google
+First tell the person in three lines what will happen: they sign in to GitHub, Vercel and Google
 in the browser and click a few things there; you do the rest. Mention the cost: the project needs a Vercel **Pro**
 team (paid per member per month; a 14-day free trial exists).
 
