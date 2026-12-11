@@ -5,6 +5,17 @@
 
 ## Unreleased
 
+## 0.1.8
+
+- **History in short runs:** `POST /api/runs {"kind":"history","weeks":52}` collects the past weeks (up to 69),
+  newest first, about 90 seconds of fetching per run; each run starts the next, a last run rebuilds the history.
+  The stored weeks are the progress: after a failure, start `history` again and it goes on. A run's record shows
+  `history` (weeks fetched, weeks left) and `next`. Google and Bing only (free) unless `calls: true`. Plugins (Slack)
+  hear about the last run only. Measured on a 370-page site: 52 weeks in about 20 minutes, every run under 2.5
+  minutes.
+- Python core v0.2.29 (`content-engineer history`).
+- The template's guides and `scripts/agent-setup.mjs` use `history` (`run <app> history`; `wait` follows the runs).
+
 ## 0.1.7
 
 - **Breaking: new names.** The package is now `@focusreactive/content-engineer-dashboard-core` (was

@@ -1,6 +1,6 @@
 {
   "name": "@focusreactive/content-engineer-dashboard-core",
-  "version": "0.1.8-history.0",
+  "version": "0.1.8",
   "description": "Weekly content analytics per page: collection, analysis and storage for content-engineer.",
   "license": "SEE LICENSE IN LICENSE.md",
   "repository": {

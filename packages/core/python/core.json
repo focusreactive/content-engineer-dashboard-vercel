@@ -1,7 +1,7 @@
 {
   "version": "0.2.27",
-  "ref": "0fc9930",
-  "describe": "v0.2.28-1-g0fc9930",
+  "ref": "v0.2.29",
+  "describe": "v0.2.29",
   "commit": "0fc99306e4f5b6b2e31a89e13bd0eaf4937b0278",
   "sha256": "11f838dfd9231b13fd44cb25d349dac7115efe21e2565396946d918cb3a2c931",
   "bytes": 640465,
@@ -16,8 +16,8 @@
   ],
   "data": {
     "file": "vendor/data.mjs",
-    "sha256": "17b6e1d778502a7b67098766970df7fed5f61bdff68eea717000ecb331b7a047",
-    "bytes": 905427
+    "sha256": "f73d4333d0d58b580f7b6ae8f27f165c8afa7c159b0e710091c6a5408548e384",
+    "bytes": 905416
   },
   "theme": {
     "file": "ui/theme.css",
