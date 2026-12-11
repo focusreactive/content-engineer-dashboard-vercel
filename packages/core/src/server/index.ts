@@ -19,7 +19,7 @@ import { dashboardFile, folderFile } from "../dashboard.js";
 import { DataApi, DataError, dataInstructions, imageOf, toCsv } from "../data/index.js";
 import { afterRun, checkPlugins, pluginFolders, pluginRoute, type DataCall, type PluginContext, type ServerPlugin } from "../plugins.js";
 import { BadJob, parseJob, type Job } from "../runner/jobs.js";
-import { getRun, listRuns, queueRun, runJob, type RunRecord } from "../runner/index.js";
+import { getRun, listRuns, nextHistoryJob, queueRun, runJob, setNext, type RunRecord } from "../runner/index.js";
 import { parseAccessList, safeNext, sessionCookie, sessionKey, signSession, type Session } from "../session.js";
 import { readJson, type Store } from "../store/index.js";
 import { Workspace } from "../workspace.js";
@@ -82,7 +82,7 @@ export interface ContentEngineerServer {
   pluginMap: Map<string, ServerPlugin>;
   dataApi(): DataApi;
   startRun(job: Job, trigger: string): Promise<RunRecord>;
-  runStep(job: Job, trigger: string, id: string): Promise<{ id: string; status: RunRecord["status"]; plugins: { id: string; error?: string }[] }>;
+  runStep(job: Job, trigger: string, id: string): Promise<{ id: string; status: RunRecord["status"]; plugins: { id: string; error?: string }[]; next?: string }>;
   runs: { GET: Simple; POST: Simple };
   run: { GET: Handler };
   cronWeek: { GET: Simple };
@@ -182,6 +182,10 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
       const problems = await Workspace.saveConfig(store(), settings);
       if (problems.length) throw new SettingsError(problems);
     }
+    return launchRun(job, trigger);
+  }
+
+  async function launchRun(job: Job, trigger: string): Promise<RunRecord> {
     const rec = await queueRun(store(), job, trigger);
     if (nodeHost) after(() => server.runStep(job, trigger, rec.id));
     else await o.launch(job, trigger, rec.id);
@@ -337,7 +341,7 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
       const list = await listRuns(store(), limit);
       return Response.json({ runs: list.map(({ log: _log, ...r }) => r) });
     },
-    /** Starts a job: `{"kind":"week"}`, `{"kind":"backfill","weeks":["2026-11-29"]}`, `{"kind":"analyze"}`, … */
+    /** Starts a job: `{"kind":"week"}`, `{"kind":"history","weeks":52}`, `{"kind":"backfill","weeks":["2026-11-29"]}`, `{"kind":"analyze"}`, … */
     POST: async (req: Request) => {
       if (!apiKeyOk(req, env)) return unauthorized();
       let job;
@@ -364,6 +368,17 @@ export function contentEngineer(o: ServerOptions): ContentEngineerServer {
     /** The run itself, for the project's workflow step: the core job in a sandbox, then the plugins' afterRun. */
     async runStep(job: Job, trigger: string, id: string) {
       const rec = await runJob({ ...runnerDeps(), plugins: pluginFolders(pluginMap.values()) }, job, { trigger, id });
+      // history goes on in the next run, each one short; the plugins hear about the last one only
+      const nextJob = nextHistoryJob(rec);
+      if (nextJob) {
+        try {
+          const next = await launchRun(nextJob, trigger);
+          await setNext(store(), rec.id, next.id);
+          return { id: rec.id, status: rec.status, plugins: [], next: next.id };
+        } catch (e) {
+          console.error(`history: the next run did not start: ${(e as Error).message}`);
+        }
+      }
       const work: Promise<unknown>[] = [];
       const notified = await afterRun(pluginMap.values(), rec, pluginContext({ waitUntil: (p) => work.push(p), origin: originOf() }));
       await Promise.allSettled(work);

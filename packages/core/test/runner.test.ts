@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  BadJob, MemoryStore, getRun, listRuns, networkAllowList, parseJob, planJob, runJob, serverHint, serviceOf, withLock, type AllowList, type RunnerSandbox,
+  BadJob, MemoryStore, getRun, listRuns, networkAllowList, nextHistoryJob, parseJob, planJob, runJob, serverHint, serviceOf, withLock, type AllowList, type RunnerSandbox,
 } from "../src/index.js";
 import { localSandbox } from "./helpers.js";
 
@@ -36,6 +36,11 @@ async function fakeCoreSandbox(log: string[][]) {
       if (cmd[0] === "collect") {
         if (await has("snapshots/2026-12-06/raw/inbox/otterly-up-1.txt")) await put("snapshots/2026-12-06/otterly.csv", "x\n");
         return res(2, `PENDING 1 calls\n${CALLS.a}`);
+      }
+      if (cmd[0] === "history") {
+        if (cmd.includes("--finish")) return res(0, "HISTORY finished: 3 weeks built");
+        await put("snapshots/2026-11-22/pages.csv", "url\n/a/\n");
+        return res(0, "HISTORY fetched=2 left=5 weeks=2026-11-15,2026-11-22");
       }
       if (cmd[0] === "analyze") return res(1, "", "Traceback …\nValueError: boom");
       if (cmd[0] === "dashboard") { await put("site/index.html", "<html>"); return res(0, "DASHBOARD site"); }
@@ -73,6 +78,16 @@ describe("jobs", () => {
     expect(() => parseJob({ kind: "backfill", weeks: ["2026-11-29; rm -rf /"] })).toThrow(BadJob);
     expect(() => parseJob({ kind: "analyze", asOf: "--help" })).toThrow(BadJob);
     expect(() => parseJob({ kind: "recheck", monthly: "yes" })).toThrow(BadJob);
+  });
+
+  it("plans history in portions: free by default, calls only when asked", () => {
+    expect(planJob(parseJob({ kind: "history" }))).toEqual({ first: ["history", "--weeks", "52", "--budget", "90", "--no-calls"], collect: null });
+    expect(planJob(parseJob({ kind: "history", weeks: 69, budget: 120, calls: true }))).toEqual({
+      first: ["history", "--weeks", "69", "--budget", "120", "--yes"], collect: ["collect"],
+    });
+    expect(planJob(parseJob({ kind: "history", weeks: 10, finish: true })).first).toEqual(["history", "--weeks", "10", "--finish"]);
+    expect(() => parseJob({ kind: "history", weeks: 70 })).toThrow(/1 to 69/);
+    expect(() => parseJob({ kind: "history", budget: "90; rm" })).toThrow(BadJob);
   });
 
   it("lets the sandbox reach the install hosts, the sources and the site only", () => {
@@ -137,6 +152,24 @@ describe("runJob", () => {
     expect(await at("mcp.mjs")).toContain("register(api)");
     await expect(at("tests/test_x.py")).rejects.toThrow();
     expect((await store.list("plugins/")).length).toBe(0);
+  });
+
+  it("records a history portion and what runs next", async () => {
+    const { deps, log } = await setup();
+    const rec = await runJob(deps, { kind: "history", weeks: 8 }, { trigger: "api" });
+    expect(log[0]).toEqual(["history", "--weeks", "8", "--budget", "90", "--no-calls"]);
+    expect(rec.status).toBe("done");
+    expect(rec.history).toEqual({ fetched: ["2026-11-15", "2026-11-22"], left: 5 });
+    expect(nextHistoryJob(rec)).toEqual({ kind: "history", weeks: 8 });
+    expect(nextHistoryJob({ ...rec, history: { fetched: ["2026-11-15"], left: 0 } })).toEqual({ kind: "history", weeks: 8, finish: true });
+    // nothing fetched (all stored, or no progress), a failure or the last run: the chain ends
+    expect(nextHistoryJob({ ...rec, history: { fetched: [], left: 5 } })).toBeNull();
+    expect(nextHistoryJob({ ...rec, status: "failed" })).toBeNull();
+    expect(nextHistoryJob({ ...rec, job: { kind: "history", finish: true } })).toBeNull();
+    expect(nextHistoryJob({ ...rec, job: { kind: "week" } })).toBeNull();
+    const fin = await runJob(deps, { kind: "history", weeks: 8, finish: true }, { trigger: "api" });
+    expect(fin.status).toBe("done");
+    expect(fin.history).toBeUndefined();
   });
 
   it("records a failing command as failed, with its output", async () => {

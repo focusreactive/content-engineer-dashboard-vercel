@@ -78,8 +78,8 @@ Sign-ins:
    prints its name (if not, check the internet connection and `gh auth status`). The core package is public too; only
    the paid plugins (Slack bot, mcp-pro, step 11) need access from FocusReactive.
 2. **The Vercel team.** `npx -y vercel teams ls --json` lists their teams with the plan. Ask which team the project
-   belongs to (its `slug` is `<team>` below). It must be **pro** (or enterprise): a weekly run takes up to 13
-   minutes, the free Hobby plan stops functions after 5, and Hobby is for non-commercial use only. No Pro team: they
+   belongs to (its `slug` is `<team>` below). It must be **pro** (or enterprise): Hobby is for non-commercial
+   use only, and it stops functions after 5 minutes, which a run on a large site can pass. No Pro team: they
    can start a 14-day Pro trial (https://vercel.com/dashboard → the team menu at the top left → **Create Team** →
    **Pro Trial**; without a payment method the team falls back to Hobby after the trial and the weekly run stops), or
    upgrade a team in its **Settings → Billing**.
@@ -293,12 +293,15 @@ The dashboard compares weeks, and the decay monitor needs 13. Offer to collect p
 months, and with Google only it's free (with Ahrefs on, every week spends Ahrefs units: ask first).
 
 ```sh
-node scripts/agent-setup.mjs run <app> backfill 2026-11-29,2026-11-22,2026-11-15
+node scripts/agent-setup.mjs run <app> history
 node scripts/agent-setup.mjs wait <app> <run id>
 ```
 
-Sundays (`YYYY-MM-DD`, the last days of past weeks), comma-separated, up to 26 per run, one run at a time (wait for
-the first to finish); 13 weeks are enough to start. A backfill takes longer than a week: keep calling `wait`.
+This collects the last 52 weeks (add a number for another count, up to 69), newest first, in short runs: each run
+fetches a few weeks and starts the next, until all are stored; a last run rebuilds the history. The dashboard
+fills as it goes. `wait` follows the runs; when it says "Still running", call it again with the id it prints. It is
+Google (and Bing) only, so free; Ahrefs and Otterly for past weeks are a separate decision (ask first, they spend
+units). If a run fails, run `history` again: it goes on from the weeks already stored.
 
 ## 11. Optional parts
 

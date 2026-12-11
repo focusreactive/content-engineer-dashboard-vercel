@@ -1,10 +1,10 @@
 {
   "version": "0.2.27",
-  "ref": "v0.2.28",
-  "describe": "v0.2.28",
-  "commit": "007679ba4507384c74da62d27afc38f4124dcffb",
-  "sha256": "f7a346964f2d82dbc1df972b1b35e4f574d362b3a9e9363848bb891bca6ac37d",
-  "bytes": 639140,
+  "ref": "0fc9930",
+  "describe": "v0.2.28-1-g0fc9930",
+  "commit": "0fc99306e4f5b6b2e31a89e13bd0eaf4937b0278",
+  "sha256": "11f838dfd9231b13fd44cb25d349dac7115efe21e2565396946d918cb3a2c931",
+  "bytes": 640465,
   "paths": [
     "pyproject.toml",
     "uv.lock",
@@ -16,8 +16,8 @@
   ],
   "data": {
     "file": "vendor/data.mjs",
-    "sha256": "ab22c7dec12ace0021d5c51c208293f3556d58da6a275ee5ef1bfc71eab1e53e",
-    "bytes": 905416
+    "sha256": "17b6e1d778502a7b67098766970df7fed5f61bdff68eea717000ecb331b7a047",
+    "bytes": 905427
   },
   "theme": {
     "file": "ui/theme.css",

@@ -21,7 +21,7 @@ Already set up? The technical reference is in [docs/REFERENCE.md](docs/REFERENCE
 | | What it is | Why |
 |---|---|---|
 | **GitHub account** | Where code lives. | Your project is a small repository in your account. Any GitHub account works; only the paid plugins (Slack bot, mcp-pro) need access from FocusReactive. |
-| **Vercel account, Pro plan** | The hosting: runs the server, stores the data, starts the weekly run. | A weekly run takes up to 13 minutes; the free plan stops functions after 5 minutes, so the project does not deploy there. |
+| **Vercel account, Pro plan** | The hosting: runs the server, stores the data, starts the weekly run. | Runs need more than the free plan's 5-minute function limit, and the free plan is for non-commercial use only. |
 | **Google account** | The one that owns (or can manage) your site in Search Console and Google Analytics. | To give the project read access to your site's data. |
 | *Optional:* Ahrefs, Otterly.AI, Bing Webmaster Tools, Slack | Your accounts there. | More data (keywords, AI visibility, Bing), and the Slack bot. |
 
@@ -381,11 +381,15 @@ command in a terminal (macOS: the Terminal app), with your app's address and you
 
 ```sh
 curl -X POST -H "authorization: Bearer <CE_API_KEY>" \
-  -d '{"kind":"backfill","weeks":["2026-11-01","2026-11-08","2026-11-15"]}' \
+  -d '{"kind":"history","weeks":52}' \
   https://<your app>/api/runs
 ```
 
-Weeks are their Sunday dates, up to 26 per request. Search Console keeps 16 months. Each Ahrefs week spends units.
+This collects the last 52 weeks (up to 69: Search Console keeps 16 months), newest first, in short runs that start
+one another; a last run rebuilds the history. Each run's record (`GET /api/runs/<id>`) shows the weeks it fetched,
+the weeks left and the next run's id (`next`). Google and Bing only, free; add `"calls":true` for Ahrefs and
+Otterly too (every Ahrefs week spends units). If a run fails, start `history` again: it goes on from the weeks
+already stored. Given weeks only: `{"kind":"backfill","weeks":["2026-11-01","2026-11-08"]}` (Sundays, up to 26).
 
 ## Updates
 

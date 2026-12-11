@@ -14,9 +14,11 @@
 //   git-author                       commits in this repository come from the signed-in GitHub account (git config)
 //   google-email                     the service account's email from google-key.json
 //   run <app> week                   start the latest week's run; prints the run id
+//   run <app> history [weeks]        collect the past weeks (default 52, up to 69), newest first, in short runs
 //   run <app> backfill <Sunday,Sunday,...>
-//                                    start a run for past weeks (YYYY-MM-DD, up to 26)
-//   wait <app> <run id>              wait up to ~100 s; exit 0 done, 3 still running (call again), 1 anything else
+//                                    start a run for given past weeks (YYYY-MM-DD, up to 26)
+//   wait <app> <run id>              wait up to ~100 s, following history runs; exit 0 done, 3 still running
+//                                    (call again with the id it prints), 1 anything else
 //   status <app> <run id>            a run's status, once
 //   mcp-claude <app>                 add the project's MCP server to Claude Code (ask the person first)
 //   cleanup                          delete the setup folder
@@ -106,6 +108,7 @@ function summary(r) {
   if (r.error) out.error = r.error;
   if (r.calls && (r.calls.unanswerable?.length || r.calls.failed?.length)) out.openCalls = r.calls;
   if (r.dashboard) out.dashboard = r.dashboard;
+  if (r.history) out.history = { fetched: r.history.fetched?.length ?? 0, left: r.history.left };
   if (r.status !== "done" && typeof r.log === "string" && r.log.trim()) out.lastLog = r.log.trim().split("\n").slice(-20);
   return out;
 }
@@ -182,27 +185,37 @@ switch (cmd) {
     const [app, kind = "week", weeks] = args;
     let job;
     if (kind === "week") job = { kind: "week" };
-    else if (kind === "backfill") {
+    else if (kind === "history") {
+      const n = weeks === undefined ? 52 : Number(weeks);
+      if (!Number.isInteger(n) || n < 1 || n > 69) fail("Usage: run <app> history [weeks] (1 to 69; default 52)");
+      job = { kind: "history", weeks: n };
+    } else if (kind === "backfill") {
       const list = (weeks ?? "").split(",").map((s) => s.trim()).filter(Boolean);
       if (!list.length || !list.every((w) => SUNDAY.test(w))) fail("Usage: run <app> backfill 2026-11-29,2026-11-22 (Sundays, comma-separated)");
       if (list.length > 26) fail("At most 26 weeks per run: split them.");
       job = { kind: "backfill", weeks: list };
-    } else fail(`Unknown run "${kind}": week or backfill.`);
+    } else fail(`Unknown run "${kind}": week, history or backfill.`);
     const started = await api(app, "/api/runs", { method: "POST", body: JSON.stringify(job) });
     if (!started?.id) fail(`The app did not start a run: ${JSON.stringify(started)}`);
     console.log(`Started run ${started.id} (${started.status}). Now: node scripts/agent-setup.mjs wait ${base(app)} ${started.id}`);
     break;
   }
   case "wait": {
-    const [app, id] = args;
-    if (!id) fail("Usage: wait <app> <run id>");
+    const [app, first] = args;
+    if (!first) fail("Usage: wait <app> <run id>");
+    let id = first;
     for (let i = 0; ; i++) {
       const r = await api(app, `/api/runs/${encodeURIComponent(id)}`);
-      if (!["queued", "running"].includes(r.status)) {
+      if (r.next) {
+        // a history run is done and the next one started: follow it
+        const h = r.history ? ` (${r.history.left} weeks left)` : "";
+        console.log(`Run ${id} done${h}; next run ${r.next}.`);
+        id = r.next;
+      } else if (!["queued", "running"].includes(r.status)) {
         console.log(JSON.stringify(summary(r), null, 2));
         process.exit(r.status === "done" ? 0 : 1);
       }
-      if (i >= 4) fail(`Still ${r.status}. Call wait again (a week takes 2-10 minutes).`, 3);
+      if (i >= 4) fail(`Still running. Call: node scripts/agent-setup.mjs wait ${base(app)} ${id}  (a week takes 2-3 minutes, history a few minutes per month).`, 3);
       await sleep(20_000);
     }
   }

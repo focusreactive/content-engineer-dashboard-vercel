@@ -24,11 +24,23 @@ export type Job =
    * Give up on given weeks' open calls (e.g. a connector's quota is used up): they stay blank, the week's data
    * health says "not collected" with `reason`; then the weeks are rebuilt. `source`: only that source's calls.
    */
-  | { kind: "skip"; weeks: string[]; source?: string; reason?: string };
+  | { kind: "skip"; weeks: string[]; source?: string; reason?: string }
+  /**
+   * The site's history in portions, newest week first: one run fetches the missing weeks among the last `weeks`
+   * (default 52) for about `budget` seconds (default 90), then the server starts the next run, until none are
+   * left; a last run (`finish`) rebuilds the history once. The stored weeks are the progress. Google/Bing only unless
+   * `calls` (Ahrefs/Otterly calls, which cost units: no unit limit per run then).
+   */
+  | { kind: "history"; weeks?: number; budget?: number; calls?: boolean; finish?: boolean };
 
 export type JobKind = Job["kind"];
-export const JOB_KINDS: JobKind[] = ["week", "backfill", "analyze", "recheck", "ai-search", "build", "gsc-ai", "skip"];
+export const JOB_KINDS: JobKind[] = ["week", "backfill", "analyze", "recheck", "ai-search", "build", "gsc-ai", "skip", "history"];
 export const MAX_BACKFILL_WEEKS = 26;
+/** Search Console keeps 16 months. */
+export const MAX_HISTORY_WEEKS = 69;
+export const HISTORY_WEEKS = 52;
+/** Seconds of fetching per history run; a run also starts a sandbox, installs the core and copies the workspace. */
+export const HISTORY_BUDGET_S = 90;
 
 export interface JobPlan {
   /** The first command. */
@@ -89,6 +101,15 @@ export function parseJob(input: unknown): Job {
       for (const w of weeks) if (typeof w !== "string" || !isSunday(w)) throw new BadJob(`weeks: ${String(w)} is not a Sunday (YYYY-MM-DD)`);
       return { kind: "gsc-ai", weeks: [...new Set(weeks as string[])].sort() };
     }
+    case "history": {
+      const int = (k: string, lo: number, hi: number) => {
+        if (o[k] === undefined) return undefined;
+        if (!(Number.isInteger(o[k]) && (o[k] as number) >= lo && (o[k] as number) <= hi)) throw new BadJob(`${k}: a whole number from ${lo} to ${hi}`);
+        return o[k] as number;
+      };
+      const job: Job = { kind: "history", weeks: int("weeks", 1, MAX_HISTORY_WEEKS), budget: int("budget", 10, 600), calls: bool("calls"), finish: bool("finish") };
+      return Object.fromEntries(Object.entries(job).filter(([, v]) => v !== undefined)) as Job;
+    }
     case "analyze":
       if (o.asOf !== undefined && !(typeof o.asOf === "string" && isSunday(o.asOf))) throw new BadJob("asOf: a Sunday (YYYY-MM-DD)");
       return { kind: "analyze", asOf: o.asOf as string | undefined };
@@ -124,6 +145,12 @@ export function planJob(job: Job): JobPlan {
     case "recheck":
       // `recheck` again stores the answers and writes the result
       return { first: ["recheck", ...(job.monthly ? ["--monthly", "--yes"] : [])], collect: ["recheck"] };
+    case "history":
+      if (job.finish) return { first: ["history", "--weeks", String(job.weeks ?? HISTORY_WEEKS), "--finish"], collect: null };
+      return {
+        first: ["history", "--weeks", String(job.weeks ?? HISTORY_WEEKS), "--budget", String(job.budget ?? HISTORY_BUDGET_S), ...(job.calls ? ["--yes"] : ["--no-calls"])],
+        collect: job.calls ? ["collect"] : null,
+      };
     case "ai-search":
       return {
         first: ["ai-search", "plan", ...(job.budget ? ["--budget", String(job.budget)] : []), ...(job.backfill ? ["--backfill"] : [])],

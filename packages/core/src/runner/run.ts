@@ -47,6 +47,10 @@ export interface RunRecord {
   deleted?: number;
   /** The dashboard build after the run (site/). */
   dashboard?: "built" | "failed";
+  /** A history run (job `history`): weeks it fetched, weeks still missing. */
+  history?: { fetched: string[]; left: number };
+  /** The run the server started after this one (history continues), when there is one. */
+  next?: string;
   /** The end of the core's output (keys masked). */
   log: string;
   error?: string;
@@ -105,6 +109,19 @@ export async function queueRun(store: Store, job: Job, trigger: string): Promise
 }
 
 /** The newest runs first (ids start with the time). */
+/** After a history run: the run that continues it (the next portion, or the last one that rebuilds), or null. */
+export function nextHistoryJob(rec: RunRecord): Job | null {
+  const job = rec.job;
+  if (job.kind !== "history" || job.finish || rec.status !== "done" || !rec.history?.fetched.length) return null;
+  return { ...job, ...(rec.history.left === 0 ? { finish: true } : {}) };
+}
+
+/** Notes on a run record which run continues it. */
+export async function setNext(store: Store, id: string, next: string) {
+  const r = await readJson<RunRecord>(store, runPath(id));
+  if (r) await writeJson(store, runPath(id), { ...r, next });
+}
+
 export async function listRuns(store: Store, limit = 20): Promise<RunRecord[]> {
   const ids = (await store.list(RUNS_DIR)).map((f) => (typeof f === "string" ? f : f.path)).filter((p) => p.endsWith(".json")).sort().reverse();
   const out = await Promise.all(ids.slice(0, limit).map((p) => readJson<RunRecord>(store, p)));
@@ -185,6 +202,8 @@ export async function runJob(deps: RunnerDeps, job: Job, opts: { trigger: string
           exitCode = (await exec(plan.first)).exitCode;
         }
         lap("run_ms");
+        const h = [...logs.join("\n").matchAll(/^HISTORY fetched=(\d+) left=(\d+)(?: weeks=(\S*))?/gm)].pop();
+        if (h) rec.history = { fetched: h[3] ? h[3].split(",") : [], left: Number(h[2]) };
         // the dashboard (site/: app, data, reports), published with the read model; never fails the run
         if (exitCode === 0 || exitCode === 2) {
           const d = await exec(["dashboard", "build"]);
