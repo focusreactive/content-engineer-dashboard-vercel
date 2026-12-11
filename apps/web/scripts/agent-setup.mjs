@@ -230,7 +230,7 @@ switch (cmd) {
       "--header", `Authorization: Bearer ${read("admin-key")}`];
     let r = spawnSync("claude", argv, { stdio: ["ignore", "ignore", "inherit"] });
     if (r.error?.code === "ENOENT" && WIN) r = exec("claude", argv, { cmdFile: true }); // npm-installed claude.cmd
-    if (r.error || r.status !== 0) fail("The `claude` command is not available (the desktop app does not install it). Help the person add it by hand instead (README: 'your data in Claude, Cursor and other AI assistants').");
+    if (r.error || r.status !== 0) fail("The `claude` command is not available (the desktop app does not install it). Help the person add it by hand instead (docs/REFERENCE.md: 'Your data in Claude, Cursor and other AI assistants').");
     console.log(`Added "content-engineer" (${url}) to Claude Code. New sessions see it.`);
     break;
   }

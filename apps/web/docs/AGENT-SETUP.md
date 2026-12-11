@@ -4,7 +4,7 @@ You are an AI agent (Claude Code, Cursor, Codex, …) with a terminal on the per
 to set up content-engineer for their website on Vercel. Assume they have never used a terminal, GitHub, Vercel or API
 keys. Do every step you can yourself; ask them only for what needs them: signing in, clicks in a web page, choices.
 
-The same steps for a human are in the README ("Or set it up by hand"); use its words when you explain things.
+Settings and the optional parts are described in docs/REFERENCE.md; use its words when you explain things.
 
 ## Rules
 
@@ -218,7 +218,7 @@ Also ask how the site looks in Search Console's property menu: `example.com` (a 
 
 ## 6. The site's settings
 
-Write `content-engineer.config.json` from `content-engineer.config.example.json` (the README's settings table
+Write `content-engineer.config.json` from `content-engineer.config.example.json` (docs/REFERENCE.md, "Settings"
 explains each field). Fill in what you know and ask for the rest in plain words:
 
 - `site`; `brand_regex`: the brand's names as people type them in Google, lowercase, `|` between variants;
@@ -304,7 +304,7 @@ Offer each in one line, with what it gives and what it costs; do the ones the pe
 redeploy (step 8). `ask`, `env`, `open` below are `node scripts/agent-setup.mjs …` with `--scope <team>` for `env`.
 
 - **Team sign-in with Google** (colleagues sign in with their Google account instead of the admin key). The person
-  creates an OAuth client (README "your team signs in with Google"): https://console.cloud.google.com/auth/clients →
+  creates an OAuth client (docs/REFERENCE.md, "Your team signs in with Google"): https://console.cloud.google.com/auth/clients →
   **Create client** → **Web application** → Authorized redirect URI `<app>/login/google/callback` → **Create**. ID
   and secret into files (`ask google-client-id`, `ask google-client-secret`) → `env GOOGLE_CLIENT_ID google-client-id`,
   `env GOOGLE_CLIENT_SECRET google-client-secret`. Ask who may sign in (company domains and single addresses,
@@ -321,7 +321,7 @@ redeploy (step 8). `ask`, `env`, `open` below are `node scripts/agent-setup.mjs 
   payment method). A paid FocusReactive plugin: the GitHub account of the token in step 3 needs access from
   FocusReactive first (check: the build of the next push finds the package). Add `"@focusreactive/content-engineer-dashboard-slack": "^0.5.3"` to `dependencies` in `package.json`; in
   `plugins.ts`, `import slack from "@focusreactive/content-engineer-dashboard-slack/server";` and add `slack()` to the list;
-  push, wait for the deployment. Write the manifest from the README ("the Slack bot") with
+  push, wait for the deployment. Write the manifest from docs/REFERENCE.md ("The Slack bot") with
   `request_url: <app>/api/plugins/slack/events` to `~/.content-engineer-setup/slack-manifest.yml` and copy it to the
   clipboard (macOS `pbcopy < <file>`; Windows `Get-Content <file> -Raw | Set-Clipboard`). The person:
   https://api.slack.com/apps?new_app=1 → **From a manifest** → the workspace → paste over what is there → **Next** →
@@ -332,11 +332,11 @@ redeploy (step 8). `ask`, `env`, `open` below are `node scripts/agent-setup.mjs 
   **Verified** → **Save Changes** if shown. In a Slack channel: `/invite @content-stats`, then ask it something.
   Weekly notes in a channel: the channel's ID (channel name → bottom of the details window) in
   `"plugins": {"slack": {"notify_channel": "<id>"}}`.
-- **mcp-pro** (paid FocusReactive plugin; needs access from FocusReactive, like the Slack bot): as in the README
+- **mcp-pro** (paid FocusReactive plugin; needs access from FocusReactive, like the Slack bot): as in docs/REFERENCE.md
   section "mcp-pro".
 - **The data in the person's AI app** (changes the app's settings: ask). Claude Code:
   `node scripts/agent-setup.mjs mcp-claude <app>` (needs the `claude` command; without it, show the person the
-  README section "your data in Claude, Cursor and other AI assistants" and help them follow it). Cursor (`~/.cursor/mcp.json`) and Codex (`~/.codex/config.toml`):
+  docs/REFERENCE.md section "Your data in Claude, Cursor and other AI assistants" and help them follow it). Cursor (`~/.cursor/mcp.json`) and Codex (`~/.codex/config.toml`):
   write the entry with the address `<app>/api/mcp` and a placeholder for the key, open the file for the person and
   let them put the admin key in place of the placeholder (`"headers": {"Authorization": "Bearer <admin key>"}`;
   Codex: `http_headers = { "Authorization" = "Bearer <admin key>" }` under `[mcp_servers.content-engineer]`).
