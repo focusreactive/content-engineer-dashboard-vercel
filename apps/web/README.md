@@ -36,28 +36,9 @@ it where you made it and make a new one.
 An *AI agent* is an AI app that can work on your computer: run programs, create files, open web pages for you. You
 give it one message; it sets everything up, explains each step and asks you only for what needs you.
 
-### 1. Get an AI app
+### 1. Send this message to an AI agent
 
-Any one of these:
-
-| App | Download | Plan |
-|---|---|---|
-| **Claude** (desktop app, *Code* tab) | [macOS](https://claude.ai/claude-code/desktop-download?platform=mac) · [Windows](https://claude.ai/claude-code/desktop-download?platform=win) | A paid Claude plan (Pro or higher) |
-| **Cursor** | [cursor.com/download](https://cursor.com/download) | Free plan works, with limits |
-| **Codex** in the ChatGPT desktop app | [chatgpt.com/download](https://chatgpt.com/download/) | Free plan works, with limits |
-
-Install it and sign in. Already use Claude Code, Cursor or Codex in a terminal or in VS Code? That works too.
-
-### 2. Open an empty folder in it
-
-Make a new empty folder, for example `content-engineer` in your Documents. Then:
-
-- **Claude:** the **Code** tab → under the message box, environment **Local** → **Project folder** → that folder.
-- **Cursor:** **File** → **Open Folder…** → that folder; then press `Cmd+I` (macOS) or `Ctrl+I` (Windows) for the
-  agent.
-- **Codex:** open the folder (or create a project with it) → **Codex** → **New chat**.
-
-### 3. Paste this message and send it
+Open an AI agent on your computer (Claude Code, Cursor, Codex or another one) and send it this message:
 
 ```text
 Set up content-engineer for my website on Vercel. I'm new to this: explain each step simply, in my language, and
@@ -68,7 +49,9 @@ https://raw.githubusercontent.com/focusreactive/content-engineer-dashboard-templ
 Never ask me to paste a key or password into this chat.
 ```
 
-### 4. Work through it together
+The agent makes a folder for the project on your computer and tells you where it is.
+
+### 2. Work through it together
 
 - **The app asks before it runs a program.** Read what it wants to do and allow it. In Claude you can switch the mode
   under the message box to **Auto** so it asks less. In Codex, choose **Full access** in the permissions menu for this
@@ -81,8 +64,8 @@ Never ask me to paste a key or password into this chat.
   and in Slack if you add the bot. The agent tells you exactly where.
 - **Save your admin key** in your password manager when the agent asks: you sign in to the dashboard with it.
 
-The agent asks before anything that costs money. Stopped in the middle? Open the same folder again, paste the same message and add: *We
-started already; continue from where we stopped.* Stuck? Tell the agent what you see, or do that step by hand with the guide
+The agent asks before anything that costs money. Stopped in the middle? Open the agent in the project's folder, paste
+the same message and add: *We started already; continue from where we stopped.* Stuck? Tell the agent what you see, or do that step by hand with the guide
 below.
 
 Later, to change something (a setting, a new data source, the Slack bot), open your project's folder in the AI app

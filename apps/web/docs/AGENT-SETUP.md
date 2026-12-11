@@ -93,8 +93,9 @@ node scripts/agent-setup.mjs git-author
 ```
 
 `<owner>`: their GitHub username (`gh api user --jq .login`), or their company's organization if they prefer. If the
-folder is not empty, clone into a new subfolder instead (`git clone … <name>`), work there, and tell the person
-that folder's full path. If the clone comes out empty, wait ten seconds and clone again (GitHub copies the template
+folder is not empty (or the session has no folder of its own, e.g. the home folder), clone into a new subfolder
+instead (`git clone … <name>`), work there. Either way, tell the person the project folder's full path: they open
+the agent there later. If the clone comes out empty, wait ten seconds and clone again (GitHub copies the template
 in the background).
 
 From now on every command runs in the project's folder; read its `AGENTS.md`. `git-author` makes the commits you
