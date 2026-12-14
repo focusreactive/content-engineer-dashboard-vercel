@@ -50,8 +50,8 @@ Settings and the optional parts are described in docs/REFERENCE.md; use its word
 
 ## 0. Programs and sign-ins
 
-The README shows the person these steps as 1–10 (your step 0 is their step 1, …, your step 9 their step 10): use
-their numbers when you talk to them ("step 6 of 10: Google access").
+The README shows the person six steps: 1 = your steps 0–1, 2 = 2–3, 3 = 4, 4 = 5, 5 = 6–8, 6 = 9. Use their
+numbers when you talk to them ("step 4 of 6: Google access").
 
 First tell the person in three lines what will happen: they sign in to GitHub, Vercel and Google
 in the browser and click a few things there; you do the rest.

@@ -1,4 +1,4 @@
-# content-engineer project
+# Content Engineer Dashboard Project
 
 Weekly analytics for every page of your website, on your own Vercel: a dashboard, a REST API, an MCP server for AI
 assistants (Claude, Cursor) and, if you want it, a Slack bot. Data comes from Google Search Console (with Google AI
@@ -31,20 +31,16 @@ it where you made it and make a new one.
 An *AI agent* is an AI app that can work on your computer: run programs, create files, open web pages for you. You
 give it one message; it sets everything up, explains each step and asks you only for what needs you.
 
-The setup has 10 steps. You act in 6 of them, the agent does the rest:
+The setup has 6 steps. You act in 4 of them, the agent does the rest:
 
 | # | Step | Who |
 |---|---|---|
-| 1 | Programs and sign-ins | **You:** sign in to GitHub and Vercel in the browser |
-| 2 | Questions | **You:** answer a few (your site's address, a project name, the Vercel team) |
-| 3 | Your copy of the project | Agent |
-| 4 | A GitHub token | **You:** create it on a page the agent opens and paste it into a file |
-| 5 | The Vercel project and its keys | Agent; **you** save the admin key in your password manager |
-| 6 | Google access | **You:** create a Google key, give it access in Search Console and Google Analytics |
-| 7 | Your site's settings | Agent |
-| 8 | Deploy | Agent |
-| 9 | The first week of data | Agent |
-| 10 | Signing in, and the dashboard | **You:** choose how to sign in (the admin key, or Google accounts: a few more clicks in Google Cloud), then open the dashboard |
+| 1 | Sign-ins and a few questions | **You:** sign in to GitHub and Vercel in the browser; tell the agent your site's address, a project name and the Vercel team |
+| 2 | A GitHub token | **You:** create it on a page the agent opens and paste it into a file (meanwhile the agent makes your copy of the project) |
+| 3 | The Vercel project | Agent; **you** save the admin key in your password manager |
+| 4 | Google access | **You:** create a Google key, give it access in Search Console and Google Analytics |
+| 5 | Build and start | Agent: your site's settings, the deployment and the first week of data, about 5 minutes |
+| 6 | Signing in, and the dashboard | **You:** choose how to sign in (the admin key, or Google accounts: a few more clicks in Google Cloud), then open the dashboard |
 
 After that the agent offers past weeks and the optional parts (Ahrefs, Otterly, Slack); you can skip them.
 
