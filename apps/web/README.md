@@ -44,7 +44,7 @@ The setup has 10 steps. You act in 6 of them, the agent does the rest:
 | 7 | Your site's settings | Agent |
 | 8 | Deploy | Agent |
 | 9 | The first week of data | Agent |
-| 10 | The dashboard | **You:** open it and sign in |
+| 10 | Signing in, and the dashboard | **You:** choose how to sign in (the admin key, or Google accounts: a few more clicks in Google Cloud), then open the dashboard |
 
 After that the agent offers past weeks and the optional parts (Ahrefs, Otterly, Slack); you can skip them.
 
@@ -74,7 +74,8 @@ The agent makes a folder for the project on your computer and tells you where it
   paste the key there, save, close the file and write "done". The agent puts it where it belongs.
 - **Some clicks are yours:** in Google Cloud, Search Console and Google Analytics (to give the project read access),
   and in Slack if you add the bot. The agent tells you exactly where.
-- **Save your admin key** in your password manager when the agent asks: you sign in to the dashboard with it.
+- **Save your admin key** in your password manager when the agent asks: you sign in to the dashboard with it (unless
+  you choose Google sign-in), and programs use it.
 
 The agent asks before anything that costs money. Stopped in the middle? Open the agent in the project's folder, paste
 the same message and add: *We started already; continue from where we stopped.* Stuck? Tell the agent what you see.

@@ -279,11 +279,43 @@ After any variable change, redeploy (variables reach new deployments only):
 `npx -y vercel redeploy <deployment url> --environment production --no-wait --scope <team>`, then wait for the new
 deployment as in step 7.
 
-## 9. The dashboard
+## 9. Signing in, and the dashboard
 
-The person opens `<app>/dashboard/` and signs in with the admin key from their password manager. Explain in two
-sentences what they see (every page with its clicks and impressions, the trends; the decay list once enough weeks
-are collected). Ask them to tell you if anything looks wrong.
+Ask the person how they (and their colleagues) want to sign in to the dashboard; they can change it later:
+
+- **Admin key** (ready now): the key they saved in step 4. Good for one person.
+- **Google accounts**: they and the people they name sign in with Google; the admin key stays for programs (API,
+  MCP). About five minutes of clicks in Google Cloud.
+
+**Admin key:** go on below.
+
+**Google accounts:** in the same Google Cloud project as the key of step 5.
+
+1. The person opens https://console.cloud.google.com/auth/overview (top bar: that project). The first time it asks
+   to **Get started**: app name (e.g. `Content dashboard`), support email (theirs), **Audience**: **Internal** if
+   everyone who will sign in is in their company's Google Workspace, else **External** (never *Personal*); contact
+   email; agree; **Create**. External needs no publishing or test users for sign-in with name and email only.
+2. https://console.cloud.google.com/auth/clients → **Create client** → **Application type: Web application** → name
+   `content-engineer` → **Authorized redirect URIs** → **Add URI** → `<app>/login/google/callback` → **Create**.
+   Before they click **Create**: `node scripts/agent-setup.mjs ask google-client-id` and `ask google-client-secret`;
+   they copy the **Client ID** and the **Client secret** from the window that opens (the secret is shown only
+   there; later: the client → **Add secret**) into the two files, save, close.
+3. Ask who may sign in: company domains (`example.com` lets in every account of that domain) and single addresses,
+   comma-separated, their own included. Write it to `~/.content-engineer-setup/access.txt` (not secret).
+4. ```sh
+   node scripts/agent-setup.mjs env GOOGLE_CLIENT_ID google-client-id --scope <team>
+   node scripts/agent-setup.mjs env GOOGLE_CLIENT_SECRET google-client-secret --scope <team>
+   node scripts/agent-setup.mjs env CE_ACCESS access --plain --scope <team>
+   ```
+   Redeploy and wait (step 8, "After any variable change").
+
+Then the person opens `<app>/dashboard/` and signs in: with the admin key, or **Sign in with Google** (Google may
+take a few minutes to accept a new client; "redirect_uri_mismatch": the URI in step 2 differs from `<app>`, fix it
+in the client). Explain in two sentences what they see (every page with its clicks and impressions, the trends; the
+decay list once enough weeks are collected). Ask them to tell you if anything looks wrong.
+
+Switching later (in this project's folder, any time): to Google, the steps above; back to the admin key only,
+`npx -y vercel env rm GOOGLE_CLIENT_ID production --yes --scope <team>` (and `GOOGLE_CLIENT_SECRET`), redeploy.
 
 ## 10. History (recommended)
 
@@ -306,12 +338,7 @@ units). If a run fails, run `history` again: it goes on from the weeks already s
 Offer each in one line, with what it gives and what it costs; do the ones the person wants. After a variable change,
 redeploy (step 8). `ask`, `env`, `open` below are `node scripts/agent-setup.mjs …` with `--scope <team>` for `env`.
 
-- **Team sign-in with Google** (colleagues sign in with their Google account instead of the admin key). The person
-  creates an OAuth client (docs/REFERENCE.md, "Your team signs in with Google"): https://console.cloud.google.com/auth/clients →
-  **Create client** → **Web application** → Authorized redirect URI `<app>/login/google/callback` → **Create**. ID
-  and secret into files (`ask google-client-id`, `ask google-client-secret`) → `env GOOGLE_CLIENT_ID google-client-id`,
-  `env GOOGLE_CLIENT_SECRET google-client-secret`. Ask who may sign in (company domains and single addresses,
-  comma-separated), write that to `~/.content-engineer-setup/access.txt` (not secret) → `env CE_ACCESS access --plain`.
+- **Google sign-in**, if they chose the admin key in step 9 and want it now: step 9.
 - **Ahrefs** (keywords, positions, backlinks; paid API units: say so). Key: Ahrefs → **Account settings** → **API
   keys** (the account's owner or admin) → `ask ahrefs-key` → `env AHREFS_API_KEY ahrefs-key`. Settings:
   `"ahrefs": {"enabled": true, "mode": "api", "target": "<domain>"}`.
@@ -352,7 +379,7 @@ redeploy (step 8). `ask`, `env`, `open` below are `node scripts/agent-setup.mjs 
 1. Ask the person to confirm once more that the admin key is saved. Then `node scripts/agent-setup.mjs cleanup`
    (the keys are in Vercel now; the Google key file was moved out of Downloads into the setup folder, so no copy is
    left behind).
-2. Sum up in a few lines: the app's and the dashboard's address; how to sign in; what is collected and when (every
+2. Sum up in a few lines: the app's and the dashboard's address; how to sign in (admin key or Google, who may); what is collected and when (every
    Monday 06:00 UTC, automatically); what is on and off; what is left for them (renewing the GitHub token before it
    expires; Otterly's sign-in now and then, if Otterly is on).
 3. Tell them: to change anything later, open this project's folder in their AI app and ask; `AGENTS.md` here tells
