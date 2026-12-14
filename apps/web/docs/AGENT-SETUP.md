@@ -230,7 +230,8 @@ explains each field). Fill in what you know and ask for the rest in plain words:
 - `page_types`: read the site's sitemap (`curl -sL <site>/sitemap.xml`; Windows `curl.exe -sL …`; follow sitemap indexes; `robots.txt` says
   where it is) and propose groups by address prefix (`["blog", "^/blog/"]`, `["docs", "^/docs/"]`, …); show the
   person the groups with a few example pages each and let them confirm or rename;
-- `sources.gsc.property`; `sources.ga4`: `"enabled": true`, `"property": "<id>"`, `"hostnames": ["www.example.com"]`,
+- `sources.gsc.property`; `sources.ga4`: `"enabled": true`, `"property": "properties/<the Property ID>"` (e.g.
+  `"properties/123456789"`), `"hostnames": ["www.example.com"]`,
   or `"enabled": false` without GA4.
 
 Keep Ahrefs, Otterly and Bing off for now (`"enabled": false`; step 11). Commit and push; the push starts the first
@@ -255,8 +256,10 @@ Failed: `npx -y vercel inspect <deployment url> --logs --scope <team>`; look for
   then `git commit --amend --reset-author --no-edit` and `git push --force-with-lease`. (`vercel redeploy
   <deployment url> --approve-commit-author` also unblocks it, but may add a paid team seat: ask first.)
 
-The app's address `<app>`: `https://<name>.vercel.app`, or the one `npx -y vercel project inspect <name> --scope
-<team>` shows. Check: `curl -s <app>/api/health` (Windows: `curl.exe -s …`) answers with `"ok":true`.
+The app's address `<app>`: the first `https://….vercel.app` under **Aliases** in
+`npx -y vercel inspect <deployment url> --scope <team>` (Vercel shortens long project names, so it may not be
+`https://<name>.vercel.app`). Note it in the progress notes. Check: `curl -s <app>/api/health` (Windows:
+`curl.exe -s …`) answers with `"ok":true`.
 
 ## 8. The first week
 
@@ -269,11 +272,12 @@ node scripts/agent-setup.mjs wait <app> <run id>
 again while it says "still running". Then:
 
 - `done`: go on.
-- `failed` with "has no access to …": Search Console access (step 5) is missing, or the property in the settings is
-  not exactly the one in Search Console.
+- `failed`, the error says the robot has no access (Search Console or Google Analytics): the person adds the robot's
+  email as in step 5 (it works a minute later), or the property in the settings is not exactly the one there. Run
+  again; no redeploy needed.
 - "No Google key": `GOOGLE_SERVICE_ACCOUNT_JSON` is missing.
-- Anything else: the `error` and `lastLog` lines say what. A settings problem: fix the file, push, wait for the
-  deployment, run again.
+- Anything else: the `error` and `lastLog` lines say what. A settings problem (`run` answers 400 with `problems`): fix the
+  file, push, wait for the deployment, run again.
 
 After any variable change, redeploy (variables reach new deployments only):
 `npx -y vercel redeploy <deployment url> --environment production --no-wait --scope <team>`, then wait for the new

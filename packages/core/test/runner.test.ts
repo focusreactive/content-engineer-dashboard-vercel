@@ -190,6 +190,9 @@ describe("runJob", () => {
   it("turns a core message meant for a local install into the server's fix", () => {
     expect(serverHint("sitemap: 402 urls\nNo Google credentials: put the service account JSON path in the workspace .env")).toContain("GSC_SA_B64");
     expect(serverHint("ValueError: boom")).toBeUndefined();
+    expect(serverHint(`HttpError 403 … returned "User does not have sufficient permission for site 'sc-domain:example.com'. See also`))
+      .toMatch(/robot has no access to sc-domain:example\.com/);
+    expect(serverHint("PERMISSION_DENIED: User does not have sufficient permissions for this property.")).toMatch(/GA4/);
   });
 
   it("does not start while another run holds the workspace", async () => {

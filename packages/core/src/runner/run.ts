@@ -131,9 +131,16 @@ export async function listRuns(store: Store, limit = 20): Promise<RunRecord[]> {
 /** The core speaks to a person at a computer ("the workspace .env"); on the server the fix is a Vercel variable. */
 const HINTS: [RegExp, string][] = [
   [/No Google credentials/, "No Google key: set GOOGLE_SERVICE_ACCOUNT_JSON (the service account's JSON key file, pasted whole) or GSC_SA_B64 (the same as base64) in the project's environment (Vercel: Project → Settings → Environment Variables, then redeploy; Docker: .env, then restart)."],
+  [/sufficient permission for site '([^']+)'/, "Search Console: the Google key's robot has no access to $1. In Search Console → Settings → Users and permissions, add the robot's email (client_email in the key) with permission Full; or the property in content-engineer.config.json (sources.gsc.property) is not exactly the one Search Console shows (sc-domain:example.com for a domain property, https://www.example.com/ for a URL prefix)."],
+  [/sufficient permissions for this property/, "Google Analytics: the Google key's robot has no access to the GA4 property. In GA4 → Admin → Property access management, add the robot's email (client_email in the key) as Viewer; or sources.ga4.property is not properties/<the Property ID>."],
+  [/(Google Search Console API|Google Analytics Data API) has not been used in project|SERVICE_DISABLED/, "Google: an API is off in the key's Google Cloud project. Enable the Search Console API and the Google Analytics Data API there (console.cloud.google.com → APIs & Services → Library), wait a few minutes, run again."],
 ];
 export function serverHint(log: string): string | undefined {
-  return HINTS.find(([re]) => re.test(log))?.[1];
+  for (const [re, hint] of HINTS) {
+    const m = re.exec(log);
+    if (m) return hint.replace("$1", m[1] ?? "the site");
+  }
+  return undefined;
 }
 
 export function masker(values: (string | undefined)[]) {

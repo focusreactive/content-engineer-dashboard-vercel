@@ -44,7 +44,7 @@ Start from `content-engineer.config.example.json`. The main settings:
 | `page_types` | groups of pages by their address: `["blog", "^/blog/"]` puts every page under `/blog/` into "blog" |
 | `markets` | the countries you care about: `"name"` any label, `"countries"` two-letter codes, e.g. `["US", "GB"]` |
 | `sources.gsc.property` | your Search Console property exactly as Search Console shows it: `sc-domain:example.com` for a domain property, or `https://www.example.com/` for a URL-prefix one |
-| `sources.ga4` | *if you use GA4:* `"enabled": true`, `"property"`: the GA4 Property ID (Admin → Property details), `"hostnames"`: `["www.example.com"]` |
+| `sources.ga4` | *if you use GA4:* `"enabled": true`, `"property"`: `properties/` and the GA4 Property ID (Admin → Property details), e.g. `properties/123456789`, `"hostnames"`: `["www.example.com"]` |
 
 A mistake in the file does not break anything: the next run stops with a list of what to fix.
 

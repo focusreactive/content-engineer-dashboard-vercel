@@ -5,6 +5,14 @@
 
 ## Unreleased
 
+## 0.1.10
+
+- A run that Google refuses says why in plain words: the robot has no access to the Search Console property (with
+  its name) or to the GA4 property, or an API is off in the key's Google Cloud project.
+- The template: the person chooses how to sign in (admin key or Google accounts) in the setup's step 10; the setup
+  is always in English; the README lists the ten steps; the app's address is read from the deployment's aliases;
+  `sources.ga4.property` is written as `properties/<id>`.
+
 ## 0.1.9
 
 - **Runs fit Vercel's free (Hobby) plan:** the template's functions last up to 300 seconds (was 800, which only Pro
