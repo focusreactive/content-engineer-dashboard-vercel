@@ -49,8 +49,8 @@ After that the agent offers past weeks and the optional parts (Ahrefs, Otterly, 
 Open an AI agent on your computer (Claude Code, Cursor, Codex or another one) and send it this message:
 
 ```text
-Set up content-engineer for my website on Vercel. I'm new to this: explain each step simply, in English, and wait
-for me whenever you need me.
+Set up Content Engineer Dashboard for my website on Vercel. I'm new to this: explain each step simply, in English,
+and wait for me whenever you need me.
 
 Your instructions are here; read them first and follow them step by step:
 https://raw.githubusercontent.com/focusreactive/content-engineer-dashboard-template/main/docs/AGENT-SETUP.md
