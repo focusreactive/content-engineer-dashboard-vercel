@@ -31,13 +31,30 @@ it where you made it and make a new one.
 An *AI agent* is an AI app that can work on your computer: run programs, create files, open web pages for you. You
 give it one message; it sets everything up, explains each step and asks you only for what needs you.
 
+The setup has 10 steps. You act in 6 of them, the agent does the rest:
+
+| # | Step | Who |
+|---|---|---|
+| 1 | Programs and sign-ins | **You:** sign in to GitHub and Vercel in the browser |
+| 2 | Questions | **You:** answer a few (your site's address, a project name, the Vercel team) |
+| 3 | Your copy of the project | Agent |
+| 4 | A GitHub token | **You:** create it on a page the agent opens and paste it into a file |
+| 5 | The Vercel project and its keys | Agent; **you** save the admin key in your password manager |
+| 6 | Google access | **You:** create a Google key, give it access in Search Console and Google Analytics |
+| 7 | Your site's settings | Agent |
+| 8 | Deploy | Agent |
+| 9 | The first week of data | Agent |
+| 10 | The dashboard | **You:** open it and sign in |
+
+After that the agent offers past weeks and the optional parts (Ahrefs, Otterly, Slack); you can skip them.
+
 ### 1. Send this message to an AI agent
 
 Open an AI agent on your computer (Claude Code, Cursor, Codex or another one) and send it this message:
 
 ```text
-Set up content-engineer for my website on Vercel. I'm new to this: explain each step simply, in my language, and
-wait for me whenever you need me.
+Set up content-engineer for my website on Vercel. I'm new to this: explain each step simply, in English, and wait
+for me whenever you need me.
 
 Your instructions are here; read them first and follow them step by step:
 https://raw.githubusercontent.com/focusreactive/content-engineer-dashboard-template/main/docs/AGENT-SETUP.md

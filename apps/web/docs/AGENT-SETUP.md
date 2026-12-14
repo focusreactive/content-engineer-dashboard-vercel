@@ -20,7 +20,7 @@ Settings and the optional parts are described in docs/REFERENCE.md; use its word
   non-secret answers (team, project name, project folder, app address, site, Search Console property, GA4 ID, what
   is still to do). If the person says you started already, read it first and continue from there; check what it says
   is done (`vercel env ls`, `git log`) rather than trusting it blindly.
-- **Speak the person's language**, one step at a time, in plain words: what this step is for, what you did, what
+- **Speak English** to the person, whatever language they write in, one step at a time, in plain words: what this step is for, what you did, what
   they must do now, with the exact link and the names of the buttons. Wait for them; don't rush past a step they
   have not confirmed.
 - **Ask before** installing a program, changing a setting of this computer outside the project folder (git's global
@@ -43,6 +43,9 @@ Settings and the optional parts are described in docs/REFERENCE.md; use its word
   shown and written to files.
 
 ## 0. Programs and sign-ins
+
+The README shows the person these steps as 1–10 (your step 0 is their step 1, …, your step 9 their step 10): use
+their numbers when you talk to them ("step 6 of 10: Google access").
 
 First tell the person in three lines what will happen: they sign in to GitHub, Vercel and Google
 in the browser and click a few things there; you do the rest.
