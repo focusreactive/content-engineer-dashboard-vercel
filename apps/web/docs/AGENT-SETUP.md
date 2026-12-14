@@ -28,6 +28,12 @@ Settings and the optional parts are described in docs/REFERENCE.md; use its word
   it costs.
 - **Check, don't assume.** After each step run its check. When something fails, read the error, fix what you can,
   explain what the person must fix. Never skip a step silently; at the end say what is left undone.
+- **When a page looks different.** Websites (Google Cloud, Search Console, Google Analytics, GitHub, Vercel, Slack)
+  change their pages, so a link or a button named here may have moved or been renamed. If the person can't find
+  what you describe, or sees something else, ask for a screenshot of the page (pasted into the chat; first make
+  sure no key, token or password is visible on it). Check the service's official documentation for the current
+  way, and lead them by what is on their screen, not by this text. Tell them at the end which step differed, so
+  they can pass it on to FocusReactive.
 - **Sign-ins wait.** `gh auth login` and `vercel login` print a one-time code and a link, then wait until the person
   confirms in the browser. Run them in the background (or with a long timeout), show the person the code and the
   link, then check with `gh auth status` / `npx -y vercel whoami`. If your shell can't run them, ask the person to run
