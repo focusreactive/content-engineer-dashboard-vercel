@@ -8,7 +8,7 @@
  * checksum changed are downloaded, at most every `checkEveryMs`.
  */
 import { existsSync } from "node:fs";
-import { mkdir, readFile, rename, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, symlink, writeFile, utimes } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { packageDir } from "../python/index.js";
@@ -114,6 +114,9 @@ export class DataApi {
       }));
       if (want.includes(`${PREFIX}index.json`)) await put(`${PREFIX}index.json`);
       for (const p of gone) await rm(join(this.dir, p.slice(PREFIX.length)), { force: true });
+      // a report made again for the same week leaves index.json as it was: mark it new, or the old one stays in memory
+      const index = join(this.dir, "index.json");
+      if ((want.length || gone.length) && existsSync(index)) { const now = new Date(); await utimes(index, now, now); }
       await writeFile(localPath, JSON.stringify(remote));
       this.checked = Date.now();
       result = { downloaded: want.length, deleted: gone.length };

@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { Busy, MemoryStore, PUBLISHED_MANIFEST, pullChanges, pushWorkspace, readJson, withLock } from "../src/index.js";
@@ -38,6 +38,16 @@ describe("workspace sync between the store and a sandbox", () => {
     expect(await store.get("versions/2026-11-22/old/pages.csv")).toBeNull();
     expect(new TextDecoder().decode((await store.get(".mcp/cache.json"))!)).toBe("{}"); // read model: published
     expect(await store.get("site/index.html")).not.toBeNull(); // untouched
+  });
+
+  it("gives every copied file the same time, so no stored week looks changed", async () => {
+    const store = new MemoryStore();
+    for (const f of ["plan.json", "pages.csv", "raw/a.json", "raw/b.json"]) await store.put(`snapshots/2026-11-29/${f}`, f);
+    const sb = await localSandbox();
+    await pushWorkspace(store, sb, "ws", { batchBytes: 1, concurrency: 1 });
+    const times = await Promise.all(["plan.json", "pages.csv", "raw/a.json", "raw/b.json"].map(async (f) => (await stat(join(sb.root, "ws/snapshots/2026-11-29", f))).mtimeMs));
+    expect(new Set(times).size).toBe(1);
+    expect(times[0]).toBeLessThan(Date.now() - 1000); // anything the run writes is newer
   });
 
   it("publishes the read model without sending it back; uploads only what changed", async () => {

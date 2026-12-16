@@ -5,6 +5,15 @@
 
 ## Unreleased
 
+## 0.1.11
+
+- A weekly run no longer rebuilds old weeks for nothing: files are copied into the sandbox in batches, and a stored
+  week could look changed because of the copy times, so the core rebuilt it and every later week (a site with a year
+  of history could hit the 270-second limit).
+- An error a service sends as plain text ("Internal error") is asked once more and is never stored as data (also in
+  the Python core, v0.2.30).
+- A report made again for the same week (`analyze`) reaches the API and MCP at once; a running server kept the old one.
+
 ## 0.1.10
 
 - A run that Google refuses says why in plain words: the robot has no access to the Search Console property (with
@@ -17,8 +26,8 @@
 
 - **Runs fit Vercel's free (Hobby) plan:** the template's functions last up to 300 seconds (was 800, which only Pro
   allows), and a run's sandbox stops at 270 seconds, so a run that does not fit ends as `failed` with "The run took
-  longer than its time limit" instead of being cut off. A weekly run on a 370-page site takes 2–3 minutes; history
-  runs about 2. Projects made from the template: set `maxDuration: 300` in `nitro.config.ts` to deploy on Hobby.
+  longer than its time limit" instead of being cut off. A weekly run on a 370-page site takes 2–3 minutes (with
+  a year of history it could hit the limit until 0.1.11); history runs about 2. Projects made from the template: set `maxDuration: 300` in `nitro.config.ts` to deploy on Hobby.
 - The guides ask for a Vercel account, not the Pro plan, and give no setup time.
 
 ## 0.1.8

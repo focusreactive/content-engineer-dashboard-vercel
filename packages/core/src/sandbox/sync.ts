@@ -89,6 +89,9 @@ export async function pushWorkspace(store: Store, sb: SandboxLike, dir: string, 
     if (size >= maxBatch) { const w = writing.then(flush); writing = w; await w; }
   });
   await writing; await flush();
+  // the files arrive in batches: one time for all, or a stored week whose raw data landed after its pages.csv would
+  // look changed to the core, which then rebuilds it and every later week
+  await sh(sb, `cd ${q(dir)} && find . -type f -print0 | xargs -0 -r touch -t 202001010000`);
   return { files: entries.length, bytes, before: await checksums(sb, dir) };
 }
 

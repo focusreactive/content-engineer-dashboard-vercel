@@ -3,11 +3,14 @@ export class McpError extends Error {
   constructor(message: string, readonly status?: number) { super(message); }
 }
 
+/** Errors that may pass by themselves (not a quota, a sign-in or bad arguments). */
+const PASSING = /internal (server )?error|timed? ?out|temporar/i;
+
 export class McpClient {
   private session: string | undefined;
   private ready = false;
   private id = 0;
-  constructor(private readonly url: string, private readonly token: string, private readonly f: typeof fetch = fetch) {}
+  constructor(private readonly url: string, private readonly token: string, private readonly f: typeof fetch = fetch, private readonly retryMs = 2_000) {}
 
   private async rpc(body: object) {
     const r = await this.f(this.url, { method: "POST", headers: { authorization: `Bearer ${this.token}`, "content-type": "application/json",
@@ -37,9 +40,19 @@ export class McpClient {
   /** Text parts of the tool result. A tool error comes back as text too (the core decides what an error looks like). */
   async callTool(name: string, args: Record<string, unknown>): Promise<string[]> {
     await this.init();
+    const first = await this.callOnce(name, args);
+    if (!first.error || !PASSING.test(first.texts[0] ?? "")) return first.texts;
+    await new Promise((ok) => setTimeout(ok, this.retryMs)); // the service's own hiccup: ask once more
+    return (await this.callOnce(name, args)).texts;
+  }
+
+  private async callOnce(name: string, args: Record<string, unknown>): Promise<{ texts: string[]; error: boolean }> {
     const r = await this.rpc({ jsonrpc: "2.0", id: ++this.id, method: "tools/call", params: { name, arguments: args } });
-    if (r?.error) return [`MCP error: ${r.error.message}`];
+    if (r?.error) return { texts: [`MCP error: ${r.error.message}`], error: true };
     const parts = (r?.result?.content ?? []) as { type: string; text?: string }[];
-    return parts.filter((p) => p.type === "text").map((p) => p.text ?? "");
+    const texts = parts.filter((p) => p.type === "text").map((p) => p.text ?? "");
+    // some services send an error as a plain text result ("Internal error"), with or without isError
+    if (r?.result?.isError || /^\s*internal (server )?error\b/i.test(texts[0] ?? "")) return { texts: [`MCP error: ${texts.join(" ") || "no text"}`], error: true };
+    return { texts, error: false };
   }
 }

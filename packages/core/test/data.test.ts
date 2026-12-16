@@ -120,6 +120,18 @@ describe("data functions over the store", () => {
     if (rank) await expect(stat(join(d.dir, rank.slice(5)))).rejects.toThrow();
   });
 
+  it("serves data made again for the same week (index.json unchanged)", async () => {
+    const { store, manifest } = await demoStore();
+    const d = await api(store);
+    const home = async () => JSON.stringify(await d.call("get_page", { page: "/" }));
+    expect(await home()).toContain("Demo Co");
+    const p = Object.keys(manifest).filter((x) => x.startsWith(".mcp/pages/")).sort().at(-1)!;
+    await store.put(p, new TextDecoder().decode((await store.get(p))!).replaceAll("Demo Co", "Made again"));
+    await writeJson(store, PUBLISHED_MANIFEST, { ...manifest, [p]: "new" });
+    await new Promise((ok) => setTimeout(ok, 20));
+    expect(await home()).toContain("Made again");
+  });
+
   it("reports bad arguments, unknown pages and missing data as errors with a status", async () => {
     const { store } = await demoStore();
     const d = await api(store);

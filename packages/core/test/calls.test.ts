@@ -92,6 +92,27 @@ describe("MCP client", () => {
     const gone = new McpClient("https://mcp.example/mcp", "old", (async () => new Response("", { status: 401 })) as unknown as typeof fetch);
     await expect(gone.callTool("t", {})).rejects.toThrow(/connect the service again/);
   });
+
+  it("marks an error sent as plain text, asks once more only when it may pass by itself", async () => {
+    const client = (answers: object[]) => {
+      const n = { calls: 0 };
+      const f = (async (_u: string, init: RequestInit) => {
+        const body = JSON.parse(String(init.body));
+        const result = body.method === "tools/call" ? answers[Math.min(n.calls++, answers.length - 1)] : {};
+        return new Response(JSON.stringify({ jsonrpc: "2.0", id: body.id, result }), { headers: { "content-type": "application/json" } });
+      }) as unknown as typeof fetch;
+      return { n, c: new McpClient("https://mcp.example/mcp", "tok", f, 0) };
+    };
+    const text = (t: string, isError?: boolean) => ({ content: [{ type: "text", text: t }], ...(isError ? { isError } : {}) });
+    const passes = client([text("Internal error"), text('{"items":[]}')]);
+    expect(await passes.c.callTool("t", {})).toEqual(['{"items":[]}']);
+    const stays = client([text("Internal error", true)]);
+    expect(await stays.c.callTool("t", {})).toEqual(["MCP error: Internal error"]);
+    expect(stays.n.calls).toBe(2);
+    const quota = client([text("Monthly limit reached", true)]);
+    expect(await quota.c.callTool("t", {})).toEqual(["MCP error: Monthly limit reached"]);
+    expect(quota.n.calls).toBe(1);
+  });
 });
 
 describe("Ahrefs through the API (never its MCP on a server)", () => {
