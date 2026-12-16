@@ -2,6 +2,7 @@ import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { Busy, MemoryStore, PUBLISHED_MANIFEST, pullChanges, pushWorkspace, readJson, withLock } from "../src/index.js";
+import { steady } from "../src/sandbox/sync.js";
 import { localSandbox } from "./helpers.js";
 
 describe("workspace sync between the store and a sandbox", () => {
@@ -38,6 +39,12 @@ describe("workspace sync between the store and a sandbox", () => {
     expect(await store.get("versions/2026-11-22/old/pages.csv")).toBeNull();
     expect(new TextDecoder().decode((await store.get(".mcp/cache.json"))!)).toBe("{}"); // read model: published
     expect(await store.get("site/index.html")).not.toBeNull(); // untouched
+  });
+
+  it("tries a hanging or failing transfer again, and gives up with the file's name", async () => {
+    let n = 0;
+    expect(await steady("read a", () => (++n === 1 ? new Promise<string>(() => {}) : Promise.resolve("ok")), { ms: 20 })).toBe("ok");
+    await expect(steady("read b", () => Promise.reject(new Error("reset")), { ms: 20, tries: 2 })).rejects.toThrow("read b: reset (2 tries)");
   });
 
   it("gives every copied file the same time, so no stored week looks changed", async () => {

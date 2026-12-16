@@ -5,6 +5,13 @@
 
 ## Unreleased
 
+## 0.1.12
+
+- A weekly run is faster: planned calls are answered four at a time (Otterly takes up to ten seconds per call), and
+  the Python core (v0.2.31) fetches Search Console beside the other sources.
+- A file transfer that hangs between the store and the sandbox is tried again after 30 seconds; before, one stuck
+  connection could hold a run for five minutes.
+
 ## 0.1.11
 
 - A weekly run no longer rebuilds old weeks for nothing: files are copied into the sandbox in batches, and a stored

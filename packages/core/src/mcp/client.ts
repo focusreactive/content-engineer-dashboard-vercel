@@ -28,8 +28,14 @@ export class McpClient {
     return JSON.parse(text);
   }
 
-  async init() {
-    if (this.ready) return;
+  private starting?: Promise<void>;
+  /** Once, also when the first calls come in together. */
+  init(): Promise<void> {
+    if (this.ready) return Promise.resolve();
+    return (this.starting ??= this.start().finally(() => { this.starting = undefined; }));
+  }
+
+  private async start() {
     const r = await this.rpc({ jsonrpc: "2.0", id: ++this.id, method: "initialize",
       params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "content-engineer", version: "0.1.0" } } });
     if (r?.error) throw new McpError(`initialize: ${r.error.message}`);

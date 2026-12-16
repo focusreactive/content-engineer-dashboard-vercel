@@ -1,5 +1,8 @@
 import { inboxPath, parseCalls, type PlannedCall } from "./calls.js";
 
+/** Planned calls answered at the same time. */
+const PARALLEL = 4;
+
 export interface RunRound { args: string[]; exitCode: number | null; answered: string[]; open: string[] }
 export interface AnsweredRun {
   exitCode: number | null; complete: boolean; rounds: RunRound[]; stdout: string;
@@ -35,13 +38,21 @@ export async function runAnsweringCalls(o: {
     if (r.exitCode !== 2) return { exitCode: r.exitCode, complete: r.exitCode === 0, rounds, unanswerable: [], failed: [], stdout: r.stdout };
     const files: { path: string; content: string }[] = [];
     const cannot: PlannedCall[] = [], failed: PlannedCall[] = [];
-    for (const c of calls) {
-      if (asked.has(c.ref)) { failed.push(c); continue; } // answered before and still open: the answer was an error
-      const text = await o.answer(c);
-      if (text !== null) asked.add(c.ref);
-      if (text === null) cannot.push(c);
-      else { files.push({ path: inboxPath(c), content: text }); round.answered.push(c.ref); }
-    }
+    // a service may take ten seconds per answer: a few at a time, the results in the order of the calls
+    const todo = calls.filter((c) => !asked.has(c.ref));
+    failed.push(...calls.filter((c) => asked.has(c.ref))); // answered before and still open: the answer was an error
+    const texts = new Array<string | null>(todo.length);
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(PARALLEL, todo.length) }, async () => {
+      while (next < todo.length) { const n = next++; texts[n] = await o.answer(todo[n]!); }
+    }));
+    todo.forEach((c, n) => {
+      const text = texts[n] ?? null;
+      if (text === null) { cannot.push(c); return; }
+      asked.add(c.ref);
+      files.push({ path: inboxPath(c), content: text });
+      round.answered.push(c.ref);
+    });
     if (!files.length) return { exitCode: 2, complete: false, rounds, unanswerable: cannot, failed, stdout: r.stdout };
     await o.writeFiles(files);
     args = o.collect ?? ["collect"];

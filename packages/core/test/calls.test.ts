@@ -65,6 +65,14 @@ describe("planned calls", () => {
     expect(r.rounds.length).toBe(2);
   });
 
+  it("answers calls together and keeps their order", async () => {
+    let now = 0, most = 0, round = 0;
+    const r = await runAnsweringCalls({ first: ["run"], exec: async () => (++round === 1 ? { exitCode: 2, stdout: OUT } : { exitCode: 0, stdout: "" }),
+      answer: async (c) => { most = Math.max(most, ++now); await new Promise((ok) => setTimeout(ok, c.id === "otterly-up-1" ? 30 : 5)); now--; return "{}"; }, writeFiles: async () => {} });
+    expect(most).toBe(3);
+    expect(r.rounds[0]!.answered).toEqual(["2026-11-29:otterly-up-1", "2026-11-29:ahrefs-kw-US", "2026-11-29:otterly-up-2"]);
+  });
+
   it("is complete when the core exits 0", async () => {
     const r = await runAnsweringCalls({ first: ["run"], exec: async () => ({ exitCode: 0, stdout: "COMPLETE" }),
       answer: async () => null, writeFiles: async () => {} });

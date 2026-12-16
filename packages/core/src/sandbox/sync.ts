@@ -40,6 +40,23 @@ export const isPublishedPath = under(PUBLISHED_PATHS);
 
 export type Checksums = Map<string, string>;
 
+/** One file's transfer may take this long; then it is asked again (a connection can hang for minutes). */
+const FILE_MS = 30_000;
+/** `fn`, again when it fails or hangs: for reads and whole-file writes, which are safe to repeat. */
+export async function steady<T>(what: string, fn: () => Promise<T>, o: { ms?: number; tries?: number } = {}): Promise<T> {
+  const ms = o.ms ?? FILE_MS, tries = o.tries ?? 3;
+  for (let i = 1; ; i++) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      return await Promise.race([fn(), new Promise<never>((_, no) => { timer = setTimeout(() => no(new Error(`no answer in ${ms / 1000} s`)), ms); })]);
+    } catch (e) {
+      if (i >= tries) throw new Error(`${what}: ${(e as Error).message} (${tries} tries)`);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+}
+
 export interface SyncOptions {
   /** Parallel store reads/writes. */
   concurrency?: number;
@@ -82,7 +99,7 @@ export async function pushWorkspace(store: Store, sb: SandboxLike, dir: string, 
   // read in parallel, write into the sandbox in batches (one batch in flight at a time)
   let writing = Promise.resolve();
   await pool(entries, n, async (e) => {
-    const content = await store.get(e.path);
+    const content = await steady(`read ${e.path} from the store`, () => store.get(e.path));
     if (!content) return; // deleted meanwhile
     batch.push({ path: `${dir}/${e.path}`, content });
     size += content.length; bytes += content.length;
@@ -133,8 +150,10 @@ export async function pullChanges(store: Store, sb: SandboxLike, dir: string, be
   const written = [...changed(data, before), ...pubWritten].sort();
   const deleted = [...gone(data, before), ...pubGone].sort();
   await pool(written, opts.concurrency ?? 32, async (p) => {
-    const content = await sb.readFileToBuffer({ path: `${dir}/${p}` });
-    if (content) await store.put(p, content);
+    const content = await steady(`read ${p} from the sandbox`, () => sb.readFileToBuffer({ path: `${dir}/${p}` }));
+    // the file was listed a moment ago: without it the checksum list would promise data the store does not have
+    if (!content) throw new Error(`read ${p} from the sandbox: no content`);
+    await steady(`write ${p} to the store`, () => store.put(p, content));
   });
   if (deleted.length) await store.delete(deleted);
   if (pub.size) await writeJson(store, PUBLISHED_MANIFEST, Object.fromEntries([...manifest].sort()));
